@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.subagent
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.imagegen.ImageGenToolCatalog
 import io.github.mangi.eta.agent.model.catalog.AgentFileToolCatalog
 import io.github.mangi.eta.agent.model.catalog.AgentMindToolCatalog
@@ -64,7 +67,7 @@ internal object SubagentToolGuard {
         if (normalized.isEmpty()) {
             return ToolExecutionDecision.Reject(
                 code = "UNKNOWN_TOOL",
-                message = "工具名称不能为空",
+                message = AppStrings.get(R.string.l10n_lit_9554d46231, "工具名称不能为空"),
             )
         }
         if (normalized == AgentSubagentToolCatalog.TOOL_NAME ||
@@ -72,13 +75,13 @@ internal object SubagentToolGuard {
         ) {
             return ToolExecutionDecision.Reject(
                 code = "SUBAGENT_DEPTH_EXCEEDED",
-                message = "当前已处于子智能体层级（depth=1/1），禁止嵌套派发 subagent；请直接使用基础工具完成当前子任务。",
+                message = AppStrings.get(R.string.l10n_lit_461a2642da, "当前已处于子智能体层级（depth=1/1），禁止嵌套派发 subagent；请直接使用基础工具完成当前子任务。"),
             )
         }
         if (normalized in ROOT_EXCLUSIVE_TOOLS) {
             return ToolExecutionDecision.Reject(
                 code = "MAIN_AGENT_ONLY",
-                message = "工具 $normalized 属于主会话全局专权能力，子智能体不可调用；如需执行请在最终汇报中交由主 Agent 处理。",
+                message = AppStrings.get(R.string.l10n_lit_22c0c3c174, "工具 %1\$s 属于主会话全局专权能力，子智能体不可调用；如需执行请在最终汇报中交由主 Agent 处理。", (normalized)),
             )
         }
         if (!readonly) {
@@ -86,13 +89,13 @@ internal object SubagentToolGuard {
         }
 
         if (normalized in FILE_WRITE_TOOLS && normalized in AgentFileToolCatalog.names) {
-            return readonlyReject(normalized, "只读取证模式下禁止写入或修改文件")
+            return readonlyReject(normalized, AppStrings.get(R.string.l10n_lit_b7763b84f1, "只读取证模式下禁止写入或修改文件"))
         }
         if (normalized in AgentTerminalToolCatalog.names || normalized == "run_command") {
-            return readonlyReject(normalized, "只读取证模式下禁止执行终端命令，请改用文件检索或结构化读取工具")
+            return readonlyReject(normalized, AppStrings.get(R.string.l10n_lit_84c437802e, "只读取证模式下禁止执行终端命令，请改用文件检索或结构化读取工具"))
         }
         if (AgentToolRequirements.requiresGuiControl(normalized) || normalized in LEGACY_GUI_MUTATION_TOOLS) {
-            return readonlyReject(normalized, "只读取证模式下禁止启动应用或操作屏幕界面")
+            return readonlyReject(normalized, AppStrings.get(R.string.l10n_lit_9ea56d0188, "只读取证模式下禁止启动应用或操作屏幕界面"))
         }
         val resolvedName = AgentConsolidatedTools.resolveName(normalized, argumentsJson)
         if (resolvedName != null && resolvedName in DEVICE_STATE_WRITE_TOOLS) {
@@ -105,10 +108,10 @@ internal object SubagentToolGuard {
             } else {
                 normalized
             }
-            return readonlyReject(targetLabel, "只读取证模式下禁止修改设备状态、日程、闹钟或便签")
+            return readonlyReject(targetLabel, AppStrings.get(R.string.l10n_lit_11e8e5044e, "只读取证模式下禁止修改设备状态、日程、闹钟或便签"))
         }
         if (normalized == AgentConsolidatedTools.DEVICE_CONTROL.name) {
-            return readonlyReject(normalized, "只读取证模式下禁止修改设备状态、日程、闹钟或便签")
+            return readonlyReject(normalized, AppStrings.get(R.string.l10n_lit_11e8e5044e, "只读取证模式下禁止修改设备状态、日程、闹钟或便签"))
         }
         if (normalized == "browser_use") {
             val action = runCatching { JSONObject(argumentsJson).optString("action").trim().lowercase() }
@@ -116,7 +119,7 @@ internal object SubagentToolGuard {
             if (action in setOf("type", "fill", "select_option", "set_checked", "press_key", "handle_dialog")) {
                 return readonlyReject(
                     "browser_use($action)",
-                    "只读取证模式下禁止在网页中输入或提交表单，仅允许导航、快照、提取正文、查找元素与滚动查阅",
+                    AppStrings.get(R.string.l10n_lit_fb3dda74c1, "只读取证模式下禁止在网页中输入或提交表单，仅允许导航、快照、提取正文、查找元素与滚动查阅"),
                 )
             }
         }
@@ -127,12 +130,12 @@ internal object SubagentToolGuard {
             if (action != "list") {
                 return readonlyReject(
                     if (action.isEmpty()) normalized else "$normalized($action)",
-                    "只读取证模式下仅允许通过 app_functions(action=list) 发现 AppFunctions，禁止执行外部应用操作",
+                    AppStrings.get(R.string.l10n_lit_4243c74a49, "只读取证模式下仅允许通过 app_functions(action=list) 发现 AppFunctions，禁止执行外部应用操作"),
                 )
             }
         }
         if (normalized.startsWith("mcp_")) {
-            return readonlyReject(normalized, "只读取证模式下禁止调用可能产生外部副作用的 MCP 工具")
+            return readonlyReject(normalized, AppStrings.get(R.string.l10n_lit_9b7ed1df93, "只读取证模式下禁止调用可能产生外部副作用的 MCP 工具"))
         }
         return ToolExecutionDecision.Allow
     }
@@ -140,6 +143,6 @@ internal object SubagentToolGuard {
     private fun readonlyReject(target: String, detail: String): ToolExecutionDecision.Reject =
         ToolExecutionDecision.Reject(
             code = "SUBAGENT_READONLY_LOCKED",
-            message = "$detail（被拦截调用：$target）；如需执行修改操作请在最终回复中说明并交由主 Agent 处理。",
+            message = AppStrings.get(R.string.l10n_lit_896830495f, "%1\$s（被拦截调用：%2\$s）；如需执行修改操作请在最终回复中说明并交由主 Agent 处理。", (detail), (target)),
         )
 }

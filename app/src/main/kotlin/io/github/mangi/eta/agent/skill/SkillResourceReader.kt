@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.skill
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
@@ -34,7 +37,7 @@ class SkillResourceReader internal constructor(
         val skillRoot = validateSkillRoot(entry)
             ?: return failure(
                 SkillResourceErrorCode.INVALID_SKILL_ROOT,
-                "Skill 根目录不在应用私有 Skills 目录内",
+                AppStrings.get(R.string.l10n_lit_0073318e9f, "Skill 根目录不在应用私有 Skills 目录内"),
             )
         val start = if (relativeDirectory.isNullOrBlank() || relativeDirectory == ".") {
             skillRoot
@@ -42,22 +45,22 @@ class SkillResourceReader internal constructor(
             val segments = validateResourcePath(relativeDirectory)
                 ?: return failure(
                     SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                    "资源目录必须是 Skill 内的安全相对路径",
+                    AppStrings.get(R.string.l10n_lit_3717e83a8f, "资源目录必须是 Skill 内的安全相对路径"),
                 )
             if (hasSymbolicLinkComponent(skillRoot, segments)) {
                 return failure(
                     SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                    "Skill 资源路径包含不允许的符号链接",
+                    AppStrings.get(R.string.l10n_lit_d2597860a7, "Skill 资源路径包含不允许的符号链接"),
                 )
             }
             resolveInside(skillRoot, segments)
                 ?: return failure(
                     SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                    "资源目录超出 Skill 根目录",
+                    AppStrings.get(R.string.l10n_lit_045400f54e, "资源目录超出 Skill 根目录"),
                 )
         }
         if (!start.isDirectory || Files.isSymbolicLink(start.toPath())) {
-            return failure(SkillResourceErrorCode.RESOURCE_NOT_FOUND, "资源目录不存在")
+            return failure(SkillResourceErrorCode.RESOURCE_NOT_FOUND, AppStrings.get(R.string.l10n_lit_3bab653d6d, "资源目录不存在"))
         }
 
         val resources = mutableListOf<SkillResourceInfo>()
@@ -66,12 +69,12 @@ class SkillResourceReader internal constructor(
         while (pending.isNotEmpty()) {
             val directory = pending.removeFirst()
             val children = directory.listFiles()?.sortedBy { it.name }
-                ?: return failure(SkillResourceErrorCode.IO_ERROR, "无法读取 Skill 资源目录")
+                ?: return failure(SkillResourceErrorCode.IO_ERROR, AppStrings.get(R.string.l10n_lit_9e272bda01, "无法读取 Skill 资源目录"))
             for (child in children) {
                 if (Files.isSymbolicLink(child.toPath())) {
                     return failure(
                         SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                        "Skill 资源中包含不允许的符号链接",
+                        AppStrings.get(R.string.l10n_lit_05c9610b84, "Skill 资源中包含不允许的符号链接"),
                     )
                 }
                 val relative = child.relativeTo(skillRoot).invariantSeparatorsPath
@@ -79,7 +82,7 @@ class SkillResourceReader internal constructor(
                 if (depth > limits.maxPathDepth) {
                     return failure(
                         SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                        "Skill 资源路径层级超过 ${limits.maxPathDepth} 层",
+                        AppStrings.get(R.string.l10n_lit_c9789a4286, "Skill 资源路径层级超过 %1\$s 层", (limits.maxPathDepth)),
                     )
                 }
                 when {
@@ -89,7 +92,7 @@ class SkillResourceReader internal constructor(
                         if (resources.size > limits.maxResources) {
                             return failure(
                                 SkillResourceErrorCode.TOO_MANY_RESOURCES,
-                                "Skill 资源数超过 ${limits.maxResources} 个",
+                                AppStrings.get(R.string.l10n_lit_b87d9af807, "Skill 资源数超过 %1\$s 个", (limits.maxResources)),
                             )
                         }
                     }
@@ -113,40 +116,40 @@ class SkillResourceReader internal constructor(
         val skillRoot = validateSkillRoot(entry)
             ?: return readFailure(
                 SkillResourceErrorCode.INVALID_SKILL_ROOT,
-                "Skill 根目录不在应用私有 Skills 目录内",
+                AppStrings.get(R.string.l10n_lit_0073318e9f, "Skill 根目录不在应用私有 Skills 目录内"),
             )
         val segments = validateResourcePath(relativePath)
             ?: return readFailure(
                 SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                "资源路径必须是 Skill 内的安全相对路径",
+                AppStrings.get(R.string.l10n_lit_82a79a20f7, "资源路径必须是 Skill 内的安全相对路径"),
             )
         val target = resolveInside(skillRoot, segments)
             ?: return readFailure(
                 SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                "资源路径超出 Skill 根目录",
+                AppStrings.get(R.string.l10n_lit_2056cb73a6, "资源路径超出 Skill 根目录"),
             )
         if (!target.isFile || Files.isSymbolicLink(target.toPath())) {
-            return readFailure(SkillResourceErrorCode.RESOURCE_NOT_FOUND, "Skill 资源不存在")
+            return readFailure(SkillResourceErrorCode.RESOURCE_NOT_FOUND, AppStrings.get(R.string.l10n_lit_87c1d9eb76, "Skill 资源不存在"))
         }
         if (hasSymbolicLinkComponent(skillRoot, segments)) {
             return readFailure(
                 SkillResourceErrorCode.INVALID_RELATIVE_PATH,
-                "Skill 资源路径包含不允许的符号链接",
+                AppStrings.get(R.string.l10n_lit_d2597860a7, "Skill 资源路径包含不允许的符号链接"),
             )
         }
         if (target.length() > limits.maxTextBytes) {
             return readFailure(
                 SkillResourceErrorCode.RESOURCE_TOO_LARGE,
-                "Skill 文本资源超过 ${limits.maxTextBytes} 字节限制",
+                AppStrings.get(R.string.l10n_lit_1d21290b7b, "Skill 文本资源超过 %1\$s 字节限制", (limits.maxTextBytes)),
             )
         }
         val text = try {
             readStrictUtf8(target, limits.maxTextBytes)
         } catch (_: Exception) {
-            return readFailure(SkillResourceErrorCode.IO_ERROR, "读取 Skill 资源失败")
+            return readFailure(SkillResourceErrorCode.IO_ERROR, AppStrings.get(R.string.l10n_lit_bae635ceb4, "读取 Skill 资源失败"))
         } ?: return readFailure(
             SkillResourceErrorCode.BINARY_RESOURCE,
-            "该资源不是可安全读取的 UTF-8 文本",
+            AppStrings.get(R.string.l10n_lit_7f683095a9, "该资源不是可安全读取的 UTF-8 文本"),
         )
         return SkillResourceReadResult.Success(
             relativePath = segments.joinToString("/"),

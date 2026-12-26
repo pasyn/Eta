@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.voice
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.app.assist.AssistStructure
 import android.content.Context
 import android.os.Bundle
@@ -14,33 +17,33 @@ internal object EtaAssistContentReader {
         val output = BoundedText()
         val structure = state.assistStructure
         val component = structure?.activityComponent
-        output.line("焦点应用", state.isFocused.toString())
+        output.line(AppStrings.get(R.string.l10n_lit_32b5d60102, "焦点应用"), state.isFocused.toString())
         component?.let {
-            output.line("应用组件", it.flattenToShortString())
+            output.line(AppStrings.get(R.string.l10n_lit_24a939c287, "应用组件"), it.flattenToShortString())
             try {
                 val info = context.packageManager.getApplicationInfo(it.packageName, 0)
-                output.line("应用名称", context.packageManager.getApplicationLabel(info).toString())
+                output.line(AppStrings.get(R.string.l10n_lit_2d87d51825, "应用名称"), context.packageManager.getApplicationLabel(info).toString())
             } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
                 // 包在采集后卸载时仍保留系统提供的组件信息。
             }
         }
         state.assistContent?.let { content ->
-            output.line("网页链接", content.webUri?.toString())
-            output.line("结构化内容", content.structuredData, 6_000)
-            output.line("页面动作", content.intent?.action)
-            output.line("页面链接", content.intent?.dataString)
+            output.line(AppStrings.get(R.string.l10n_lit_6d0a2c2104, "网页链接"), content.webUri?.toString())
+            output.line(AppStrings.get(R.string.l10n_lit_476d6ac34a, "结构化内容"), content.structuredData, 6_000)
+            output.line(AppStrings.get(R.string.l10n_lit_05979e1705, "页面动作"), content.intent?.action)
+            output.line(AppStrings.get(R.string.l10n_lit_eed570b727, "页面链接"), content.intent?.dataString)
             content.clipData?.let { clip ->
                 for (index in 0 until minOf(clip.itemCount, 4)) {
                     val item = clip.getItemAt(index)
-                    output.line("应用提供的文本", item.text?.toString())
-                    output.line("应用提供的链接", item.uri?.toString())
+                    output.line(AppStrings.get(R.string.l10n_lit_046dcbe420, "应用提供的文本"), item.text?.toString())
+                    output.line(AppStrings.get(R.string.l10n_lit_ec778273ba, "应用提供的链接"), item.uri?.toString())
                 }
             }
         }
         try {
             appendData(output, state.assistData)
         } catch (_: android.os.BadParcelableException) {
-            output.line("提示", "部分应用附加数据不可读")
+            output.line(AppStrings.get(R.string.markdown_alert_tip, "提示"), AppStrings.get(R.string.l10n_lit_e48913bd3a, "部分应用附加数据不可读"))
         }
         if (structure != null) {
             var visited = 0
@@ -48,16 +51,16 @@ internal object EtaAssistContentReader {
             val stack = ArrayDeque<Pair<AssistStructure.ViewNode, Int>>()
             for (windowIndex in 0 until minOf(structure.windowNodeCount, 4)) {
                 val window = structure.getWindowNodeAt(windowIndex)
-                output.line("窗口", window.title?.toString())
+                output.line(AppStrings.get(R.string.l10n_lit_a70a15135c, "窗口"), window.title?.toString())
                 stack.addLast(window.rootViewNode to 0)
                 while (stack.isNotEmpty() && visited < MAX_NODES && !output.full) {
                     val (node, depth) = stack.removeLast()
                     visited++
                     if (node.visibility != View.VISIBLE || isPassword(node.inputType)) continue
-                    output.line("控件", node.className)
-                    output.line("文本", node.text?.toString())
-                    output.line("描述", node.contentDescription?.toString())
-                    output.line("提示", node.hint)
+                    output.line(AppStrings.get(R.string.l10n_lit_f17e504804, "控件"), node.className)
+                    output.line(AppStrings.get(R.string.l10n_lit_f1926e9b33, "文本"), node.text?.toString())
+                    output.line(AppStrings.get(R.string.l10n_lit_412f54dc38, "描述"), node.contentDescription?.toString())
+                    output.line(AppStrings.get(R.string.markdown_alert_tip, "提示"), node.hint)
                     if (depth < MAX_DEPTH) {
                         val children = minOf(node.childCount, MAX_NODES - visited - stack.size)
                         if (children < node.childCount) truncated = true
@@ -68,7 +71,7 @@ internal object EtaAssistContentReader {
                 }
                 if (visited >= MAX_NODES || output.full) break
             }
-            if (truncated || stack.isNotEmpty() || visited >= MAX_NODES) output.line("提示", "界面节点已按容量截断")
+            if (truncated || stack.isNotEmpty() || visited >= MAX_NODES) output.line(AppStrings.get(R.string.markdown_alert_tip, "提示"), AppStrings.get(R.string.l10n_lit_2a88e9b06d, "界面节点已按容量截断"))
         }
         return output.toString()
     }
@@ -80,7 +83,7 @@ internal object EtaAssistContentReader {
         for (key in data.keySet().sorted().take(24)) {
             val value = data.get(key)
             if (value is CharSequence || value is Number || value is Boolean) {
-                output.line("应用数据：${key.take(128)}", value.toString())
+                output.line(AppStrings.get(R.string.l10n_lit_55336c5933, "应用数据：%1\$s", (key.take(128))), value.toString())
             }
         }
     }
@@ -104,7 +107,7 @@ internal object EtaAssistContentReader {
             val remaining = MAX_CHARS - text.length
             text.append(line.take(remaining))
         }
-        override fun toString(): String = text.toString() + if (full) "\n[应用内容已截断]" else ""
+        override fun toString(): String = text.toString() + if (full) AppStrings.get(R.string.l10n_lit_9ae7afb350, "\n[应用内容已截断]") else ""
     }
 
     private const val MAX_NODES = 400

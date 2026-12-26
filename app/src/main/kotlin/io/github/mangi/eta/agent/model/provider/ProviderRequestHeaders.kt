@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.data.model.CustomHeader
 import io.github.mangi.eta.agent.auth.CodexOAuth
 import io.github.mangi.eta.data.model.ProviderAuthModes
@@ -23,7 +26,7 @@ internal object ProviderRequestHeaders {
         val profile = ProviderConnectionProfile.forAuthMode(authMode)
         if (profile != null) {
             require(customHeaders.none { isSubscriptionManagedHeader(it.name) }) {
-                "订阅连接的认证、Cookie 与路由请求头由 Eta 管理，不能自定义覆盖"
+                AppStrings.get(R.string.l10n_lit_7171814d11, "订阅连接的认证、Cookie 与路由请求头由 Eta 管理，不能自定义覆盖")
             }
         }
         builder.set("User-Agent", "Eta")

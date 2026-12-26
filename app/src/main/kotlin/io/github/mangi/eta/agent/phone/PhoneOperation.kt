@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.phone
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import org.json.JSONArray
@@ -42,49 +45,49 @@ internal object PhoneOperation {
 
     fun text(args: JSONObject, key: String, required: Boolean = false, max: Int = 2000): String? {
         if (!args.has(key)) {
-            if (required) error("INVALID_ARGUMENT", "缺少 $key")
+            if (required) error("INVALID_ARGUMENT", AppStrings.get(R.string.linux_missing_tools, "缺少 %1\$s", (key)))
             return null
         }
-        val value = args.opt(key) as? String ?: error("INVALID_ARGUMENT", "$key 必须是文本")
+        val value = args.opt(key) as? String ?: error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_449f1e83d8, "%1\$s 必须是文本", (key)))
         if (value.codePointCount(0, value.length) > max || '\u0000' in value || required && value.isBlank())
-            error("INVALID_ARGUMENT", "$key 为空或超出长度范围")
+            error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_4db8e81834, "%1\$s 为空或超出长度范围", (key)))
         return value
     }
 
     fun integer(args: JSONObject, key: String, min: Long, max: Long, default: Long? = null): Long {
-        if (!args.has(key)) return default ?: error("INVALID_ARGUMENT", "缺少 $key")
+        if (!args.has(key)) return default ?: error("INVALID_ARGUMENT", AppStrings.get(R.string.linux_missing_tools, "缺少 %1\$s", (key)))
         val raw = args.opt(key)
-        if (raw !is Number) error("INVALID_ARGUMENT", "$key 必须是整数")
+        if (raw !is Number) error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_6a0f9fc099, "%1\$s 必须是整数", (key)))
         val value =
             try {
                 java.math.BigDecimal(raw.toString()).longValueExact()
             } catch (_: ArithmeticException) {
-                error("INVALID_ARGUMENT", "$key 必须是整数")
+                error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_6a0f9fc099, "%1\$s 必须是整数", (key)))
             } catch (_: NumberFormatException) {
-                error("INVALID_ARGUMENT", "$key 必须是整数")
+                error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_6a0f9fc099, "%1\$s 必须是整数", (key)))
             }
-        if (value !in min..max) error("INVALID_ARGUMENT", "$key 超出允许范围")
+        if (value !in min..max) error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_732091a1e1, "%1\$s 超出允许范围", (key)))
         return value
     }
 
     fun id(args: JSONObject, key: String): Long {
         val value = text(args, key, true, 19)!!
-        if (!Regex("[0-9]{1,19}").matches(value)) error("INVALID_ARGUMENT", "$key 必须是原始记录 ID")
+        if (!Regex("[0-9]{1,19}").matches(value)) error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_07c631e04f, "%1\$s 必须是原始记录 ID", (key)))
         return value.toLongOrNull()?.takeIf { it > 0 }
-            ?: error("INVALID_ARGUMENT", "$key 必须是有效原始记录 ID")
+            ?: error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_b9fba63812, "%1\$s 必须是有效原始记录 ID", (key)))
     }
 
     fun boolean(args: JSONObject, key: String, default: Boolean? = null): Boolean =
-        if (!args.has(key)) default ?: error("INVALID_ARGUMENT", "缺少 $key")
-        else args.opt(key) as? Boolean ?: error("INVALID_ARGUMENT", "$key 必须是布尔值")
+        if (!args.has(key)) default ?: error("INVALID_ARGUMENT", AppStrings.get(R.string.linux_missing_tools, "缺少 %1\$s", (key)))
+        else args.opt(key) as? Boolean ?: error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_602e587340, "%1\$s 必须是布尔值", (key)))
 
     fun time(args: JSONObject, key: String): Long =
         try {
             OffsetDateTime.parse(text(args, key, true, 64)).toInstant().toEpochMilli()
         } catch (_: java.time.DateTimeException) {
-            error("INVALID_ARGUMENT", "$key 必须是带时区偏移的 ISO 8601 时间")
+            error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_8bdbf8cd13, "%1\$s 必须是带时区偏移的 ISO 8601 时间", (key)))
         } catch (_: ArithmeticException) {
-            error("INVALID_ARGUMENT", "$key 超出时间范围")
+            error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_e6c603b22b, "%1\$s 超出时间范围", (key)))
         }
 
     fun timezone(args: JSONObject): String =
@@ -92,7 +95,7 @@ internal object PhoneOperation {
             try {
                 ZoneId.of(it)
             } catch (_: java.time.DateTimeException) {
-                error("INVALID_ARGUMENT", "timezone 无效")
+                error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_b95cf7c30f, "timezone 无效"))
             }
         } ?: ZoneId.systemDefault().id
 
@@ -106,7 +109,7 @@ internal object PhoneOperation {
             .also {
                 if (!verified)
                     it.put("code", "OPERATION_UNCONFIRMED")
-                        .put("message", "请求已提交但结果未确认，请先查询状态，不要重复创建")
+                        .put("message", AppStrings.get(R.string.l10n_lit_f44169e83b, "请求已提交但结果未确认，请先查询状态，不要重复创建"))
             }
 
     fun failure(code: String, message: String) =

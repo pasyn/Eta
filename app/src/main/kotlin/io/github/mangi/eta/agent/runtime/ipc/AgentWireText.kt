@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime.ipc
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.os.Binder
 import android.os.Message
 import android.os.Messenger
@@ -20,9 +23,9 @@ internal object AgentWireText {
             bundle.putString(key, text)
             return
         }
-        require(text.length <= MAX_TRANSFER_BYTES) { "历史传输超过单次内存预算，原始记录仍保留" }
+        require(text.length <= MAX_TRANSFER_BYTES) { AppStrings.get(R.string.l10n_lit_916ef9e1b0, "历史传输超过单次内存预算，原始记录仍保留") }
         val bytes = text.toByteArray(Charsets.UTF_8)
-        require(bytes.size <= MAX_TRANSFER_BYTES) { "历史传输超过单次内存预算，原始记录仍保留" }
+        require(bytes.size <= MAX_TRANSFER_BYTES) { AppStrings.get(R.string.l10n_lit_916ef9e1b0, "历史传输超过单次内存预算，原始记录仍保留") }
         val file = File.createTempFile("eta-context-", ".json", directory)
         try {
             file.outputStream().use { it.write(bytes) }

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime.ipc
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.core.toSafeLogToken
 import io.github.mangi.eta.agent.model.format.CitationSource
 import io.github.mangi.eta.agent.runtime.AgentTokenUsage
@@ -35,9 +38,9 @@ internal sealed interface AgentEvent {
             PHASE_STARTED -> RUNNING_DETAIL
             PHASE_COMPLETED -> {
                 val archiveTag = archiveId.takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
-                "上下文已压缩$archiveTag，用量将在下一次模型响应后更新。"
+                AppStrings.get(R.string.l10n_lit_ce6b15eba2, "上下文已压缩%1\$s，用量将在下一次模型响应后更新。", (archiveTag))
             }
-            else -> errorDetail.takeIf(String::isNotBlank) ?: "上下文压缩失败，原始上下文已保留。"
+            else -> errorDetail.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.l10n_lit_dbf0b4c055, "上下文压缩失败，原始上下文已保留。")
         }
         override fun toLogLine(): String = buildString {
             append("context_compaction phase=").append(phase.toSafeLogToken())
@@ -59,7 +62,7 @@ internal sealed interface AgentEvent {
             const val PHASE_COMPLETED = "completed"
             const val PHASE_FAILED = "failed"
             /** 进行中的展示文案同时是 UI 判定运行态的依据，改动必须与 UI 侧同步。 */
-            const val RUNNING_DETAIL = "正在压缩上下文…"
+            val RUNNING_DETAIL: String get() = AppStrings.get(R.string.l10n_lit_bbedee46b4, "正在压缩上下文…")
         }
     }
 
@@ -89,7 +92,7 @@ internal sealed interface AgentEvent {
         val reasonCode: String,
     ) : AgentEvent {
         val displayMessage: String
-            get() = "模型请求暂时中断，${delayMs / 1000} 秒后重试（$attempt/$maxAttempts）；此前工具结果已保留。"
+            get() = AppStrings.get(R.string.l10n_lit_894fdb3895, "模型请求暂时中断，%1\$s 秒后重试（%2\$s/%3\$s）；此前工具结果已保留。", (delayMs / 1000), (attempt), (maxAttempts))
 
         override fun toLogLine(): String =
             "model_retry_scheduled round=$round, attempt=$attempt, delay_ms=$delayMs, code=${reasonCode.toSafeLogToken()}"

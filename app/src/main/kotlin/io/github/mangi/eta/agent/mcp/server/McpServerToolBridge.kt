@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.mcp.server
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.app.NotificationManager
 import android.content.Context
 import io.github.mangi.eta.agent.model.AgentPromptBuilder
@@ -35,9 +38,9 @@ internal class McpServerToolBridge(
 ) : McpServerBackend {
 
     override val instructions: String =
-        "Eta 将这台 Android 手机的系统能力以工具形式开放。可用工具由手机主人在 Eta 中按风险分级授权；" +
-            "部分敏感工具每次调用都需要手机主人在手机上确认，被拒绝时返回 isError 与 USER_DENIED，不要重复请求。" +
-            "工具结果是 JSON 文本，ok=false 时读取 code 与 message 自行纠正。涉及当前时间或相对日期时先调用 get_current_context。\n" +
+        AppStrings.get(R.string.l10n_lit_66a5b845f4, "Eta 将这台 Android 手机的系统能力以工具形式开放。可用工具由手机主人在 Eta 中按风险分级授权；") +
+            AppStrings.get(R.string.l10n_lit_9db2dc0864, "部分敏感工具每次调用都需要手机主人在手机上确认，被拒绝时返回 isError 与 USER_DENIED，不要重复请求。") +
+            AppStrings.get(R.string.l10n_lit_9f0c341459, "工具结果是 JSON 文本，ok=false 时读取 code 与 message 自行纠正。涉及当前时间或相对日期时先调用 get_current_context。\n") +
             AgentPromptBuilder.GUI_OPERATION_GUIDE
 
     override fun tools(): JSONArray = JSONArray().also { result ->
@@ -80,7 +83,7 @@ internal class McpServerToolBridge(
                                 System.currentTimeMillis() - startedAt,
                             ),
                         )
-                        return errorResult("TOOL_NOT_AVAILABLE", "该操作未在当前 Eta MCP 分级或设备能力中开放")
+                        return errorResult("TOOL_NOT_AVAILABLE", AppStrings.get(R.string.l10n_lit_bd7bc64494, "该操作未在当前 Eta MCP 分级或设备能力中开放"))
                     }
                     tier = requireNotNull(McpServerToolPolicy.tierOf(resolved.legacyName))
                     auditName = "$name($selector)"
@@ -98,9 +101,9 @@ internal class McpServerToolBridge(
             if (outcome != McpServerConfirmation.Outcome.ALLOWED) {
                 val code = if (outcome == McpServerConfirmation.Outcome.UNAVAILABLE) "CONFIRMATION_UNAVAILABLE" else "USER_DENIED"
                 val message = if (outcome == McpServerConfirmation.Outcome.UNAVAILABLE) {
-                    "Eta 无法在手机上弹出确认通知（通知权限未开启），本次未执行"
+                    AppStrings.get(R.string.l10n_lit_f1844f6826, "Eta 无法在手机上弹出确认通知（通知权限未开启），本次未执行")
                 } else {
-                    "手机主人拒绝或未在时限内确认本次调用，本次未执行；不要自动重试"
+                    AppStrings.get(R.string.l10n_lit_6526c76414, "手机主人拒绝或未在时限内确认本次调用，本次未执行；不要自动重试")
                 }
                 onCall(McpServerCallRecord(startedAt, client, auditName, false, code, System.currentTimeMillis() - startedAt))
                 return errorResult(code, message)
@@ -109,7 +112,7 @@ internal class McpServerToolBridge(
         val result = try {
             session().execute(name, arguments)
         } catch (_: AgentRunCancelledException) {
-            AgentModelClient.ToolResult(JSONObject().put("ok", false).put("code", "CANCELLED").put("message", "Eta MCP 服务已停止，本次调用被取消").toString())
+            AgentModelClient.ToolResult(JSONObject().put("ok", false).put("code", "CANCELLED").put("message", AppStrings.get(R.string.l10n_lit_131f96d0cb, "Eta MCP 服务已停止，本次调用被取消")).toString())
         }
         val mapped = toCallToolResult(result)
         val payload = runCatching { JSONObject(result.content) }.getOrNull()
@@ -216,7 +219,7 @@ internal class McpServerToolBridge(
                 )
             }
             if (omitted > 0) {
-                content.put(JSONObject().put("type", "text").put("text", "[$omitted 张图片未随结果返回]"))
+                content.put(JSONObject().put("type", "text").put("text", AppStrings.get(R.string.l10n_lit_e94a62dd32, "[%1\$s 张图片未随结果返回]", (omitted))))
             }
             return JSONObject()
                 .put("content", content)

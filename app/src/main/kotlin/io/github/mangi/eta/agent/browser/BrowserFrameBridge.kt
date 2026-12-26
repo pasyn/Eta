@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.browser
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import android.net.Uri
 import android.webkit.WebView
 import androidx.webkit.JavaScriptReplyProxy
@@ -379,7 +381,7 @@ internal class BrowserFrameBridge {
               }
               function runAction(msg) {
                 var el = refStore.map.get(msg.ref);
-                if (!el || !el.isConnected) return { ok: false, code: 'STALE_ELEMENT', message: '子框架元素已过期，请重新 snapshot' };
+                if (!el || !el.isConnected) return { ok: false, code: 'STALE_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_77ff095777, "子框架元素已过期，请重新 snapshot"))} };
                 el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
                 var r = el.getBoundingClientRect();
                 var sensitive = isSensitive(el);
@@ -418,25 +420,25 @@ internal class BrowserFrameBridge {
                 }
                 if (msg.cmd === 'set_checked') {
                   if (el.tagName !== 'INPUT' || (el.type !== 'checkbox' && el.type !== 'radio')) {
-                    return { ok: false, code: 'UNSUPPORTED_ELEMENT', message: '目标不是可勾选控件' };
+                    return { ok: false, code: 'UNSUPPORTED_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_86e79159b4, "目标不是可勾选控件"))} };
                   }
                   if (Boolean(el.checked) !== Boolean(msg.checked)) el.click();
                   return { ok: Boolean(el.checked) === Boolean(msg.checked), checked: Boolean(el.checked), label: nameOf(el) };
                 }
                 if (msg.cmd === 'select_option') {
-                  if (el.tagName !== 'SELECT') return { ok: false, code: 'UNSUPPORTED_ELEMENT', message: '目标不是下拉选择框' };
+                  if (el.tagName !== 'SELECT') return { ok: false, code: 'UNSUPPORTED_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_b0d7fb4b12, "目标不是下拉选择框"))} };
                   var opt = null;
                   var opts = Array.from(el.options || []);
                   if (msg.value != null) opt = opts.find(function(o) { return o.value === msg.value; });
                   else if (msg.label != null) opt = opts.find(function(o) { return o.label === msg.label || o.text === msg.label; });
                   else if (typeof msg.index === 'number') opt = el.options.item(msg.index);
-                  if (!opt) return { ok: false, code: 'ELEMENT_NOT_FOUND', message: '未找到指定下拉选项' };
+                  if (!opt) return { ok: false, code: 'ELEMENT_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_bac4408e3b, "未找到指定下拉选项"))} };
                   el.selectedIndex = opt.index;
                   el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
                   el.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
                   return { ok: true, value: opt.value, label: opt.label || opt.text };
                 }
-                return { ok: false, code: 'INVALID_ACTION', message: '子框架不支持该命令' };
+                return { ok: false, code: 'INVALID_ACTION', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_90e6ce56a7, "子框架不支持该命令"))} };
               }
               bridge.onmessage = function(ev) {
                 try {

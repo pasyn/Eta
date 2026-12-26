@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.subagent
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.terminal.TerminalEnvironment
 import io.github.mangi.eta.agent.terminal.TerminalExecutionContext
 import java.time.ZoneId
@@ -52,14 +55,14 @@ internal object SubagentContextEnvelope {
             }
         }
         appendLine()
-        append("运行契约：你是主 Agent 派发的子智能体，收到的指令来自主 Agent 而非终端用户。")
-        append("主 Agent 看不到你的中间思考与工具原始结果，只能收到你结束时的最后一条回复。")
-        append("不要向终端用户直接提问；缺少前置条件或遇到权限限制时，在最终回复中清晰说明证据与缺口。")
+        append(AppStrings.get(R.string.l10n_lit_9815f0f0fb, "运行契约：你是主 Agent 派发的子智能体，收到的指令来自主 Agent 而非终端用户。"))
+        append(AppStrings.get(R.string.l10n_lit_e74363c7c3, "主 Agent 看不到你的中间思考与工具原始结果，只能收到你结束时的最后一条回复。"))
+        append(AppStrings.get(R.string.l10n_lit_42101c9b3d, "不要向终端用户直接提问；缺少前置条件或遇到权限限制时，在最终回复中清晰说明证据与缺口。"))
         if (readonly) {
-            append("当前处于只读取证锁（readonly=true）：文件写入/编辑、终端命令执行、设备与个人数据写操作、网页表单输入及屏幕 GUI 手势均已在执行器边界锁定拒绝，请仅调用只读检索与读取工具高效取证。")
+            append(AppStrings.get(R.string.l10n_lit_c27edbd74c, "当前处于只读取证锁（readonly=true）：文件写入/编辑、终端命令执行、设备与个人数据写操作、网页表单输入及屏幕 GUI 手势均已在执行器边界锁定拒绝，请仅调用只读检索与读取工具高效取证。"))
         } else {
-            append("当前处于可执行模式：不可嵌套调用 subagent，也不可修改长期记忆（memory_write）、安装技能、创建持久守护进程（terminal_daemon）或管理定时任务。")
-            append("离屏浏览器（browser_use）已自动隔离至当前子分身专属会话；屏幕 GUI 工具受全局互斥锁排队保护，仅在确需操作无接口第三方应用时优先于后台虚拟屏执行，严禁替用户完成支付、密码输入或不可逆外发确认。")
+            append(AppStrings.get(R.string.l10n_lit_9b57f3a22f, "当前处于可执行模式：不可嵌套调用 subagent，也不可修改长期记忆（memory_write）、安装技能、创建持久守护进程（terminal_daemon）或管理定时任务。"))
+            append(AppStrings.get(R.string.l10n_lit_e243618a07, "离屏浏览器（browser_use）已自动隔离至当前子分身专属会话；屏幕 GUI 工具受全局互斥锁排队保护，仅在确需操作无接口第三方应用时优先于后台虚拟屏执行，严禁替用户完成支付、密码输入或不可逆外发确认。"))
         }
         appendLine()
         appendLine("</subagent_context>")

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.accessibility.AgentAccessibilityService
 import io.github.mangi.eta.agent.media.AgentImageCodec
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
@@ -73,7 +76,7 @@ internal class RootShellDeviceController(
     ) {
         fun fromScreenshot(x: Int, y: Int): ScreenPoint {
             require(x in 0 until screenshotWidth && y in 0 until screenshotHeight) {
-                "截图坐标超出范围：($x,$y) not in ${screenshotWidth}x$screenshotHeight"
+                AppStrings.get(R.string.l10n_lit_0c30a5367a, "截图坐标超出范围：(%1\$s,%2\$s) not in %3\$sx%4\$s", (x), (y), (screenshotWidth), (screenshotHeight))
             }
             return ScreenPoint(
                 x = (x.toFloat() * screenWidth / screenshotWidth).toInt(),
@@ -218,7 +221,7 @@ internal class RootShellDeviceController(
         }
         val baseTreeNote = ScreenObservationMetadata.uiTreeNote(uiTreeStatus, image != null)
         val finalTreeNote = if (autoScreenshotFallback && image != null) {
-            "$baseTreeNote；节点树无有效元素，已自动附带当前截图兜底，请结合截图与 normalized（0–999）坐标操作"
+            AppStrings.get(R.string.l10n_lit_89659d0551, "%1\$s；节点树无有效元素，已自动附带当前截图兜底，请结合截图与 normalized（0–999）坐标操作", (baseTreeNote))
         } else {
             baseTreeNote
         }
@@ -240,9 +243,9 @@ internal class RootShellDeviceController(
                     .put(
                         "note",
                         if (elementObservation?.source == ElementSource.ACCESSIBILITY && nodes.isNotEmpty()) {
-                            "节点来自无障碍服务，支持 tap_element、type_text、scroll_element 等稳定节点动作"
+                            AppStrings.get(R.string.l10n_lit_f19e7500b2, "节点来自无障碍服务，支持 tap_element、type_text、scroll_element 等稳定节点动作")
                         } else if (elementObservation?.source == ElementSource.UIAUTOMATOR && nodes.isNotEmpty()) {
-                            "节点来自 uiautomator，节点动作通过 Root Shell 执行"
+                            AppStrings.get(R.string.l10n_lit_5df90990b7, "节点来自 uiautomator，节点动作通过 Root Shell 执行")
                         } else {
                             finalTreeNote
                         }
@@ -252,7 +255,7 @@ internal class RootShellDeviceController(
                 "coordinate_contract",
                 if (coordinateSpace == null) {
                     JSONObject()
-                        .put("note", "坐标工具必须显式填写 coordinate_space：ui_nodes 的 center/bounds 用 screen；本次未附图")
+                        .put("note", AppStrings.get(R.string.l10n_lit_475e93839e, "坐标工具必须显式填写 coordinate_space：ui_nodes 的 center/bounds 用 screen；本次未附图"))
                 } else {
                     JSONObject()
                         .put("recommended_coordinate_space", "normalized")
@@ -276,7 +279,7 @@ internal class RootShellDeviceController(
                         )
                         .put(
                             "note",
-                            "看截图定位用 normalized（0–999，相对整屏），不受模型侧图片缩放影响；ui_nodes 的 center/bounds 用 screen",
+                            AppStrings.get(R.string.l10n_lit_51e28c387e, "看截图定位用 normalized（0–999，相对整屏），不受模型侧图片缩放影响；ui_nodes 的 center/bounds 用 screen"),
                         )
                 }
             )
@@ -388,10 +391,10 @@ internal class RootShellDeviceController(
                 "scroll",
                 null,
                 "INVALID_ARGUMENT",
-                "direction 仅支持 up/down/left/right",
+                AppStrings.get(R.string.l10n_lit_e934ad5769, "direction 仅支持 up/down/left/right"),
             )
         val parsedAmount = ScrollAmount.parse(amount)
-            ?: return scrollErrorJson("scroll", parsed, "INVALID_ARGUMENT", "amount 仅支持 small/page")
+            ?: return scrollErrorJson("scroll", parsed, "INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_4f5e639d5a, "amount 仅支持 small/page"))
         AgentAccessibilityService.current()?.let { service ->
             return scrollActionJson(
                 "scroll",
@@ -425,9 +428,9 @@ internal class RootShellDeviceController(
     }
 
     fun inputText(text: String, displayId: Int = Display.DEFAULT_DISPLAY): String {
-        if (text.isEmpty()) return errorJson("INVALID_ARGUMENT", "text 不能为空")
+        if (text.isEmpty()) return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_8d153ee7dc, "text 不能为空"))
         if (text.length > MAX_INPUT_TEXT_CHARS) {
-            return errorJson("TEXT_TOO_LONG", "input_text 最多支持 $MAX_INPUT_TEXT_CHARS 个字符")
+            return errorJson("TEXT_TOO_LONG", AppStrings.get(R.string.l10n_lit_23e78523f6, "input_text 最多支持 %1\$s 个字符", (MAX_INPUT_TEXT_CHARS)))
         }
         AgentAccessibilityService.current()?.let { service ->
             val settleAnchor = service.currentUiActivitySequence()
@@ -440,7 +443,7 @@ internal class RootShellDeviceController(
         }
         return errorJson(
             "ACCESSIBILITY_UNAVAILABLE",
-            "input_text 需要无障碍服务确认真实输入焦点；本次未发送任何按键",
+            AppStrings.get(R.string.l10n_lit_d3e03b1013, "input_text 需要无障碍服务确认真实输入焦点；本次未发送任何按键"),
         )
     }
 
@@ -451,7 +454,7 @@ internal class RootShellDeviceController(
         displayId: Int = Display.DEFAULT_DISPLAY,
     ): String {
         if (text.length > MAX_REPLACE_TEXT_CHARS) {
-            return errorJson("TEXT_TOO_LONG", "replace_text 最多支持 $MAX_REPLACE_TEXT_CHARS 个字符")
+            return errorJson("TEXT_TOO_LONG", AppStrings.get(R.string.l10n_lit_5d7148b0a8, "replace_text 最多支持 %1\$s 个字符", (MAX_REPLACE_TEXT_CHARS)))
         }
         AgentAccessibilityService.current()?.let { service ->
             val settleAnchor = service.currentUiActivitySequence()
@@ -463,7 +466,7 @@ internal class RootShellDeviceController(
             }
             return nodeActionJson("replace_text", result)
         }
-        return errorJson("ACCESSIBILITY_UNAVAILABLE", "replace_text 需要先启用 Eta Agent 无障碍服务")
+        return errorJson("ACCESSIBILITY_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_225521eb56, "replace_text 需要先启用 Eta Agent 无障碍服务"))
     }
 
     fun clearText(
@@ -484,7 +487,7 @@ internal class RootShellDeviceController(
         val snapshot = observation.accessibilitySnapshot
         if (snapshot != null) {
             val service = AgentAccessibilityService.current()
-                ?: return errorJson("ACCESSIBILITY_UNAVAILABLE", "无障碍服务已断开，请重新观察屏幕")
+                ?: return errorJson("ACCESSIBILITY_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_826c30f879, "无障碍服务已断开，请重新观察屏幕"))
             val settleAnchor = service.currentUiActivitySequence()
             val result = service.clickNode(snapshot, index, onDispatch = onDispatch)
             if (result.ok) {
@@ -495,7 +498,7 @@ internal class RootShellDeviceController(
         }
         if (!rootAvailable()) return rootRequired()
         val resolved = resolveUiAutomatorNode(observation, index)
-            ?: return errorJson("STALE_NODE", "无法在当前界面唯一确认目标节点，请重新观察屏幕")
+            ?: return errorJson("STALE_NODE", AppStrings.get(R.string.l10n_lit_ac32b8cbbf, "无法在当前界面唯一确认目标节点，请重新观察屏幕"))
         val node = resolved.node
         onDispatch?.invoke(node.bounds)
         return tap(node.centerX, node.centerY).rewriteTool("tap_element")
@@ -510,7 +513,7 @@ internal class RootShellDeviceController(
         val snapshot = observation.accessibilitySnapshot
         if (snapshot != null) {
             val service = AgentAccessibilityService.current()
-                ?: return errorJson("ACCESSIBILITY_UNAVAILABLE", "无障碍服务已断开，请重新观察屏幕")
+                ?: return errorJson("ACCESSIBILITY_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_826c30f879, "无障碍服务已断开，请重新观察屏幕"))
             val settleAnchor = service.currentUiActivitySequence()
             val result = service.longClickNode(snapshot, index, durationMs.toLong(), onDispatch = onDispatch)
             if (result.ok) {
@@ -521,7 +524,7 @@ internal class RootShellDeviceController(
         }
         if (!rootAvailable()) return rootRequired()
         val resolved = resolveUiAutomatorNode(observation, index)
-            ?: return errorJson("STALE_NODE", "无法在当前界面唯一确认目标节点，请重新观察屏幕")
+            ?: return errorJson("STALE_NODE", AppStrings.get(R.string.l10n_lit_ac32b8cbbf, "无法在当前界面唯一确认目标节点，请重新观察屏幕"))
         val node = resolved.node
         val clampedDuration = durationMs.coerceIn(300, 3_000)
         onDispatch?.invoke(node.bounds, clampedDuration)
@@ -540,10 +543,10 @@ internal class RootShellDeviceController(
                 "scroll_element",
                 null,
                 "INVALID_ARGUMENT",
-                "direction 仅支持 up/down/left/right",
+                AppStrings.get(R.string.l10n_lit_e934ad5769, "direction 仅支持 up/down/left/right"),
             )
         val parsedAmount = ScrollAmount.parse(amount)
-            ?: return scrollErrorJson("scroll_element", parsed, "INVALID_ARGUMENT", "amount 仅支持 small/page")
+            ?: return scrollErrorJson("scroll_element", parsed, "INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_4f5e639d5a, "amount 仅支持 small/page"))
         val snapshot = observation.accessibilitySnapshot
         if (snapshot != null) {
             val service = AgentAccessibilityService.current()
@@ -551,7 +554,7 @@ internal class RootShellDeviceController(
                     "scroll_element",
                     parsed,
                     "ACCESSIBILITY_UNAVAILABLE",
-                    "无障碍服务已断开，请重新观察屏幕",
+                    AppStrings.get(R.string.l10n_lit_826c30f879, "无障碍服务已断开，请重新观察屏幕"),
                 )
             return scrollActionJson(
                 tool = "scroll_element",
@@ -564,7 +567,7 @@ internal class RootShellDeviceController(
                 "scroll_element",
                 parsed,
                 "STALE_NODE",
-                "无法在当前界面唯一确认滚动目标，请重新观察屏幕",
+                AppStrings.get(R.string.l10n_lit_5dd4eff1dc, "无法在当前界面唯一确认滚动目标，请重新观察屏幕"),
             )
         val node = resolved.node
         if (!node.scrollable) {
@@ -572,7 +575,7 @@ internal class RootShellDeviceController(
                 "scroll_element",
                 parsed,
                 "NOT_SCROLLABLE",
-                "指定节点不可滚动",
+                AppStrings.get(R.string.l10n_lit_fe2d53a927, "指定节点不可滚动"),
             )
         }
         return rootScroll(
@@ -673,7 +676,7 @@ internal class RootShellDeviceController(
         displayId: Int = Display.DEFAULT_DISPLAY,
     ): String {
         val needle = text.trim()
-        if (needle.isBlank()) return errorJson("INVALID_ARGUMENT", "text 不能为空")
+        if (needle.isBlank()) return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_8d153ee7dc, "text 不能为空"))
         val timeout = timeoutMs.coerceIn(500, 60_000)
         val deadline = System.currentTimeMillis() + timeout
         var attempts = 0
@@ -709,7 +712,7 @@ internal class RootShellDeviceController(
                     .put("tool", "wait_for_text")
                     .put("attempts", attempts)
                     .put("matched_node", matchedNode)
-                    .put("note", "等待查询不会发布元素快照；如需节点动作，请重新调用 observe_screen")
+                    .put("note", AppStrings.get(R.string.l10n_lit_eb1bbcb857, "等待查询不会发布元素快照；如需节点动作，请重新调用 observe_screen"))
                     .toString()
             }
             Thread.sleep(350)
@@ -718,7 +721,7 @@ internal class RootShellDeviceController(
             .put("ok", false)
             .put("tool", "wait_for_text")
             .put("code", "TIMEOUT")
-            .put("message", "等待文本超时：$needle")
+            .put("message", AppStrings.get(R.string.l10n_lit_cb174dc95e, "等待文本超时：%1\$s", (needle)))
             .put("attempts", attempts)
             .toString()
     }
@@ -729,7 +732,7 @@ internal class RootShellDeviceController(
         displayId: Int = Display.DEFAULT_DISPLAY,
     ): String {
         val target = packageName.trim()
-        if (target.isBlank()) return errorJson("INVALID_ARGUMENT", "package_name 不能为空")
+        if (target.isBlank()) return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_d9b3e3ca57, "package_name 不能为空"))
         val timeout = timeoutMs.coerceIn(500, 60_000)
         val deadline = System.currentTimeMillis() + timeout
         var attempts = 0
@@ -766,7 +769,7 @@ internal class RootShellDeviceController(
             .put("ok", false)
             .put("tool", "wait_for_package")
             .put("code", "TIMEOUT")
-            .put("message", "等待应用前台超时：$target")
+            .put("message", AppStrings.get(R.string.l10n_lit_df5188e683, "等待应用前台超时：%1\$s", (target)))
             .put("last_package", lastPackage)
             .put("attempts", attempts)
             .toString()
@@ -774,7 +777,7 @@ internal class RootShellDeviceController(
 
     fun clipboardSet(context: Context, text: String): String {
         if (text.length > MAX_CLIPBOARD_TEXT_CHARS) {
-            return errorJson("TEXT_TOO_LONG", "剪贴板文本最多支持 $MAX_CLIPBOARD_TEXT_CHARS 个字符")
+            return errorJson("TEXT_TOO_LONG", AppStrings.get(R.string.l10n_lit_50581eafc2, "剪贴板文本最多支持 %1\$s 个字符", (MAX_CLIPBOARD_TEXT_CHARS)))
         }
         val serviceResult = AgentAccessibilityService.current()?.copyToClipboard(text)
         val ok = serviceResult?.ok ?: runCatching {
@@ -791,7 +794,7 @@ internal class RootShellDeviceController(
                 .put("code", serviceResult?.code?.ifBlank { null } ?: "CLIPBOARD_WRITE_FAILED")
                 .put(
                     "message",
-                    serviceResult?.message?.ifBlank { null } ?: "写入系统剪贴板失败",
+                    serviceResult?.message?.ifBlank { null } ?: AppStrings.get(R.string.l10n_lit_9d8eae3dbd, "写入系统剪贴板失败"),
                 )
         }
         return json.toString()
@@ -819,7 +822,7 @@ internal class RootShellDeviceController(
         if (!result.ok) {
             json
                 .put("code", result.code)
-                .put("message", "剪贴板为空，或当前应用无权读取剪贴板")
+                .put("message", AppStrings.get(R.string.l10n_lit_88f0eb2ea6, "剪贴板为空，或当前应用无权读取剪贴板"))
         }
         return json.toString()
     }
@@ -829,7 +832,7 @@ internal class RootShellDeviceController(
         displayId: Int = Display.DEFAULT_DISPLAY,
     ): String {
         if (text.length > MAX_CLIPBOARD_TEXT_CHARS) {
-            return errorJson("TEXT_TOO_LONG", "paste_text 最多支持 $MAX_CLIPBOARD_TEXT_CHARS 个字符")
+            return errorJson("TEXT_TOO_LONG", AppStrings.get(R.string.l10n_lit_10b293672b, "paste_text 最多支持 %1\$s 个字符", (MAX_CLIPBOARD_TEXT_CHARS)))
         }
         AgentAccessibilityService.current()?.let { service ->
             val settleAnchor = service.currentUiActivitySequence()
@@ -842,7 +845,7 @@ internal class RootShellDeviceController(
         }
         return errorJson(
             "ACCESSIBILITY_UNAVAILABLE",
-            "paste_text 需要无障碍服务确认真实输入焦点；本次未修改剪贴板",
+            AppStrings.get(R.string.l10n_lit_22f6ddcde4, "paste_text 需要无障碍服务确认真实输入焦点；本次未修改剪贴板"),
         )
     }
 
@@ -851,7 +854,7 @@ internal class RootShellDeviceController(
         val accessibilityAction = when (normalized) {
             "notifications", "notification" -> "NOTIFICATIONS"
             "quick_settings", "quicksettings", "settings" -> "QUICK_SETTINGS"
-            else -> return errorJson("INVALID_ARGUMENT", "panel 仅支持 notifications/quick_settings")
+            else -> return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_2d432cbf34, "panel 仅支持 notifications/quick_settings"))
         }
         AgentAccessibilityService.current()?.let { service ->
             val settleAnchor = service.currentUiActivitySequence()
@@ -1149,7 +1152,7 @@ internal class RootShellDeviceController(
         if (!rootAvailable()) throw DeviceControlUnavailableException()
         val result = runSuText("wm size", timeoutSeconds = 5)
         return AndroidDisplaySizeParser.parse(result.output)
-            ?: error("无法读取屏幕尺寸：${result.output.take(160)}")
+            ?: error(AppStrings.get(R.string.l10n_lit_28bcba8c10, "无法读取屏幕尺寸：%1\$s", (result.output.take(160))))
     }
 
     private fun screenContentBounds(displayId: Int = Display.DEFAULT_DISPLAY): Rect {
@@ -1179,7 +1182,7 @@ internal class RootShellDeviceController(
                 tool,
                 direction,
                 "INVALID_NODE_BOUNDS",
-                "滚动区域过小或不在屏幕内",
+                AppStrings.get(R.string.l10n_lit_384753b970, "滚动区域过小或不在屏幕内"),
             )
         onScrollDispatch?.invoke(
             AgentAccessibilityService.ScrollVisualHint(
@@ -1242,18 +1245,18 @@ internal class RootShellDeviceController(
                     .put("code", "ACTION_OUTCOME_UNKNOWN")
                     .put(
                         "message",
-                        "Root 滚动命令超时，动作可能已经执行但位移无法确认；请先重新观察",
+                        AppStrings.get(R.string.l10n_lit_ab03b16f1e, "Root 滚动命令超时，动作可能已经执行但位移无法确认；请先重新观察"),
                     )
             } else if (evidence == ScrollEvidence.DIRECTION_MISMATCH) {
                 json
                     .put("code", "DIRECTION_MISMATCH")
-                    .put("message", "界面向请求方向的反方向移动")
+                    .put("message", AppStrings.get(R.string.l10n_lit_3218aa5240, "界面向请求方向的反方向移动"))
             } else {
                 json
                     .put("code", "ACTION_OUTCOME_UNKNOWN")
                     .put(
                         "message",
-                        "滚动手势已发出，但无法确认方向或位移；请先重新观察，禁止直接重试",
+                        AppStrings.get(R.string.l10n_lit_29bc2a2412, "滚动手势已发出，但无法确认方向或位移；请先重新观察，禁止直接重试"),
                     )
             }
         }
@@ -1348,7 +1351,7 @@ internal class RootShellDeviceController(
             }
             ShellActionOutcomePolicy.Outcome.TIMED_OUT -> errorJson(
                 "ACTION_OUTCOME_UNKNOWN",
-                "Root 动作命令超时，动作可能已经执行；请先重新观察，避免重复操作",
+                AppStrings.get(R.string.l10n_lit_60e2565b21, "Root 动作命令超时，动作可能已经执行；请先重新观察，避免重复操作"),
             )
             ShellActionOutcomePolicy.Outcome.FAILED ->
                 errorJson("COMMAND_FAILED", result.output.ifBlank { "exit=${result.exitCode}" })
@@ -1379,7 +1382,7 @@ internal class RootShellDeviceController(
     private fun validatePoint(x: Int, y: Int, displayId: Int = Display.DEFAULT_DISPLAY) {
         val (width, height) = screenSize(displayId)
         require(x in 0 until width && y in 0 until height) {
-            "坐标超出屏幕范围：($x,$y) not in ${width}x$height"
+            AppStrings.get(R.string.l10n_lit_cef3ef206c, "坐标超出屏幕范围：(%1\$s,%2\$s) not in %3\$sx%4\$s", (x), (y), (width), (height))
         }
     }
 
@@ -1476,7 +1479,7 @@ internal class RootShellDeviceController(
                 return ProcessBytesResult(
                     ShellActionOutcomePolicy.PROCESS_TIMEOUT_EXIT_CODE,
                     output.bytes(),
-                    "命令执行超时".toByteArray(),
+                    AppStrings.get(R.string.l10n_lit_b85537e596, "命令执行超时").toByteArray(),
                 )
             }
             outputThread.join(500)
@@ -1513,13 +1516,13 @@ internal class RootShellDeviceController(
 
     private fun accessibilityUnavailable(): String = errorJson(
         "ACCESSIBILITY_UNAVAILABLE",
-        "Eta 无障碍服务未连接；请开启服务后重新观察屏幕",
+        AppStrings.get(R.string.l10n_lit_5c6336041b, "Eta 无障碍服务未连接；请开启服务后重新观察屏幕"),
     )
 
-    private fun rootRequired(): String = errorJson("ROOT_REQUIRED", "此操作需要设备 Root 权限")
+    private fun rootRequired(): String = errorJson("ROOT_REQUIRED", AppStrings.get(R.string.l10n_lit_fd289c547f, "此操作需要设备 Root 权限"))
 
     private fun invalidPressKeyButton(): String =
-        errorJson("INVALID_ARGUMENT", "button 仅支持 ${PRESS_KEY_BUTTONS.joinToString("/")}")
+        errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_26034bbd93, "button 仅支持 %1\$s", (PRESS_KEY_BUTTONS.joinToString("/"))))
 
     private fun scrollErrorJson(
         tool: String,

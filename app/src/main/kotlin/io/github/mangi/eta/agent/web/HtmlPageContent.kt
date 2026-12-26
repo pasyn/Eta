@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.web
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -47,7 +50,7 @@ internal object HtmlPageContent {
                             "br" -> output.lineBreak(1)
                             "li" -> output.appendToken("- ")
                             "img" -> node.attr("alt").takeIf(String::isNotBlank)?.let {
-                                output.appendText("[图片：$it]", false)
+                                output.appendText(AppStrings.get(R.string.l10n_lit_3edc47df9e, "[图片：%1\$s]", (it)), false)
                             }
                         }
                     }

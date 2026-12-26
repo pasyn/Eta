@@ -1,5 +1,8 @@
 package io.github.mangi.eta.data.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.data.model.ApiProtocol
 import io.github.mangi.eta.data.model.Model
 import io.github.mangi.eta.data.model.ModelReasoningCapabilities
@@ -82,7 +85,7 @@ internal object CommunityCatalogParser {
                 parseProvider(id, item)?.let(::add)
             }
         }.sortedWith(compareBy(CommunityCatalogProvider::name, CommunityCatalogProvider::id))
-        require(providers.isNotEmpty()) { "目录中没有可导入的对话提供商" }
+        require(providers.isNotEmpty()) { AppStrings.get(R.string.l10n_lit_390ae4ceed, "目录中没有可导入的对话提供商") }
         return CommunityCatalog(providers, source, fetchedAt)
     }
 

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONObject
 
 /** 命令返回和状态读回分开报告，未知结果不能伪装成已改变。 */
@@ -26,7 +29,7 @@ internal object DeviceMutationResult {
             .also { result ->
                 if (!verified) {
                     result.put("code", failureCode ?: "STATE_CHANGE_UNCONFIRMED")
-                    result.put("message", if (commandAccepted) "操作请求已提交，但未确认目标状态；请先检查状态，不要直接重复操作" else "系统接口未成功完成操作")
+                    result.put("message", if (commandAccepted) AppStrings.get(R.string.l10n_lit_9473feb305, "操作请求已提交，但未确认目标状态；请先检查状态，不要直接重复操作") else AppStrings.get(R.string.l10n_lit_fa1ff27f89, "系统接口未成功完成操作"))
                 }
             }
     }

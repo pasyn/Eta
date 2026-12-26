@@ -1,5 +1,7 @@
 package io.github.mangi.eta.core
 
+import io.github.mangi.eta.R
+
 import android.os.SystemClock
 import java.util.concurrent.ConcurrentHashMap
 
@@ -10,8 +12,8 @@ internal class LogThrottle(
     private val lastAcceptedAt = ConcurrentHashMap<String, Long>()
 
     fun shouldLog(key: String, windowMs: Long): Boolean {
-        require(key.isNotBlank()) { "日志节流 key 不能为空" }
-        require(windowMs >= 0L) { "日志节流窗口不能为负数" }
+        require(key.isNotBlank()) { AppStrings.get(R.string.l10n_lit_527daae3bb, "日志节流 key 不能为空") }
+        require(windowMs >= 0L) { AppStrings.get(R.string.l10n_lit_a549bee4c9, "日志节流窗口不能为负数") }
 
         val now = uptimeMillis()
         var accepted = false

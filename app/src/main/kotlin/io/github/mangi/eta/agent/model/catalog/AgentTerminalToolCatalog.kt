@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.catalog
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -10,35 +13,35 @@ internal object AgentTerminalToolCatalog {
         tools.put(
             AgentToolSchema.function(
                 name = "terminal",
-                description = "执行 Shell 命令，直接提供 command 即可。默认环境、身份和工作目录见本次运行上下文。" +
-                    "需要保留 cd、环境变量等 Shell 状态时，先 action=open，再通过 session_id 执行命令，最后 action=close。" +
-                    "单次命令结束后进程会回收，勿用 & 挂后台；耗时或后台命令使用 terminal_job，跨运行的后台服务使用 terminal_daemon。" +
-                    "已知文件的读写、编辑和搜索优先使用对应文件工具。",
+                description = AppStrings.get(R.string.l10n_lit_0b887452c8, "执行 Shell 命令，直接提供 command 即可。默认环境、身份和工作目录见本次运行上下文。") +
+                    AppStrings.get(R.string.l10n_lit_3ef71dca22, "需要保留 cd、环境变量等 Shell 状态时，先 action=open，再通过 session_id 执行命令，最后 action=close。") +
+                    AppStrings.get(R.string.l10n_lit_682a4b394b, "单次命令结束后进程会回收，勿用 & 挂后台；耗时或后台命令使用 terminal_job，跨运行的后台服务使用 terminal_daemon。") +
+                    AppStrings.get(R.string.l10n_lit_a595f5143a, "已知文件的读写、编辑和搜索优先使用对应文件工具。"),
                 parameters = parameters(
                     commandProperties()
                         .put("action", action("exec", "open", "close", "check_root")
-                            .put("description", "默认 exec 执行命令；open 创建持久 Shell；close 关闭会话；check_root 用固定的 su -c 'id -u' 检测并更新 Root 授权，不需要 command，可能显示系统授权请求。"))
-                        .put("session_id", text("open 返回的会话 ID。exec 沿用会话的目录、环境和身份；切换目录请在会话中执行 cd。")),
+                            .put("description", AppStrings.get(R.string.l10n_lit_734132429e, "默认 exec 执行命令；open 创建持久 Shell；close 关闭会话；check_root 用固定的 su -c 'id -u' 检测并更新 Root 授权，不需要 command，可能显示系统授权请求。")))
+                        .put("session_id", text(AppStrings.get(R.string.l10n_lit_2562e1bd86, "open 返回的会话 ID。exec 沿用会话的目录、环境和身份；切换目录请在会话中执行 cd。"))),
                 ),
             ),
         )
         tools.put(
             AgentToolSchema.function(
                 name = "terminal_job",
-                description = "启动可在本次回复结束后继续运行的后台命令。start 立即返回 job_id，完成或失败时发送系统通知；返回的 completion_notifications_enabled 表示当前通知是否可用。" +
-                    "list 查看任务，read 查看当前状态和日志，wait 在需要结果时等待，stop 终止任务。" +
-                    "日志保存为文件，read 返回 output_path；预览截断时可用 read_file 分页读取完整日志。" +
-                    "后台命令使用独立 Shell；不继承 terminal 会话。启动后可继续其他工作或回复用户，不必轮询等待。",
+                description = AppStrings.get(R.string.l10n_lit_2f4d661315, "启动可在本次回复结束后继续运行的后台命令。start 立即返回 job_id，完成或失败时发送系统通知；返回的 completion_notifications_enabled 表示当前通知是否可用。") +
+                    AppStrings.get(R.string.l10n_lit_795750428a, "list 查看任务，read 查看当前状态和日志，wait 在需要结果时等待，stop 终止任务。") +
+                    AppStrings.get(R.string.l10n_lit_49fba901c3, "日志保存为文件，read 返回 output_path；预览截断时可用 read_file 分页读取完整日志。") +
+                    AppStrings.get(R.string.l10n_lit_25ce887b08, "后台命令使用独立 Shell；不继承 terminal 会话。启动后可继续其他工作或回复用户，不必轮询等待。"),
                 parameters = parameters(
                     executionProperties()
                         .put("action", action("start", "list", "read", "wait", "stop"))
-                        .put("command", text("start 要执行的完整命令。"))
-                        .put("description", text("可选的简短任务说明，用于列表和完成通知。"))
-                        .put("timeout_ms", integer("start 的命令运行上限，默认 600000 毫秒；0 表示不设超时。"))
-                        .put("job_id", text("start 或 list 返回的任务 ID；read、wait、stop 使用。"))
-                        .put("active_only", bool("list 是否只返回运行中的任务，默认 true。"))
-                        .put("max_bytes", integer("read 返回的日志尾部字节数，默认 16000，最多 65536；完整日志保存在 output_path。"))
-                        .put("wait_ms", integer("wait 最长等待毫秒数，默认 30000，最多 60000；等待超时不会停止命令。")),
+                        .put("command", text(AppStrings.get(R.string.l10n_lit_8ac9c5c491, "start 要执行的完整命令。")))
+                        .put("description", text(AppStrings.get(R.string.l10n_lit_2b06bce3e7, "可选的简短任务说明，用于列表和完成通知。")))
+                        .put("timeout_ms", integer(AppStrings.get(R.string.l10n_lit_9cfdb32d12, "start 的命令运行上限，默认 600000 毫秒；0 表示不设超时。")))
+                        .put("job_id", text(AppStrings.get(R.string.l10n_lit_794ebfee1b, "start 或 list 返回的任务 ID；read、wait、stop 使用。")))
+                        .put("active_only", bool(AppStrings.get(R.string.l10n_lit_6447e49ff2, "list 是否只返回运行中的任务，默认 true。")))
+                        .put("max_bytes", integer(AppStrings.get(R.string.l10n_lit_dd175edd2b, "read 返回的日志尾部字节数，默认 16000，最多 65536；完整日志保存在 output_path。")))
+                        .put("wait_ms", integer(AppStrings.get(R.string.l10n_lit_805299dcdd, "wait 最长等待毫秒数，默认 30000，最多 60000；等待超时不会停止命令。"))),
                     "action",
                 ),
             ),
@@ -46,14 +49,14 @@ internal object AgentTerminalToolCatalog {
         tools.put(
             AgentToolSchema.function(
                 name = "terminal_daemon",
-                description = "管理需要跨 Agent 运行保留的后台服务，例如 Web 服务。start 启动并返回 task_id，" +
-                    "list 查看任务，logs 读取日志，stop 停止任务。服务不会随当前运行结束自动回收，" +
-                    "但仍可能因进程退出、系统回收、权限变化或设备重启而终止。",
+                description = AppStrings.get(R.string.l10n_lit_2d23c90c2c, "管理需要跨 Agent 运行保留的后台服务，例如 Web 服务。start 启动并返回 task_id，") +
+                    AppStrings.get(R.string.l10n_lit_698c4774c0, "list 查看任务，logs 读取日志，stop 停止任务。服务不会随当前运行结束自动回收，") +
+                    AppStrings.get(R.string.l10n_lit_102b9b435d, "但仍可能因进程退出、系统回收、权限变化或设备重启而终止。"),
                 parameters = parameters(
                     executionProperties()
                         .put("action", action("start", "list", "logs", "stop"))
-                        .put("command", text("start 要执行的命令，使用实际环境支持的 Shell 语法。"))
-                        .put("task_id", text("start 或 list 返回的任务 ID；logs、stop 使用。")),
+                        .put("command", text(AppStrings.get(R.string.l10n_lit_d4407e44f9, "start 要执行的命令，使用实际环境支持的 Shell 语法。")))
+                        .put("task_id", text(AppStrings.get(R.string.l10n_lit_c7f7cc9660, "start 或 list 返回的任务 ID；logs、stop 使用。"))),
                     "action",
                 ),
             ),
@@ -61,16 +64,16 @@ internal object AgentTerminalToolCatalog {
     }
 
     private fun executionProperties(): JSONObject = JSONObject()
-        .put("environment", text("执行环境（默认 android；开发/脚本/包管理/Linux 路径传 linux）。")
+        .put("environment", text(AppStrings.get(R.string.l10n_lit_a0dbc7b63b, "执行环境（默认 android；开发/脚本/包管理/Linux 路径传 linux）。"))
             .put("enum", JSONArray(listOf("android", "linux"))))
-        .put("identity", text("可选宿主身份（android 已授 Root 默认 root，否则 user；linux 模拟 root 无宿主特权）。")
+        .put("identity", text(AppStrings.get(R.string.l10n_lit_458a2063d5, "可选宿主身份（android 已授 Root 默认 root，否则 user；linux 模拟 root 无宿主特权）。"))
             .put("enum", JSONArray(listOf("user", "root"))))
-        .put("cwd", text("可选工作目录，默认当前环境工作区。"))
+        .put("cwd", text(AppStrings.get(R.string.l10n_lit_22770393ca, "可选工作目录，默认当前环境工作区。")))
 
     private fun commandProperties(): JSONObject = executionProperties()
-        .put("command", text("要执行的命令，使用实际环境支持的 Shell 语法。"))
-        .put("timeout_ms", integer("命令超时毫秒，默认 30000，最多 180000。超时会终止命令；会话命令超时也会关闭会话。"))
-        .put("merge_stderr", bool("是否把 stderr 合并到 stdout，默认 false。"))
+        .put("command", text(AppStrings.get(R.string.l10n_lit_f11ee92fa2, "要执行的命令，使用实际环境支持的 Shell 语法。")))
+        .put("timeout_ms", integer(AppStrings.get(R.string.l10n_lit_c368e1a387, "命令超时毫秒，默认 30000，最多 180000。超时会终止命令；会话命令超时也会关闭会话。")))
+        .put("merge_stderr", bool(AppStrings.get(R.string.l10n_lit_931326eae3, "是否把 stderr 合并到 stdout，默认 false。")))
 
     private fun parameters(properties: JSONObject, vararg required: String): JSONObject = JSONObject()
         .put("type", "object")
@@ -78,7 +81,7 @@ internal object AgentTerminalToolCatalog {
         .put("required", JSONArray(required.toList()))
         .put("additionalProperties", false)
 
-    private fun action(vararg values: String): JSONObject = text("要执行的动作。")
+    private fun action(vararg values: String): JSONObject = text(AppStrings.get(R.string.l10n_lit_61f8113ca5, "要执行的动作。"))
         .put("enum", JSONArray(values.toList()))
 
     private fun text(description: String) = JSONObject().put("type", "string").put("description", description)

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal.linux
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.terminal.shellQuote
 
 /** Root 侧 BusyBox 只能在 su 进程中探测，App 进程通常无权遍历 /data/adb。 */
@@ -13,7 +16,7 @@ internal object AndroidBusyBox {
     )
 
     fun discoveryScript(variable: String = "eta_busybox"): String {
-        require(variable.matches(Regex("[a-z_][a-z0-9_]*"))) { "非法 Shell 变量名" }
+        require(variable.matches(Regex("[a-z_][a-z0-9_]*"))) { AppStrings.get(R.string.l10n_lit_821ad7c114, "非法 Shell 变量名") }
         val quotedCandidates = candidates.joinToString(" ") { shellQuote(it) }
         return "$variable=''; " +
             "for eta_candidate in $quotedCandidates; do " +

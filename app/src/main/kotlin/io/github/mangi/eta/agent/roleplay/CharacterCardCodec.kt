@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.roleplay
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -22,42 +25,42 @@ internal object CharacterCardCodec {
     fun create(name: String): CharacterCard = decodeJson(JsonObject(mapOf("name" to JsonPrimitive(name))).toString())
 
     fun decodeBytes(bytes: ByteArray): CharacterCard {
-        if (bytes.size > MAX_CARD_BYTES) throw CharacterCardException("CARD_TOO_LARGE", "角色卡超过 16 MiB 限制")
+        if (bytes.size > MAX_CARD_BYTES) throw CharacterCardException("CARD_TOO_LARGE", AppStrings.get(R.string.l10n_lit_de9268add4, "角色卡超过 16 MiB 限制"))
         val source = try {
             Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
         } catch (failure: CharacterCodingException) {
-            throw CharacterCardException("CARD_INVALID_UTF8", "角色卡必须使用有效的 UTF-8 编码", failure)
+            throw CharacterCardException("CARD_INVALID_UTF8", AppStrings.get(R.string.l10n_lit_8d0912710b, "角色卡必须使用有效的 UTF-8 编码"), failure)
         }
         return decodeJson(source)
     }
 
     fun decodeJson(source: String): CharacterCard {
-        if (source.toByteArray(Charsets.UTF_8).size > MAX_CARD_BYTES) throw CharacterCardException("CARD_TOO_LARGE", "角色卡超过 16 MiB 限制")
+        if (source.toByteArray(Charsets.UTF_8).size > MAX_CARD_BYTES) throw CharacterCardException("CARD_TOO_LARGE", AppStrings.get(R.string.l10n_lit_de9268add4, "角色卡超过 16 MiB 限制"))
         val root = try {
             json.parseToJsonElement(source.removePrefix("\uFEFF")) as? JsonObject
         } catch (failure: IllegalArgumentException) {
-            throw CharacterCardException("CARD_INVALID_JSON", "角色卡 JSON 格式无效", failure)
-        } ?: throw CharacterCardException("CARD_INVALID_JSON", "角色卡必须是 JSON 对象")
+            throw CharacterCardException("CARD_INVALID_JSON", AppStrings.get(R.string.l10n_lit_f760bd5668, "角色卡 JSON 格式无效"), failure)
+        } ?: throw CharacterCardException("CARD_INVALID_JSON", AppStrings.get(R.string.l10n_lit_fd42582a08, "角色卡必须是 JSON 对象"))
         val spec = root.text("spec")
         if (spec.isNotEmpty() && spec !in setOf("chara_card_v2", "chara_card_v3")) {
-            throw CharacterCardException("CARD_UNSUPPORTED_SPEC", "不支持的角色卡规范")
+            throw CharacterCardException("CARD_UNSUPPORTED_SPEC", AppStrings.get(R.string.l10n_lit_45f8dc6cff, "不支持的角色卡规范"))
         }
         val originalData = if (spec.isEmpty()) root else root["data"] as? JsonObject
-            ?: throw IllegalArgumentException("角色卡缺少 data 对象")
-        require(originalData.text("name").isNotBlank()) { "角色卡缺少名称" }
+            ?: throw IllegalArgumentException(AppStrings.get(R.string.l10n_lit_36b65b801a, "角色卡缺少 data 对象"))
+        require(originalData.text("name").isNotBlank()) { AppStrings.get(R.string.l10n_lit_19a4ad6608, "角色卡缺少名称") }
         textFields.forEach { field ->
             val value = originalData[field]
-            require(value == null || value is JsonPrimitive && value.isString) { "角色卡字段 $field 必须是文本" }
+            require(value == null || value is JsonPrimitive && value.isString) { AppStrings.get(R.string.l10n_lit_9cee2ee9f2, "角色卡字段 %1\$s 必须是文本", (field)) }
         }
         listOf("tags", "alternate_greetings", "group_only_greetings").forEach { field ->
             val value = originalData[field]
             require(value == null || value is JsonArray && value.all { it is JsonPrimitive && it.isString }) {
-                "角色卡字段 $field 必须是文本数组"
+                AppStrings.get(R.string.l10n_lit_3a50864887, "角色卡字段 %1\$s 必须是文本数组", (field))
             }
         }
-        require(originalData["extensions"] == null || originalData["extensions"] is JsonObject) { "角色扩展格式无效" }
-        require(originalData["character_book"] == null || originalData["character_book"] is JsonObject) { "角色世界书格式无效" }
+        require(originalData["extensions"] == null || originalData["extensions"] is JsonObject) { AppStrings.get(R.string.l10n_lit_fff3823ebd, "角色扩展格式无效") }
+        require(originalData["character_book"] == null || originalData["character_book"] is JsonObject) { AppStrings.get(R.string.l10n_lit_04febc5cc4, "角色世界书格式无效") }
         (originalData["character_book"] as? JsonObject)?.let(::validateBook)
         if (spec.isNotEmpty()) return CharacterCard(root)
         val data = originalData.toMutableMap().apply {
@@ -99,30 +102,30 @@ internal object CharacterCardCodec {
     private fun validateBook(book: JsonObject) {
         listOf("scan_depth", "token_budget").forEach { field ->
             book[field]?.let { value ->
-                require(value is JsonPrimitive && !value.isString && value.intOrNull?.let { it >= 0 } == true) { "世界书 $field 必须为非负整数" }
+                require(value is JsonPrimitive && !value.isString && value.intOrNull?.let { it >= 0 } == true) { AppStrings.get(R.string.l10n_lit_83ef6e2445, "世界书 %1\$s 必须为非负整数", (field)) }
             }
         }
         book["recursive_scanning"]?.let { value ->
-            require(value is JsonPrimitive && !value.isString && value.booleanOrNull != null) { "世界书递归设置无效" }
+            require(value is JsonPrimitive && !value.isString && value.booleanOrNull != null) { AppStrings.get(R.string.l10n_lit_afa7d94a24, "世界书递归设置无效") }
         }
-        require(book["extensions"] == null || book["extensions"] is JsonObject) { "世界书扩展格式无效" }
+        require(book["extensions"] == null || book["extensions"] is JsonObject) { AppStrings.get(R.string.l10n_lit_ce95148d22, "世界书扩展格式无效") }
         val entries = book["entries"] ?: return
-        require(entries is JsonArray) { "世界书条目必须为数组" }
+        require(entries is JsonArray) { AppStrings.get(R.string.l10n_lit_a2d90c6a42, "世界书条目必须为数组") }
         entries.forEachIndexed { index, value ->
-            require(value is JsonObject) { "世界书第 ${index + 1} 项不是对象" }
+            require(value is JsonObject) { AppStrings.get(R.string.l10n_lit_2690affb83, "世界书第 %1\$s 项不是对象", (index + 1)) }
             listOf("keys", "secondary_keys").forEach { field ->
                 value[field]?.let { keys ->
-                    require(keys is JsonArray && keys.all { it is JsonPrimitive && it.isString }) { "世界书第 ${index + 1} 项关键字格式无效" }
+                    require(keys is JsonArray && keys.all { it is JsonPrimitive && it.isString }) { AppStrings.get(R.string.l10n_lit_f3a31cb82c, "世界书第 %1\$s 项关键字格式无效", (index + 1)) }
                 }
             }
-            value["content"]?.let { require(it is JsonPrimitive && it.isString) { "世界书正文必须为文本" } }
+            value["content"]?.let { require(it is JsonPrimitive && it.isString) { AppStrings.get(R.string.l10n_lit_ae22a24fcb, "世界书正文必须为文本") } }
             listOf("enabled", "constant", "selective", "case_sensitive", "use_regex").forEach { field ->
-                value[field]?.let { flag -> require(flag is JsonPrimitive && !flag.isString && flag.booleanOrNull != null) { "世界书第 ${index + 1} 项开关格式无效" } }
+                value[field]?.let { flag -> require(flag is JsonPrimitive && !flag.isString && flag.booleanOrNull != null) { AppStrings.get(R.string.l10n_lit_bb17e351f5, "世界书第 %1\$s 项开关格式无效", (index + 1)) } }
             }
             listOf("insertion_order", "priority").forEach { field ->
-                value[field]?.let { number -> require(number is JsonPrimitive && !number.isString && number.doubleOrNull?.isFinite() == true) { "世界书第 ${index + 1} 项顺序或优先级无效" } }
+                value[field]?.let { number -> require(number is JsonPrimitive && !number.isString && number.doubleOrNull?.isFinite() == true) { AppStrings.get(R.string.l10n_lit_0cc8836635, "世界书第 %1\$s 项顺序或优先级无效", (index + 1)) } }
             }
-            require(value["extensions"] == null || value["extensions"] is JsonObject) { "世界书条目扩展格式无效" }
+            require(value["extensions"] == null || value["extensions"] is JsonObject) { AppStrings.get(R.string.l10n_lit_30fb2ee465, "世界书条目扩展格式无效") }
         }
     }
 }

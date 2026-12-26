@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,7 +18,7 @@ internal data class AgentToolDefinition(
     private val parametersJson: String = DEFAULT_OBJECT_SCHEMA_JSON,
 ) {
     init {
-        require(name.isNotBlank()) { "工具名称不能为空" }
+        require(name.isNotBlank()) { AppStrings.get(R.string.l10n_lit_9554d46231, "工具名称不能为空") }
     }
 
     fun parametersObject(): JSONObject = JSONObject(parametersJson)

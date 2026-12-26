@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.phone
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.net.Uri
 import io.github.mangi.eta.agent.context.PersonalContextTimeUnit
 import java.time.OffsetDateTime
@@ -24,13 +27,13 @@ internal class NativePersonalQueries(
     fun execute(tool: String, args: JSONObject): JSONObject {
         if (args.has("current_only")) PhoneOperation.boolean(args, "current_only")
         if (args.has("match") && args.optString("match") != "name")
-            PhoneOperation.error("INVALID_ARGUMENT", "当前数据源不支持此检索方式")
+            PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_c43b26f12a, "当前数据源不支持此检索方式"))
         val source = sources.getValue(tool)
         val query = PhoneOperation.text(args, "query", false, 200)
         val limit = PhoneOperation.integer(args, "limit", 1, 30, 10).toInt()
         val offset = PhoneOperation.integer(args, "offset", 0, 10000, 0).toInt()
         val sort = PhoneOperation.text(args, "sort", false, 10) ?: "newest"
-        if (sort !in setOf("newest", "oldest")) PhoneOperation.error("INVALID_ARGUMENT", "sort 无效")
+        if (sort !in setOf("newest", "oldest")) PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_c932d65f4e, "sort 无效"))
         val clauses = mutableListOf<String>()
         val values = mutableListOf<String>()
         source.where?.let(clauses::add)
@@ -51,9 +54,9 @@ internal class NativePersonalQueries(
                 OffsetDateTime.parse(it).toInstant()
             }
         if (start != null && end != null && end <= start)
-            PhoneOperation.error("INVALID_ARGUMENT", "结束时间必须晚于开始")
+            PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_9c829c7c79, "结束时间必须晚于开始"))
         if (source.time.isBlank() && (start != null || end != null))
-            PhoneOperation.error("TIME_FILTER_UNSUPPORTED", "此来源没有可靠的时间字段")
+            PhoneOperation.error("TIME_FILTER_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_f332cacf58, "此来源没有可靠的时间字段"))
         val bounds =
             (if (source.millis) PersonalContextTimeUnit.MILLISECONDS
                 else PersonalContextTimeUnit.SECONDS)
@@ -76,7 +79,7 @@ internal class NativePersonalQueries(
                 clauses.takeIf { it.isNotEmpty() }?.joinToString(" AND "),
                 values.toTypedArray(),
                 order,
-            ) ?: PhoneOperation.error("PERSONAL_DATA_UNAVAILABLE", "个人数据源没有返回可读取结果")
+            ) ?: PhoneOperation.error("PERSONAL_DATA_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_4bd38c7e1e, "个人数据源没有返回可读取结果"))
         val items = JSONArray()
         var more = false
         var truncated = false
@@ -124,7 +127,7 @@ internal class NativePersonalQueries(
     }
 
     private fun parseTime(value: String) = try { OffsetDateTime.parse(value).toInstant() } catch (_: java.time.DateTimeException) {
-        PhoneOperation.error("INVALID_ARGUMENT", "时间必须是带偏移的 ISO 8601 格式")
+        PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_addd122d20, "时间必须是带偏移的 ISO 8601 格式"))
     }
 
     fun probe(tool: String): Boolean {

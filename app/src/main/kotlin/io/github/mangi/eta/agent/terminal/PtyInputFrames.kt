@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 /**
  * 原生 PTY 组件的 stdin 帧格式：1 字节类型 + 2 字节大端长度 + 载荷。
  * stdin 是唯一能同时送达 Root 与普通身份进程的通道，终端字节与窗口尺寸因此共用它，
@@ -30,7 +33,7 @@ internal object PtyInputFrames {
 
     /** 窗口尺寸；原生侧拒绝超出 1..1000 的值。 */
     fun resize(rows: Int, cols: Int): ByteArray {
-        require(rows in 1..1000 && cols in 1..1000) { "终端尺寸超出范围" }
+        require(rows in 1..1000 && cols in 1..1000) { AppStrings.get(R.string.l10n_lit_388e584356, "终端尺寸超出范围") }
         val out = ByteArray(HEADER_SIZE + 4)
         val offset = writeHeader(out, 0, TYPE_RESIZE, 4)
         out[offset] = (rows ushr 8).toByte()

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.skill
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -37,11 +40,11 @@ internal object SkillMutationLock {
                 (Files.isSymbolicLink(lockPath.toPath()) ||
                     !Files.isRegularFile(lockPath.toPath(), LinkOption.NOFOLLOW_LINKS))
             ) {
-                throw IOException("Skill 安装锁文件不安全")
+                throw IOException(AppStrings.get(R.string.l10n_lit_f2b1612c22, "Skill 安装锁文件不安全"))
             }
             RandomAccessFile(lockPath, "rw").use { lockFile ->
                 if (Files.isSymbolicLink(lockPath.toPath())) {
-                    throw IOException("Skill 安装锁文件不安全")
+                    throw IOException(AppStrings.get(R.string.l10n_lit_f2b1612c22, "Skill 安装锁文件不安全"))
                 }
                 lockFile.channel.use { channel ->
                     channel.lock().use {
@@ -51,7 +54,7 @@ internal object SkillMutationLock {
                             if (recovered.isNotEmpty()) {
                                 val handler = recoveryHandler
                                     ?: throw SkillRecoveryRequiredException(
-                                        "Skill 文件已恢复，等待 registry 恢复"
+                                        AppStrings.get(R.string.l10n_lit_e2678b12f2, "Skill 文件已恢复，等待 registry 恢复")
                                     )
                                 try {
                                     handler(recovered)
@@ -60,7 +63,7 @@ internal object SkillMutationLock {
                                     throw error
                                 } catch (error: Exception) {
                                     throw SkillRecoveryRequiredException(
-                                        "Skill registry 自动恢复失败",
+                                        AppStrings.get(R.string.l10n_lit_b3064a155c, "Skill registry 自动恢复失败"),
                                         error,
                                     )
                                 }
@@ -80,9 +83,9 @@ internal object SkillMutationLock {
 /** 创建或验证只位于 Skills 同级私有目录中的安装工作区，拒绝 symlink 与特殊文件。 */
 internal fun prepareSkillInstallerWorkRoot(skillsRoot: File): File {
     val canonicalRoot = skillsRoot.canonicalFile
-    val parent = requireNotNull(canonicalRoot.parentFile) { "Skills 目录必须有父目录" }
+    val parent = requireNotNull(canonicalRoot.parentFile) { AppStrings.get(R.string.skill_i18n_skills_dir_parent_required, "Skills 目录必须有父目录") }
     if (!Files.isDirectory(parent.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-        throw IOException("Skills 父目录不可用")
+        throw IOException(AppStrings.get(R.string.l10n_lit_b57ded5448, "Skills 父目录不可用"))
     }
     val workRoot = File(parent, ".eta-skill-installer")
     val path = workRoot.toPath()
@@ -99,7 +102,7 @@ internal fun prepareSkillInstallerWorkRoot(skillsRoot: File): File {
         workRoot.canonicalFile.parentFile != parent.canonicalFile ||
         workRoot.canonicalFile != workRoot.absoluteFile
     ) {
-        throw IOException("Skill 安装工作目录不安全")
+        throw IOException(AppStrings.get(R.string.l10n_lit_002196daf2, "Skill 安装工作目录不安全"))
     }
     return workRoot
 }
@@ -126,7 +129,7 @@ private fun isRegularDirectoryTreeWithoutLinks(path: Path): Boolean {
 
 internal fun moveSkillDirectoryAtomically(source: File, target: File) {
     target.parentFile?.let { parent ->
-        if (!parent.mkdirs() && !parent.isDirectory) throw IOException("无法创建目标父目录")
+        if (!parent.mkdirs() && !parent.isDirectory) throw IOException(AppStrings.get(R.string.l10n_lit_233a0238a5, "无法创建目标父目录"))
     }
     try {
         Files.move(source.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)

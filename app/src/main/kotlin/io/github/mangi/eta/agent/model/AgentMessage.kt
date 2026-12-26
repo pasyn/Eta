@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import io.github.mangi.eta.agent.model.provider.AssistantStopReason
 import io.github.mangi.eta.agent.model.provider.EndpointKind
@@ -194,7 +197,7 @@ internal sealed interface AgentMessage {
                 add(AgentUserContentPart.Text(text))
                 images.forEach { image ->
                     require(isProviderImageReference(image.reference)) {
-                        "模型图片尚未在 Agent Runtime 中物化"
+                        AppStrings.get(R.string.l10n_lit_c6451c41d3, "模型图片尚未在 Agent Runtime 中物化")
                     }
                     add(
                         AgentUserContentPart.Image(

@@ -1,9 +1,13 @@
 package io.github.mangi.eta.agent.terminal.linux
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import io.github.mangi.eta.core.AndroidAgentLogger
 import io.github.mangi.eta.core.safeLogType
 import java.io.File
+import org.json.JSONObject
 import java.util.zip.ZipInputStream
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
@@ -370,9 +374,9 @@ internal class LinuxApkAnalysisInstaller(
         if (previous.exists() && !previous.deleteRecursively()) return false
         if (current.exists() && !current.renameTo(previous)) return false
         try {
-            if (!staging.renameTo(current)) throw java.io.IOException("无法激活工具目录")
+            if (!staging.renameTo(current)) throw java.io.IOException(AppStrings.get(R.string.l10n_lit_053a77ca66, "无法激活工具目录"))
             listOf("jadx/bin/jadx", "bin/java", "bin/apktool", "bin/smali", "bin/baksmali").forEach {
-                if (!File(current, it).setExecutable(true, false)) throw java.io.IOException("无法设置工具权限")
+                if (!File(current, it).setExecutable(true, false)) throw java.io.IOException(AppStrings.get(R.string.l10n_lit_ccf8705200, "无法设置工具权限"))
             }
             val localBin = File(rootfs, "usr/local/bin").apply { mkdirs() }
             listOf("java", "jadx", "apktool", "smali", "baksmali").forEach { name ->
@@ -471,7 +475,7 @@ internal class LinuxApkAnalysisInstaller(
             #!/bin/sh
             case "${'$'}{1:-}" in
               b|build)
-                echo "APKTOOL_BUILD_UNAVAILABLE: Eta APK 分析档案暂不包含 ARM64 AAPT2，仅支持解码与检查。" >&2
+                echo ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_369feaa79b, "APKTOOL_BUILD_UNAVAILABLE: Eta APK 分析档案暂不包含 ARM64 AAPT2，仅支持解码与检查。"))} >&2
                 exit 64
                 ;;
             esac

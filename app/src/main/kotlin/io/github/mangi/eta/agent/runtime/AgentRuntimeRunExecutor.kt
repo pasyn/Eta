@@ -336,7 +336,7 @@ internal class AgentRuntimeRunExecutor(
                             entrySurfaceGuard?.dismissOnce() == false ->
                                 ToolExecutionDecision.Reject(
                                     code = "ENTRY_SURFACE_NOT_READY",
-                                    message = "入口窗口关闭未完成；本次工具未执行，请勿在当前任务中重复调用",
+                                    message = AppStrings.get(R.string.l10n_lit_3068509c7e, "入口窗口关闭未完成；本次工具未执行，请勿在当前任务中重复调用"),
                                 )
                             else -> ToolExecutionDecision.Allow
                         }
@@ -500,7 +500,7 @@ internal class AgentRuntimeRunExecutor(
                                 JSONObject()
                                     .put("ok", false)
                                     .put("code", "GUI_DISABLED_IN_SCHEDULED_TASK")
-                                    .put("message", "当前定时任务未开启应用界面（GUI）操作权限，本次未执行")
+                                    .put("message", AppStrings.get(R.string.l10n_lit_a058d69699, "当前定时任务未开启应用界面（GUI）操作权限，本次未执行"))
                                     .toString(),
                             )
                         } else if (subCall.name == AgentConversationToolCatalog.READ_HISTORY && historyTool != null) {
@@ -511,7 +511,7 @@ internal class AgentRuntimeRunExecutor(
                                     JSONObject()
                                         .put("ok", false)
                                         .put("code", "TOOL_DISABLED")
-                                        .put("message", "工具 ${subCall.name} 已在工具列表中关闭，本次未执行")
+                                        .put("message", AppStrings.get(R.string.l10n_lit_6d49143447, "工具 %1\$s 已在工具列表中关闭，本次未执行", (subCall.name)))
                                         .toString(),
                                 )
                             } else {
@@ -548,7 +548,7 @@ internal class AgentRuntimeRunExecutor(
                             JSONObject()
                                 .put("ok", false)
                                 .put("code", "TOOL_DISABLED")
-                                .put("message", "工具 ${call.name} 已在工具列表中关闭，本次未执行")
+                                .put("message", AppStrings.get(R.string.l10n_lit_6d49143447, "工具 %1\$s 已在工具列表中关闭，本次未执行", (call.name)))
                                 .toString(),
                         )
                     } else {
@@ -566,7 +566,7 @@ internal class AgentRuntimeRunExecutor(
                         JSONObject()
                             .put("ok", false)
                             .put("code", "GUI_DISABLED_IN_SCHEDULED_TASK")
-                            .put("message", "当前定时任务未开启应用界面（GUI）操作权限，本次未执行")
+                            .put("message", AppStrings.get(R.string.l10n_lit_a058d69699, "当前定时任务未开启应用界面（GUI）操作权限，本次未执行"))
                             .toString(),
                     )
                 } else if (call.name in AgentSubagentToolCatalog.names) {
@@ -575,7 +575,7 @@ internal class AgentRuntimeRunExecutor(
                             JSONObject()
                                 .put("ok", false)
                                 .put("code", "SUBAGENT_DISABLED")
-                                .put("message", "Subagent 权限已关闭")
+                                .put("message", AppStrings.get(R.string.l10n_lit_d5dd06a051, "Subagent 权限已关闭"))
                                 .toString(),
                         )
                     } else {
@@ -589,7 +589,7 @@ internal class AgentRuntimeRunExecutor(
                             JSONObject()
                                 .put("ok", false)
                                 .put("code", "TOOL_DISABLED")
-                                .put("message", "工具 ${call.name} 已在工具列表中关闭，本次未执行")
+                                .put("message", AppStrings.get(R.string.l10n_lit_6d49143447, "工具 %1\$s 已在工具列表中关闭，本次未执行", (call.name)))
                                 .toString(),
                         )
                     } else {

@@ -19,14 +19,14 @@ internal object AppStrings {
     private var appContext: Context? = null
 
     fun init(context: Context) {
-        appContext = context.applicationContext ?: context
+        appContext = context
     }
 
     internal fun resetForTest() {
         appContext = null
     }
 
-    fun get(@StringRes resId: Int, fallback: String, vararg args: Any): String {
+    fun get(@StringRes resId: Int, fallback: String, vararg args: Any?): String {
         val ctx = appContext
         if (ctx != null) {
             return runCatching {
@@ -41,7 +41,7 @@ internal object AppStrings {
         quantity: Int,
         fallbackOne: String,
         fallbackOther: String,
-        vararg args: Any,
+        vararg args: Any?,
     ): String {
         val ctx = appContext
         if (ctx != null) {
@@ -60,7 +60,7 @@ internal object AppStrings {
         return formatFallback(template, *args)
     }
 
-    private fun formatFallback(template: String, vararg args: Any): String {
+    private fun formatFallback(template: String, vararg args: Any?): String {
         if (args.isEmpty()) return template
         return runCatching { String.format(Locale.US, template, *args) }.getOrDefault(template)
     }

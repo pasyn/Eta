@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.personal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
@@ -81,14 +84,14 @@ internal class AgentColorOsMemoryTools(
         val snapshotCreation = createSnapshot()
         val snapshot = snapshotCreation.file
             ?: return@synchronized text(
-                error(snapshotCreation.errorCode, "ColorOS 系统记忆快照暂时不可用"),
+                error(snapshotCreation.errorCode, AppStrings.get(R.string.l10n_lit_7b82e8ead6, "ColorOS 系统记忆快照暂时不可用")),
             )
         try {
             if (!isPlaintextColorOsMemoryDatabase(snapshot)) {
                 return@synchronized text(
                     error(
                         "COLOROS_MEMORY_ENCRYPTED_REQUIRES_HOOK",
-                        "系统记忆已加密，需要启用小布记忆的 Xposed 作用域并重新启动小布记忆",
+                        AppStrings.get(R.string.l10n_lit_74a7de8438, "系统记忆已加密，需要启用小布记忆的 Xposed 作用域并重新启动小布记忆"),
                     ),
                 )
             }
@@ -106,18 +109,18 @@ internal class AgentColorOsMemoryTools(
                         } else {
                             "COLOROS_MEMORY_OPEN_FAILED"
                         },
-                        "ColorOS 系统记忆快照无法读取",
+                        AppStrings.get(R.string.l10n_lit_7be2882c24, "ColorOS 系统记忆快照无法读取"),
                     ),
                 )
             }
             database.use { db ->
                 runCatching { text(block(db)) }
                     .getOrElse {
-                        text(error("COLOROS_MEMORY_QUERY_FAILED", "ColorOS 系统记忆查询失败"))
+                        text(error("COLOROS_MEMORY_QUERY_FAILED", AppStrings.get(R.string.l10n_lit_0ad848fb6e, "ColorOS 系统记忆查询失败")))
                     }
             }
         } catch (_: IOException) {
-            text(error("COLOROS_MEMORY_SNAPSHOT_INVALID", "ColorOS 系统记忆快照无法读取"))
+            text(error("COLOROS_MEMORY_SNAPSHOT_INVALID", AppStrings.get(R.string.l10n_lit_7be2882c24, "ColorOS 系统记忆快照无法读取")))
         } finally {
             deleteSnapshot(snapshot)
         }

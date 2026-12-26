@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.accessibility
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.ClipData
@@ -547,7 +550,7 @@ class AgentAccessibilityService : AccessibilityService() {
             if (indexed.clickTarget != null && actionable == null) {
                 NodeActionResult.failure(
                     "STALE_ACTION_TARGET",
-                    "节点的可点击目标已经变化，请重新观察屏幕",
+                    AppStrings.get(R.string.l10n_lit_13bb05de33, "节点的可点击目标已经变化，请重新观察屏幕"),
                 )
             } else if (actionable != null) {
                 val targetBounds = clippedNodeBounds(node, snapshot.displayId).takeUnless(Rect::isEmpty)
@@ -556,14 +559,14 @@ class AgentAccessibilityService : AccessibilityService() {
                 when (performNodeAction(actionable, AccessibilityNodeInfo.ACTION_CLICK, connectionToken = snapshot.serviceToken)) {
                     ActionDispatch.ACCEPTED -> NodeActionResult.success(method = "ACTION_CLICK")
                     ActionDispatch.REJECTED ->
-                        NodeActionResult.failure("ACTION_FAILED", "目标节点拒绝点击动作")
-                    ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍动作未派发，请重新观察屏幕")
+                        NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_b4e7c7e48a, "目标节点拒绝点击动作"))
+                    ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_dce8c056bd, "无障碍动作未派发，请重新观察屏幕"))
                     ActionDispatch.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown()
                 }
             } else {
                 val bounds = clippedNodeBounds(node, snapshot.displayId)
                 if (bounds.isEmpty) {
-                    NodeActionResult.failure("INVALID_NODE_BOUNDS", "目标节点没有可点击区域")
+                    NodeActionResult.failure("INVALID_NODE_BOUNDS", AppStrings.get(R.string.l10n_lit_a0efce9243, "目标节点没有可点击区域"))
                 } else {
                     onDispatch?.invoke(bounds)
                     gestureTapOnConnection(
@@ -584,7 +587,7 @@ class AgentAccessibilityService : AccessibilityService() {
         if (indexed.longClickTarget != null && actionable == null) {
             NodeActionResult.failure(
                 "STALE_ACTION_TARGET",
-                "节点的可长按目标已经变化，请重新观察屏幕",
+                AppStrings.get(R.string.l10n_lit_95a5a6ae39, "节点的可长按目标已经变化，请重新观察屏幕"),
             )
         } else if (actionable != null) {
             val targetBounds = clippedNodeBounds(node, snapshot.displayId).takeUnless(Rect::isEmpty)
@@ -593,14 +596,14 @@ class AgentAccessibilityService : AccessibilityService() {
             when (performNodeAction(actionable, AccessibilityNodeInfo.ACTION_LONG_CLICK, connectionToken = snapshot.serviceToken)) {
                 ActionDispatch.ACCEPTED -> NodeActionResult.success(method = "ACTION_LONG_CLICK")
                 ActionDispatch.REJECTED ->
-                    NodeActionResult.failure("ACTION_FAILED", "目标节点拒绝长按动作")
-                ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍动作未派发，请重新观察屏幕")
+                    NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_dbd9bf9227, "目标节点拒绝长按动作"))
+                ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_dce8c056bd, "无障碍动作未派发，请重新观察屏幕"))
                 ActionDispatch.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown()
             }
         } else {
             val bounds = clippedNodeBounds(node, snapshot.displayId)
             if (bounds.isEmpty) {
-                NodeActionResult.failure("INVALID_NODE_BOUNDS", "目标节点没有可长按区域")
+                NodeActionResult.failure("INVALID_NODE_BOUNDS", AppStrings.get(R.string.l10n_lit_3e9b021486, "目标节点没有可长按区域"))
             } else {
                 val clampedMs = durationMs.coerceIn(300L, 3_000L)
                 onDispatch?.invoke(bounds, clampedMs.toInt())
@@ -637,7 +640,7 @@ class AgentAccessibilityService : AccessibilityService() {
             ?: return ScrollActionResult.failure(
                 direction = direction,
                 code = "SERVICE_TIMEOUT",
-                message = "无障碍节点查询未完成",
+                message = AppStrings.get(R.string.l10n_lit_19fb11b448, "无障碍节点查询未完成"),
                 targetIndex = index,
             )
         val validationNode = when (validation) {
@@ -654,14 +657,14 @@ class AgentAccessibilityService : AccessibilityService() {
             return ScrollActionResult.failure(
                 direction = direction,
                 code = "STALE_ACTION_TARGET",
-                message = "节点的滚动容器已经变化，请重新观察屏幕",
+                message = AppStrings.get(R.string.l10n_lit_13f02ad10b, "节点的滚动容器已经变化，请重新观察屏幕"),
                 targetIndex = index,
             )
         }
         scrollable ?: return ScrollActionResult.failure(
             direction = direction,
             code = "NOT_SCROLLABLE",
-            message = "指定节点及其父节点不可滚动",
+            message = AppStrings.get(R.string.l10n_lit_273e1f50a8, "指定节点及其父节点不可滚动"),
             targetIndex = index,
         )
         return executeScroll(
@@ -694,7 +697,7 @@ class AgentAccessibilityService : AccessibilityService() {
         } ?: return ScrollActionResult.failure(
             direction = direction,
             code = "NO_ACTIVE_WINDOW",
-            message = "当前活动窗口不可访问",
+            message = AppStrings.get(R.string.l10n_lit_7866f716ba, "当前活动窗口不可访问"),
         )
         return executeScroll(
             target,
@@ -717,7 +720,7 @@ class AgentAccessibilityService : AccessibilityService() {
         onScrollDispatch: ((ScrollVisualHint) -> Unit)? = null,
     ): ScrollActionResult = scrollActionLock.withLock {
         if (instance !== this || connectionToken != serviceToken) {
-            return ScrollActionResult.failure(direction, "SERVICE_RECONNECTED", "无障碍连接已变化，请重新观察屏幕")
+            return ScrollActionResult.failure(direction, "SERVICE_RECONNECTED", AppStrings.get(R.string.l10n_lit_c5243c72be, "无障碍连接已变化，请重新观察屏幕"))
         }
         val startedAt = SystemClock.elapsedRealtime()
         val refreshed = runAccessibilityQuery { target.refresh() } == true
@@ -725,7 +728,7 @@ class AgentAccessibilityService : AccessibilityService() {
             return ScrollActionResult.failure(
                 direction = direction,
                 code = "STALE_NODE",
-                message = "滚动目标已经失效，请重新观察屏幕",
+                message = AppStrings.get(R.string.l10n_lit_48c9c3357f, "滚动目标已经失效，请重新观察屏幕"),
                 targetIndex = targetIndex,
             )
         }
@@ -733,7 +736,7 @@ class AgentAccessibilityService : AccessibilityService() {
             return ScrollActionResult.failure(
                 direction = direction,
                 code = "AXIS_MISMATCH",
-                message = "目标只支持另一滚动轴；为避免误触侧滑，本次未执行任何动作",
+                message = AppStrings.get(R.string.l10n_lit_d208ce8447, "目标只支持另一滚动轴；为避免误触侧滑，本次未执行任何动作"),
                 targetIndex = targetIndex,
                 elapsedMs = SystemClock.elapsedRealtime() - startedAt,
             )
@@ -751,13 +754,13 @@ class AgentAccessibilityService : AccessibilityService() {
                 performNodeAction(target, selected.actionId, selected.args, connectionToken)
             }
             if (nodeDispatch == ActionDispatch.NOT_DISPATCHED) {
-                return ScrollActionResult.failure(direction, "SERVICE_TIMEOUT", "滚动动作未派发，请重新观察屏幕")
+                return ScrollActionResult.failure(direction, "SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_317f38f0e8, "滚动动作未派发，请重新观察屏幕"))
             }
             if (nodeDispatch == ActionDispatch.OUTCOME_UNKNOWN) {
                 return ScrollActionResult.failure(
                     direction = direction,
                     code = "ACTION_OUTCOME_UNKNOWN",
-                    message = "滚动动作可能已提交，但系统未在时限内返回结果；请先重新观察，避免重复滚动",
+                    message = AppStrings.get(R.string.l10n_lit_d4441be47d, "滚动动作可能已提交，但系统未在时限内返回结果；请先重新观察，避免重复滚动"),
                     method = methodName,
                     targetIndex = targetIndex,
                     elapsedMs = SystemClock.elapsedRealtime() - startedAt,
@@ -802,7 +805,7 @@ class AgentAccessibilityService : AccessibilityService() {
                     ?: return ScrollActionResult.failure(
                         direction = direction,
                         code = "INVALID_NODE_BOUNDS",
-                        message = "滚动目标没有足够的可用区域",
+                        message = AppStrings.get(R.string.l10n_lit_dd49dd13b2, "滚动目标没有足够的可用区域"),
                         targetIndex = targetIndex,
                     )
                 methodName = "GESTURE_SWIPE"
@@ -852,7 +855,7 @@ class AgentAccessibilityService : AccessibilityService() {
                 return ScrollActionResult.failure(
                     direction = direction,
                     code = "ACTION_FAILED",
-                    message = "系统拒绝滚动动作",
+                    message = AppStrings.get(R.string.l10n_lit_7f551fab69, "系统拒绝滚动动作"),
                     method = methodName,
                     targetIndex = targetIndex,
                     elapsedMs = SystemClock.elapsedRealtime() - startedAt,
@@ -892,7 +895,7 @@ class AgentAccessibilityService : AccessibilityService() {
                 return ScrollActionResult.failure(
                     direction = direction,
                     code = "DIRECTION_MISMATCH",
-                    message = "界面向请求方向的反方向移动",
+                    message = AppStrings.get(R.string.l10n_lit_3218aa5240, "界面向请求方向的反方向移动"),
                     method = methodName,
                     targetIndex = targetIndex,
                     deltaX = delta.takeIf { direction.axis == ScrollAxis.HORIZONTAL },
@@ -933,7 +936,7 @@ class AgentAccessibilityService : AccessibilityService() {
             return ScrollActionResult.failure(
                 direction = direction,
                 code = "ACTION_OUTCOME_UNKNOWN",
-                message = "滚动动作已经发出，但无法确认内容位移；请先重新观察，禁止直接重试",
+                message = AppStrings.get(R.string.l10n_lit_8a95354fd3, "滚动动作已经发出，但无法确认内容位移；请先重新观察，禁止直接重试"),
                 method = methodName,
                 targetIndex = targetIndex,
                 deltaX = delta.takeIf { direction.axis == ScrollAxis.HORIZONTAL },
@@ -975,7 +978,7 @@ class AgentAccessibilityService : AccessibilityService() {
         return runAccessibilityQuery {
             val node = findFocusedEditableNode(displayId)
                 ?: return@runAccessibilityQuery TextInsertionPreparation.Rejected(
-                    NodeActionResult.failure("NO_FOCUSED_EDITABLE", "没有获得输入焦点的可编辑节点"),
+                    NodeActionResult.failure("NO_FOCUSED_EDITABLE", AppStrings.get(R.string.l10n_lit_2a4a841dc4, "没有获得输入焦点的可编辑节点")),
                 )
             node.incrementalTextValidationError()?.let { error ->
                 return@runAccessibilityQuery TextInsertionPreparation.Rejected(error)
@@ -986,11 +989,11 @@ class AgentAccessibilityService : AccessibilityService() {
                 selectionStart = node.textSelectionStart,
                 selectionEnd = node.textSelectionEnd,
             ) ?: return@runAccessibilityQuery TextInsertionPreparation.Rejected(
-                NodeActionResult.failure("TEXT_SELECTION_UNAVAILABLE", "当前输入框未提供可靠光标或选区；请用 replace_text 提供完整值"),
+                NodeActionResult.failure("TEXT_SELECTION_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_15a1cde363, "当前输入框未提供可靠光标或选区；请用 replace_text 提供完整值")),
             )
             TextInsertionPreparation.Ready(node, plan.text, plan.cursor, connectionToken)
         } ?: TextInsertionPreparation.Rejected(
-            NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍查询未完成，本次未修改文本"),
+            NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_bf1b411f4c, "无障碍查询未完成，本次未修改文本")),
         )
     }
 
@@ -1010,10 +1013,10 @@ class AgentAccessibilityService : AccessibilityService() {
     ): NodeActionResult {
         if (index != null) {
             val requiredSnapshot = snapshot
-                ?: return NodeActionResult.failure("NO_OBSERVATION", "指定 index 需要有效观察快照")
+                ?: return NodeActionResult.failure("NO_OBSERVATION", AppStrings.get(R.string.l10n_lit_cdad0f4c26, "指定 index 需要有效观察快照"))
             return withValidatedNode(requiredSnapshot, index) { node ->
                 if (!node.isEditable) {
-                    NodeActionResult.failure("NOT_EDITABLE", "指定节点不可编辑")
+                    NodeActionResult.failure("NOT_EDITABLE", AppStrings.get(R.string.l10n_lit_670d6cf6fa, "指定节点不可编辑"))
                 } else {
                     setNodeText(node, text, text.length, requiredSnapshot.serviceToken)
                 }
@@ -1021,7 +1024,7 @@ class AgentAccessibilityService : AccessibilityService() {
         }
         val connectionToken = serviceToken
         val node = runAccessibilityQuery { findFocusedEditableNode(snapshot?.displayId ?: displayId) }
-            ?: return NodeActionResult.failure("NO_FOCUSED_EDITABLE", "没有获得输入焦点的可编辑节点")
+            ?: return NodeActionResult.failure("NO_FOCUSED_EDITABLE", AppStrings.get(R.string.l10n_lit_2a4a841dc4, "没有获得输入焦点的可编辑节点"))
         return setNodeText(node, text, text.length, connectionToken)
     }
 
@@ -1042,7 +1045,7 @@ class AgentAccessibilityService : AccessibilityService() {
         }) {
             is MainThreadCallResult.Completed -> result.value ?: NodeActionResult.outcomeUnknown()
             MainThreadCallResult.NOT_STARTED ->
-                NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍动作未派发，请重新观察屏幕")
+                NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_dce8c056bd, "无障碍动作未派发，请重新观察屏幕"))
             MainThreadCallResult.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown().copy(clipboardWritten = true)
         }
         if (!dispatched.ok) return dispatched
@@ -1061,13 +1064,13 @@ class AgentAccessibilityService : AccessibilityService() {
             }
         }
         val copied = runCatching { clipboard.setPrimaryClip(temporaryClip) }.isSuccess
-        if (!copied) return NodeActionResult.failure("CLIPBOARD_WRITE_FAILED", "写入剪贴板失败")
+        if (!copied) return NodeActionResult.failure("CLIPBOARD_WRITE_FAILED", AppStrings.get(R.string.l10n_lit_b196299f04, "写入剪贴板失败"))
         var restored = false
         val result = try {
             if (node.performAction(AccessibilityNodeInfo.ACTION_PASTE)) {
                 NodeActionResult.success(method = "ACTION_PASTE")
             } else {
-                NodeActionResult.failure("ACTION_FAILED", "输入节点拒绝粘贴动作")
+                NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_885cb5ac2f, "输入节点拒绝粘贴动作"))
             }
         } catch (_: Throwable) {
             NodeActionResult.outcomeUnknown()
@@ -1103,11 +1106,11 @@ class AgentAccessibilityService : AccessibilityService() {
     ): NodeActionResult {
         val connectionToken = serviceToken
         val node = runAccessibilityQuery { findFocusedEditableNode(displayId) }
-            ?: return NodeActionResult.failure("NO_FOCUSED_EDITABLE", "没有获得输入焦点的可编辑节点")
+            ?: return NodeActionResult.failure("NO_FOCUSED_EDITABLE", AppStrings.get(R.string.l10n_lit_2a4a841dc4, "没有获得输入焦点的可编辑节点"))
         return when (performNodeAction(node, AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id, connectionToken = connectionToken)) {
             ActionDispatch.ACCEPTED -> NodeActionResult.success(method = "ACTION_IME_ENTER")
-            ActionDispatch.REJECTED -> NodeActionResult.failure("ACTION_FAILED", "输入节点拒绝回车动作")
-            ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍动作未派发，请重新观察屏幕")
+            ActionDispatch.REJECTED -> NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_7141e31a9c, "输入节点拒绝回车动作"))
+            ActionDispatch.NOT_DISPATCHED -> NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_dce8c056bd, "无障碍动作未派发，请重新观察屏幕"))
             ActionDispatch.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown()
         }
     }
@@ -1173,13 +1176,13 @@ class AgentAccessibilityService : AccessibilityService() {
             "RECENTS" -> GLOBAL_ACTION_RECENTS
             "NOTIFICATIONS" -> GLOBAL_ACTION_NOTIFICATIONS
             "QUICK_SETTINGS" -> GLOBAL_ACTION_QUICK_SETTINGS
-            else -> return NodeActionResult.failure("INVALID_ARGUMENT", "不支持的系统动作")
+            else -> return NodeActionResult.failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_a3d9dfcecb, "不支持的系统动作"))
         }
         return runNodeActionOnMainSync {
             if (performGlobalAction(action)) {
                 NodeActionResult.success(method = "GLOBAL_ACTION_${name.uppercase()}")
             } else {
-                NodeActionResult.failure("ACTION_FAILED", "系统拒绝全局动作")
+                NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_1412e877a0, "系统拒绝全局动作"))
             }
         }
     }
@@ -1235,8 +1238,8 @@ class AgentAccessibilityService : AccessibilityService() {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
         when (performNodeAction(node, AccessibilityNodeInfo.ACTION_SET_TEXT, setTextArgs, connectionToken)) {
-            ActionDispatch.REJECTED -> return NodeActionResult.failure("ACTION_FAILED", "输入节点拒绝文本修改动作")
-            ActionDispatch.NOT_DISPATCHED -> return NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍动作未派发，请重新观察屏幕")
+            ActionDispatch.REJECTED -> return NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_74894a1eed, "输入节点拒绝文本修改动作"))
+            ActionDispatch.NOT_DISPATCHED -> return NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_dce8c056bd, "无障碍动作未派发，请重新观察屏幕"))
             ActionDispatch.OUTCOME_UNKNOWN -> return NodeActionResult.outcomeUnknown()
             ActionDispatch.ACCEPTED -> Unit
         }
@@ -1305,7 +1308,7 @@ class AgentAccessibilityService : AccessibilityService() {
         block: (IndexedNode) -> NodeActionResult,
     ): NodeActionResult {
         val validation = runAccessibilityQuery { validateNode(snapshot, index) }
-            ?: return NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍节点查询未完成")
+            ?: return NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_19fb11b448, "无障碍节点查询未完成"))
         return when (validation) {
             is NodeValidation.Invalid -> validation.result
             is NodeValidation.Valid -> block(validation.indexedNode)
@@ -1319,21 +1322,21 @@ class AgentAccessibilityService : AccessibilityService() {
     ): NodeValidation {
         if (snapshot.serviceToken != serviceToken) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("SERVICE_RECONNECTED", "无障碍服务已重连，请重新观察屏幕"),
+                NodeActionResult.failure("SERVICE_RECONNECTED", AppStrings.get(R.string.l10n_lit_c94efd2e01, "无障碍服务已重连，请重新观察屏幕")),
             )
         }
         val indexed = snapshot.indexedNodes.firstOrNull { it.index == index }
             ?: return NodeValidation.Invalid(
-                NodeActionResult.failure("INVALID_NODE_INDEX", "观察快照中不存在节点 index=$index"),
+                NodeActionResult.failure("INVALID_NODE_INDEX", AppStrings.get(R.string.l10n_lit_442335f869, "观察快照中不存在节点 index=%1\$s", (index))),
             )
         val activeRoot = activeRootOnDisplay(snapshot.displayId)
             ?: return NodeValidation.Invalid(
-                NodeActionResult.failure("STALE_WINDOW", "当前活动窗口不可访问，请重新观察屏幕"),
+                NodeActionResult.failure("STALE_WINDOW", AppStrings.get(R.string.l10n_lit_e591ba4a11, "当前活动窗口不可访问，请重新观察屏幕")),
             )
         val activePackage = activeRoot.packageName?.toString().orEmpty()
         if (activeRoot.windowId != snapshot.windowId || activePackage != snapshot.packageName) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("STALE_WINDOW", "活动窗口已经变化，请重新观察屏幕"),
+                NodeActionResult.failure("STALE_WINDOW", AppStrings.get(R.string.l10n_lit_881ed4e5d2, "活动窗口已经变化，请重新观察屏幕")),
             )
         }
         // 视频播放/直播/弹幕等动态页面会持续推进 contentGeneration；滚动容器只需确保节点本身
@@ -1345,24 +1348,24 @@ class AgentAccessibilityService : AccessibilityService() {
             !snapshot.hasUnambiguousIdentity(indexed)
         ) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("STALE_CONTENT", "窗口内容已经变化，请重新观察屏幕"),
+                NodeActionResult.failure("STALE_CONTENT", AppStrings.get(R.string.l10n_lit_f713c310e1, "窗口内容已经变化，请重新观察屏幕")),
             )
         }
         val node = indexed.node
         queryExecutor.ensureActive()
         if (!runCatching { node.refresh() }.getOrDefault(false)) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("STALE_NODE", "目标节点已经失效，请重新观察屏幕"),
+                NodeActionResult.failure("STALE_NODE", AppStrings.get(R.string.l10n_lit_213ca332ed, "目标节点已经失效，请重新观察屏幕")),
             )
         }
         if (!indexed.identityMatches(node)) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("IDENTITY_CHANGED", "目标节点内容或身份已经变化，请重新观察屏幕"),
+                NodeActionResult.failure("IDENTITY_CHANGED", AppStrings.get(R.string.l10n_lit_a6a82c97ec, "目标节点内容或身份已经变化，请重新观察屏幕")),
             )
         }
         if (!node.isVisibleToUser || !node.isEnabled) {
             return NodeValidation.Invalid(
-                NodeActionResult.failure("NODE_NOT_ACTIONABLE", "目标节点当前不可见或不可用"),
+                NodeActionResult.failure("NODE_NOT_ACTIONABLE", AppStrings.get(R.string.l10n_lit_786d2e0bae, "目标节点当前不可见或不可用")),
             )
         }
         return NodeValidation.Valid(indexed)
@@ -1392,12 +1395,12 @@ class AgentAccessibilityService : AccessibilityService() {
         connectionToken: Long = serviceToken,
     ): NodeActionResult {
         if (instance !== this || connectionToken != serviceToken || Thread.currentThread().isInterrupted) {
-            return NodeActionResult.failure("SERVICE_RECONNECTED", "无障碍连接已失效，手势未执行")
+            return NodeActionResult.failure("SERVICE_RECONNECTED", AppStrings.get(R.string.l10n_lit_bd1b945c39, "无障碍连接已失效，手势未执行"))
         }
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return NodeActionResult.failure(
                 "GESTURE_NOT_DISPATCHED",
-                "不能在无障碍主线程同步等待手势",
+                AppStrings.get(R.string.l10n_lit_c682213d91, "不能在无障碍主线程同步等待手势"),
             )
         }
         val latch = CountDownLatch(1)
@@ -1459,7 +1462,7 @@ class AgentAccessibilityService : AccessibilityService() {
             }
         }
         if (!posted) {
-            return NodeActionResult.failure("GESTURE_NOT_DISPATCHED", "无障碍主线程拒绝手势任务")
+            return NodeActionResult.failure("GESTURE_NOT_DISPATCHED", AppStrings.get(R.string.l10n_lit_51f9a1cc41, "无障碍主线程拒绝手势任务"))
         }
         val finishedInTime = try {
             latch.await(durationMs + GESTURE_CALLBACK_GRACE_MS, TimeUnit.MILLISECONDS)
@@ -1471,7 +1474,7 @@ class AgentAccessibilityService : AccessibilityService() {
             if (gate.cancelIfPending()) {
                 return NodeActionResult.failure(
                     "GESTURE_NOT_DISPATCHED",
-                    "无障碍主线程繁忙，手势已在执行前取消",
+                    AppStrings.get(R.string.l10n_lit_324dba580b, "无障碍主线程繁忙，手势已在执行前取消"),
                 )
             }
             return NodeActionResult.outcomeUnknown()
@@ -1481,16 +1484,16 @@ class AgentAccessibilityService : AccessibilityService() {
             GestureDispatch.CANCELLED -> NodeActionResult.outcomeUnknown()
             GestureDispatch.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown()
             GestureDispatch.NOT_DISPATCHED,
-            null -> NodeActionResult.failure("GESTURE_NOT_DISPATCHED", "系统拒绝手势任务")
+            null -> NodeActionResult.failure("GESTURE_NOT_DISPATCHED", AppStrings.get(R.string.l10n_lit_46289371f1, "系统拒绝手势任务"))
         }
     }
 
     private fun runNodeActionOnMainSync(block: () -> NodeActionResult): NodeActionResult =
         when (val result = callOnMainSync(block = block)) {
             is MainThreadCallResult.Completed -> result.value
-                ?: NodeActionResult.failure("ACTION_FAILED", "无障碍动作执行异常")
+                ?: NodeActionResult.failure("ACTION_FAILED", AppStrings.get(R.string.l10n_lit_cd5fc5828c, "无障碍动作执行异常"))
             MainThreadCallResult.NOT_STARTED ->
-                NodeActionResult.failure("SERVICE_TIMEOUT", "无障碍服务主线程无响应，动作未执行")
+                NodeActionResult.failure("SERVICE_TIMEOUT", AppStrings.get(R.string.l10n_lit_ea099e8e54, "无障碍服务主线程无响应，动作未执行"))
             MainThreadCallResult.OUTCOME_UNKNOWN -> NodeActionResult.outcomeUnknown()
         }
 
@@ -1568,7 +1571,7 @@ class AgentAccessibilityService : AccessibilityService() {
 
             fun outcomeUnknown(): NodeActionResult = failure(
                 code = "ACTION_OUTCOME_UNKNOWN",
-                message = "动作可能已执行，但系统未在时限内返回结果；请先重新观察，避免重复操作",
+                message = AppStrings.get(R.string.l10n_lit_9ab09b7944, "动作可能已执行，但系统未在时限内返回结果；请先重新观察，避免重复操作"),
             )
         }
     }

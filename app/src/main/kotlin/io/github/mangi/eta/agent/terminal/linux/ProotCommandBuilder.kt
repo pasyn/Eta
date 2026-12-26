@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal.linux
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.io.File
 import java.nio.file.Files
 import io.github.mangi.eta.agent.terminal.TerminalRuntime
@@ -31,7 +34,7 @@ internal object ProotCommandBuilder {
         val shell = if (command == null && interactivePty) resolveInteractiveShell(rootfsPath) else "/bin/sh"
         val args = mutableListOf(proot, "--root-id", "--link2symlink", "--kill-on-exit", "--sysvipc", "-r", rootfsPath, "-w", "/workspace")
         fun bind(source: String, destination: String = source) {
-            require(':' !in source && ':' !in destination) { "共享路径不能包含冒号" }
+            require(':' !in source && ':' !in destination) { AppStrings.get(R.string.l10n_lit_67940965cc, "共享路径不能包含冒号") }
             args += listOf("-b", "$source:$destination")
         }
         listOf("/dev", "/proc", "/sys").filter { File(it).isDirectory }.forEach { bind(it) }

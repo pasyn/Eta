@@ -159,7 +159,7 @@ internal class IndexedPersonalSearch(private val service: PersonalContextQuerySe
                         item.put("ref", "eta-index:$source:$it")
                     }
             }
-            result.put("reference_scope", "索引引用仅用于读取；修改原始应用记录必须重新核对原始对象 ID")
+            result.put("reference_scope", AppStrings.get(R.string.l10n_lit_f421b32d0e, "索引引用仅用于读取；修改原始应用记录必须重新核对原始对象 ID"))
         }
     }
 
@@ -170,5 +170,5 @@ internal class IndexedPersonalSearch(private val service: PersonalContextQuerySe
         JSONObject()
             .put("ok", false)
             .put("code", "INVALID_ARGUMENT")
-            .put("message", "必须提供查询结果返回的完整 ref")
+            .put("message", AppStrings.get(R.string.l10n_lit_530c2fe927, "必须提供查询结果返回的完整 ref"))
 }

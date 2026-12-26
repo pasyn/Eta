@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.core.AgentLogger
 import kotlin.concurrent.thread
 import io.github.mangi.eta.agent.terminal.linux.LinuxEnvironmentPaths
@@ -86,18 +89,18 @@ internal class ConsoleSessionController(
         synchronized(sessionLock) {
             pruneDeadSessionsLocked()
             if (sessions.size >= MAX_SESSIONS) {
-                return OpenResult.Failed("SESSION_LIMIT_REACHED", "会话数量已达上限")
+                return OpenResult.Failed("SESSION_LIMIT_REACHED", AppStrings.get(R.string.l10n_lit_45daacf086, "会话数量已达上限"))
             }
             val environmentRootfsPath = rootfsPath(environment)
             val identity = identity ?: if (environment.isLinux) TerminalRuntime.defaultIdentity(environment, environmentRootfsPath) else if (rootAvailable()) "root" else "user"
-            if (identity !in setOf("root", "user")) return OpenResult.Failed("INVALID_ARGUMENT", "执行身份无效")
-            if (environment.isLinux && identity == "user" && LinuxEnvironmentPaths.backendOf(environmentRootfsPath) != LinuxExecutionBackend.PROOT) return OpenResult.Failed("LINUX_ENVIRONMENT_REQUIRES_ROOT", "所选 Linux 环境需要 Root")
-            if (environment.isLinux && identity == "root" && LinuxEnvironmentPaths.backendOf(environmentRootfsPath) == LinuxExecutionBackend.PROOT) return OpenResult.Failed("INVALID_IDENTITY", "免 Root Linux 使用普通应用身份")
-            if (identity == "root" && !rootAvailable()) return OpenResult.Failed("ROOT_REQUIRED", "Root 授权不可用")
+            if (identity !in setOf("root", "user")) return OpenResult.Failed("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_1855cfb3d3, "执行身份无效"))
+            if (environment.isLinux && identity == "user" && LinuxEnvironmentPaths.backendOf(environmentRootfsPath) != LinuxExecutionBackend.PROOT) return OpenResult.Failed("LINUX_ENVIRONMENT_REQUIRES_ROOT", AppStrings.get(R.string.l10n_lit_fe0ffc483a, "所选 Linux 环境需要 Root"))
+            if (environment.isLinux && identity == "root" && LinuxEnvironmentPaths.backendOf(environmentRootfsPath) == LinuxExecutionBackend.PROOT) return OpenResult.Failed("INVALID_IDENTITY", AppStrings.get(R.string.l10n_lit_1e8efa039c, "免 Root Linux 使用普通应用身份"))
+            if (identity == "root" && !rootAvailable()) return OpenResult.Failed("ROOT_REQUIRED", AppStrings.get(R.string.l10n_lit_c2315fc53a, "Root 授权不可用"))
             if (environment.isLinux &&
                 !LinuxEnvironmentPaths.rootfsReady(environmentRootfsPath)
             ) {
-                return OpenResult.Failed("LINUX_ENVIRONMENT_NOT_READY", "Linux 工具环境尚未安装")
+                return OpenResult.Failed("LINUX_ENVIRONMENT_NOT_READY", AppStrings.get(R.string.terminal_linux_not_ready, "Linux 工具环境尚未安装"))
             }
             val process = processSupervisor.startShellProcess(
                 identity = identity,
@@ -113,7 +116,7 @@ internal class ConsoleSessionController(
                 pty = true,
                 ptyCols = cols,
                 ptyRows = rows,
-            ) ?: return OpenResult.Failed("PROCESS_START_FAILED", "无法启动控制台进程，请检查所选环境和终端组件")
+            ) ?: return OpenResult.Failed("PROCESS_START_FAILED", AppStrings.get(R.string.l10n_lit_566ab157d2, "无法启动控制台进程，请检查所选环境和终端组件"))
 
             val sessionId = "c${++nextSessionNumber}"
             val newSession = PtySession(environment, process, identity)

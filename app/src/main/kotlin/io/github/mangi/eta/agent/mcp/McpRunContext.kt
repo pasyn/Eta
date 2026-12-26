@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.mcp
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.util.Base64
 import io.github.mangi.eta.agent.model.catalog.AgentToolSchema
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
@@ -51,7 +54,7 @@ internal class McpRunSnapshot(
         }
         tools.forEach { tool ->
             val description = buildString {
-                append("MCP 服务器「").append(tool.server.name).append("」提供的工具")
+                append(AppStrings.get(R.string.l10n_lit_78eb6a3524, "MCP 服务器「")).append(tool.server.name).append(AppStrings.get(R.string.l10n_lit_344ec5f28e, "」提供的工具"))
                 tool.definition.description.trim().takeIf { it.isNotBlank() }?.let {
                     append("。 ").append(it)
                 }
@@ -179,10 +182,10 @@ internal class McpToolExecutor(
         }
         val tool = snapshot.resolve(toolCall.name) ?: return failure(
             code = "UNKNOWN_MCP_TOOL",
-            message = "MCP 工具未在本次运行中启用",
+            message = AppStrings.get(R.string.l10n_lit_7ea70166de, "MCP 工具未在本次运行中启用"),
         )
         val arguments = runCatching { JSONObject(toolCall.argumentsJson.ifBlank { "{}" }) }
-            .getOrElse { return failure("INVALID_ARGUMENT", "MCP 工具参数不是 JSON object") }
+            .getOrElse { return failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_5fe526c0ad, "MCP 工具参数不是 JSON object")) }
         return invokeTool(tool, arguments)
     }
 
@@ -201,25 +204,25 @@ internal class McpToolExecutor(
 
     private fun executeCatalogSearch(argumentsJson: String): AgentModelClient.ToolResult {
         if (synchronized(lifecycleLock) { closed }) {
-            return failure("MCP_EXECUTOR_CLOSED", "MCP 工具执行器已关闭")
+            return failure("MCP_EXECUTOR_CLOSED", AppStrings.get(R.string.l10n_lit_d62f48d6fe, "MCP 工具执行器已关闭"))
         }
         val args = runCatching { JSONObject(argumentsJson.ifBlank { "{}" }) }
-            .getOrElse { return failure("INVALID_ARGUMENT", "搜索参数不是 JSON object") }
+            .getOrElse { return failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_d68804f9e2, "搜索参数不是 JSON object")) }
         return AgentModelClient.ToolResult(content = McpCatalogTools.search(snapshot, args).toString())
     }
 
     private fun executeCatalogCall(argumentsJson: String): AgentModelClient.ToolResult {
         val args = runCatching { JSONObject(argumentsJson.ifBlank { "{}" }) }
-            .getOrElse { return failure("INVALID_ARGUMENT", "调用参数不是 JSON object") }
+            .getOrElse { return failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_80c3a34d64, "调用参数不是 JSON object")) }
         val targetName = args.optString("tool").trim()
         if (targetName.isEmpty()) {
-            return failure("INVALID_ARGUMENT", "缺少必填参数 tool，请先通过 ${McpCatalogTools.SEARCH_TOOL} 查询")
+            return failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_9558ad0fa4, "缺少必填参数 tool，请先通过 %1\$s 查询", (McpCatalogTools.SEARCH_TOOL)))
         }
         val serverFilter = args.optString("server").trim().takeIf(String::isNotEmpty)
         val toolArguments = when (val raw = args.opt("arguments")) {
             null, JSONObject.NULL -> JSONObject()
             is JSONObject -> raw
-            else -> return failure("INVALID_ARGUMENT", "参数 arguments 必须是 JSON object")
+            else -> return failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_36684673c4, "参数 arguments 必须是 JSON object"))
         }
         return when (val resolution = McpCatalogTools.resolveTarget(snapshot, targetName, serverFilter)) {
             is McpCatalogTools.Resolution.Matched -> invokeTool(resolution.tool, toolArguments)
@@ -228,7 +231,7 @@ internal class McpToolExecutor(
             )
             McpCatalogTools.Resolution.NotFound -> failure(
                 code = "UNKNOWN_MCP_TOOL",
-                message = "未找到已启用的 MCP 工具，请先调用 ${McpCatalogTools.SEARCH_TOOL} 确认名称",
+                message = AppStrings.get(R.string.l10n_lit_b2c67d4f2e, "未找到已启用的 MCP 工具，请先调用 %1\$s 确认名称", (McpCatalogTools.SEARCH_TOOL)),
             )
         }
     }
@@ -237,12 +240,12 @@ internal class McpToolExecutor(
         if (tool.server.authorizationType == McpAuthorizationType.OAUTH && tool.bearerToken.isNullOrBlank()) {
             return failure(
                 code = "MCP_OAUTH_REAUTH_REQUIRED",
-                message = "MCP 服务器「${tool.server.name}」的 OAuth 授权已失效或未完成，请前往「设置 → MCP 服务器」重新授权",
+                message = AppStrings.get(R.string.l10n_lit_1386e685f8, "MCP 服务器「%1\$s」的 OAuth 授权已失效或未完成，请前往「设置 → MCP 服务器」重新授权", (tool.server.name)),
             )
         }
         return runCatching {
             val client = synchronized(lifecycleLock) {
-                if (closed) return failure("MCP_EXECUTOR_CLOSED", "MCP 工具执行器已关闭")
+                if (closed) return failure("MCP_EXECUTOR_CLOSED", AppStrings.get(R.string.l10n_lit_d62f48d6fe, "MCP 工具执行器已关闭"))
                 clients[tool.server.id] ?: McpHttpClient(
                     server = tool.server,
                     bearerToken = tool.bearerToken,
@@ -258,13 +261,13 @@ internal class McpToolExecutor(
             when {
                 failure is McpOAuthException && failure.requiresReauthorization -> failure(
                     code = "MCP_OAUTH_REAUTH_REQUIRED",
-                    message = "MCP 服务器「${tool.server.name}」的 OAuth 授权已过期，请前往「设置 → MCP 服务器」重新授权",
+                    message = AppStrings.get(R.string.l10n_lit_00cecbf504, "MCP 服务器「%1\$s」的 OAuth 授权已过期，请前往「设置 → MCP 服务器」重新授权", (tool.server.name)),
                 )
                 failure is McpHttpStatusException && isOAuthAuthFailure(tool.server, failure) -> failure(
                     code = "MCP_OAUTH_REAUTH_REQUIRED",
-                    message = "MCP 服务器「${tool.server.name}」需要重新完成 OAuth 授权，请前往「设置 → MCP 服务器」重新授权",
+                    message = AppStrings.get(R.string.l10n_lit_9f85d88018, "MCP 服务器「%1\$s」需要重新完成 OAuth 授权，请前往「设置 → MCP 服务器」重新授权", (tool.server.name)),
                 )
-                else -> failure("MCP_CALL_FAILED", "MCP 工具调用失败")
+                else -> failure("MCP_CALL_FAILED", AppStrings.get(R.string.l10n_lit_55b67bd9d2, "MCP 工具调用失败"))
             }
         }
     }
@@ -284,13 +287,13 @@ internal class McpToolExecutor(
         if (resultType == "input_required") {
             return failure(
                 code = "MCP_INPUT_REQUIRED_UNSUPPORTED",
-                message = "当前版本暂不支持 MCP 工具在执行中请求补充输入",
+                message = AppStrings.get(R.string.l10n_lit_2d4f7f94d2, "当前版本暂不支持 MCP 工具在执行中请求补充输入"),
             )
         }
         if (tool.server.lastProtocolVersion == McpProtocolMode.LATEST && resultType != "complete") {
             return failure(
                 code = "MCP_RESULT_TYPE_UNSUPPORTED",
-                message = "MCP 工具返回了不支持的结果类型",
+                message = AppStrings.get(R.string.l10n_lit_f00ddeffa0, "MCP 工具返回了不支持的结果类型"),
             )
         }
         val content = result.optJSONArray("content") ?: JSONArray()

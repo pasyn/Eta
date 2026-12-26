@@ -1,5 +1,8 @@
 package io.github.mangi.eta.data.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.BuildConfig
 import io.github.mangi.eta.data.model.ApiProtocol
 import io.github.mangi.eta.data.model.Model
@@ -45,7 +48,7 @@ internal enum class ProviderConnectionProfile(
 
     fun requireRequestTarget(url: HttpUrl) {
         require(url == modelsUrl.toHttpUrl() || url == inferenceUrl.toHttpUrl()) {
-            "订阅凭据只能用于对应服务商的官方模型接口"
+            AppStrings.get(R.string.l10n_lit_c85381bf63, "订阅凭据只能用于对应服务商的官方模型接口")
         }
     }
 
@@ -54,7 +57,7 @@ internal enum class ProviderConnectionProfile(
             ProviderAuthModes.API_KEY -> null
             ProviderAuthModes.OPENAI_CHATGPT -> OPENAI_CODEX
             ProviderAuthModes.XAI_GROK -> XAI_GROK
-            else -> error("不支持的服务商认证方式")
+            else -> error(AppStrings.get(R.string.model_err_auth_mode_unsupported, "不支持的服务商认证方式"))
         }
     }
 }

@@ -70,17 +70,17 @@ internal class SubagentExecutor(
     ): AgentModelClient.ToolResult {
         parentController.throwIfCancelled()
         val args = runCatching { JSONObject(toolCall.argumentsJson) }.getOrNull()
-            ?: return errorResult("INVALID_ARGUMENTS", "subagent 参数必须是合法的 JSON 对象")
+            ?: return errorResult("INVALID_ARGUMENTS", AppStrings.get(R.string.l10n_lit_1f977cd93b, "subagent 参数必须是合法的 JSON 对象"))
 
         val rawPrompt = args.optString("prompt").trim()
         val description = args.optString("description").trim()
             .replace(Regex("\\s+"), " ")
             .takeUtf16Safe(120)
         if (rawPrompt.isEmpty()) {
-            return errorResult("INVALID_ARGUMENTS", "prompt 不能为空")
+            return errorResult("INVALID_ARGUMENTS", AppStrings.get(R.string.l10n_lit_43892e515c, "prompt 不能为空"))
         }
         if (description.isEmpty()) {
-            return errorResult("INVALID_ARGUMENTS", "description 不能为空")
+            return errorResult("INVALID_ARGUMENTS", AppStrings.get(R.string.l10n_lit_3319c76b38, "description 不能为空"))
         }
 
         val resumeId = args.optString("resume").trim()
@@ -92,13 +92,13 @@ internal class SubagentExecutor(
         if (isResume && requestedFork) {
             return errorResult(
                 "RESUME_WITH_FORK_UNAVAILABLE",
-                "resume 续接已有子智能体时不得同时设置 fork=true；该子智能体已保留自身历史。",
+                AppStrings.get(R.string.l10n_lit_3743811a7b, "resume 续接已有子智能体时不得同时设置 fork=true；该子智能体已保留自身历史。"),
             )
         }
         if (isResume && requestedName.isNotEmpty() && requestedName != resumeId) {
             return errorResult(
                 "RESUME_WITH_RENAME_UNAVAILABLE",
-                "resume 续接已有子智能体（$resumeId）时不可更改其名称（收到 name=\"$requestedName\"）；请省略 name 或保持一致。",
+                AppStrings.get(R.string.l10n_lit_fd1dcfccc4, "resume 续接已有子智能体（%1\$s）时不可更改其名称（收到 name=\"%2\$s\"）；请省略 name 或保持一致。", (resumeId), (requestedName)),
             )
         }
 
@@ -127,14 +127,14 @@ internal class SubagentExecutor(
                         controllerBinding.close()
                         return errorResult(
                             "SUBAGENT_ALREADY_RUNNING",
-                            "子智能体 $resumeId 当前正在运行中，无法并发重入续接",
+                            AppStrings.get(R.string.l10n_lit_f9e0804659, "子智能体 %1\$s 当前正在运行中，无法并发重入续接", (resumeId)),
                         )
                     }
                     SubagentSessionStore.AcquireResumeOutcome.NotFound -> {
                         controllerBinding.close()
                         return errorResult(
                             "SUBAGENT_NOT_FOUND",
-                            "未找到可续接的子智能体：$resumeId（不存在或不属于当前会话）",
+                            AppStrings.get(R.string.l10n_lit_ed25b09cb3, "未找到可续接的子智能体：%1\$s（不存在或不属于当前会话）", (resumeId)),
                         )
                     }
                 }
@@ -164,15 +164,15 @@ internal class SubagentExecutor(
                         controllerBinding.close()
                         return errorResult(
                             "INVALID_SUBAGENT_NAME",
-                            "子智能体名称 \"${created.requestedName}\" 无效：请使用 1~32 位小写字母、数字或连字符（-），以小写字母开头，且不能使用保留名 \"lead\"。",
+                            AppStrings.get(R.string.l10n_lit_4ddb5b407e, "子智能体名称 \"%1\$s\" 无效：请使用 1~32 位小写字母、数字或连字符（-），以小写字母开头，且不能使用保留名 \"lead\"。", (created.requestedName)),
                         )
                     }
                     is SubagentSessionStore.CreateOutcome.DuplicateName -> {
                         controllerBinding.close()
                         val hint = if (created.currentlyRunning) {
-                            "名称为 \"${created.requestedName}\" 的子智能体当前正在运行中；如需并行启动新子任务请换用不同的 name。"
+                            AppStrings.get(R.string.l10n_lit_bb5b4868f8, "名称为 \"%1\$s\" 的子智能体当前正在运行中；如需并行启动新子任务请换用不同的 name。", (created.requestedName))
                         } else {
-                            "当前会话已存在名为 \"${created.requestedName}\" 的子智能体；若要在此前上下文基础上继续推进请改传 resume=\"${created.requestedName}\"，若要开启全新独立子智能体请换用不同的 name。"
+                            AppStrings.get(R.string.l10n_lit_eb6dd4ed52, "当前会话已存在名为 \"%1\$s\" 的子智能体；若要在此前上下文基础上继续推进请改传 resume=\"%2\$s\"，若要开启全新独立子智能体请换用不同的 name。", (created.requestedName), (created.requestedName))
                         }
                         return errorResult("DUPLICATE_SUBAGENT_NAME", hint)
                     }
@@ -202,7 +202,7 @@ internal class SubagentExecutor(
         }.getOrElse { throwable ->
             SubagentSessionStore.releaseActive(sessionScopeKey, subagentId)
             controllerBinding.close()
-            return errorResult("SUBAGENT_CONFIG_ERROR", throwable.message ?: "无法加载子智能体模型配置")
+            return errorResult("SUBAGENT_CONFIG_ERROR", throwable.message ?: AppStrings.get(R.string.l10n_lit_b9e90af7ef, "无法加载子智能体模型配置"))
         }
 
         val modelLabel = resolvedConfig.modelDisplayName.ifBlank { resolvedConfig.model }
@@ -514,17 +514,17 @@ internal class SubagentExecutor(
             if (stopReason == SubagentActivitySnapshot.STOP_MAX_STEPS) {
                 put(
                     "notice",
-                    "该子智能体已触达单次步数上限（max_steps）并输出阶段交接；若仍有关键步骤未完成，可通过 resume 续接继续推进。",
+                    AppStrings.get(R.string.l10n_lit_c0d216ccf9, "该子智能体已触达单次步数上限（max_steps）并输出阶段交接；若仍有关键步骤未完成，可通过 resume 续接继续推进。"),
                 )
             } else if (stopReason == SubagentActivitySnapshot.STOP_REPEAT_BREAKER) {
                 put(
                     "notice",
-                    "该子智能体因连续重复相同工具调用触发防空转收尾（repeat_breaker）；如需继续，请在 resume 时补充缺失输入或明确更换执行路径。",
+                    AppStrings.get(R.string.l10n_lit_82629b76ea, "该子智能体因连续重复相同工具调用触发防空转收尾（repeat_breaker）；如需继续，请在 resume 时补充缺失输入或明确更换执行路径。"),
                 )
             }
             put(
                 "resume_hint",
-                "如需在此子智能体已有上下文基础上继续追问或推进，可调用 subagent(resume=\"$subagentId\", description=\"...\", prompt=\"...\")。",
+                AppStrings.get(R.string.l10n_lit_a76e32dc8a, "如需在此子智能体已有上下文基础上继续追问或推进，可调用 subagent(resume=\"%1\$s\", description=\"...\", prompt=\"...\")。", (subagentId)),
             )
         }
         .toString()
@@ -579,22 +579,22 @@ internal class SubagentExecutor(
                 // 用户主动停止单实例时故意不提供 resume_hint，避免主模型违背用户意图自动重启。
                 put(
                     "next_step",
-                    "用户已手动停止该子智能体（$subagentId）。请尊重用户意图，结合现有信息直接回复，除非用户再次要求，否则不要重启或重试该子任务。",
+                    AppStrings.get(R.string.l10n_lit_b9f1d37207, "用户已手动停止该子智能体（%1\$s）。请尊重用户意图，结合现有信息直接回复，除非用户再次要求，否则不要重启或重试该子任务。", (subagentId)),
                 )
             } else if (!cancelled) {
                 val guidance = when (stopReason) {
                     SubagentActivitySnapshot.STOP_CONTENT_FILTER ->
-                        "上游服务商内容审核拦截了该子任务输出；请勿原样 resume，建议改写拆分任务或由主 Agent 直接处理。"
+                        AppStrings.get(R.string.l10n_lit_e92e06c892, "上游服务商内容审核拦截了该子任务输出；请勿原样 resume，建议改写拆分任务或由主 Agent 直接处理。")
                     SubagentActivitySnapshot.STOP_MAX_TOKENS ->
-                        "子任务单轮输出达到长度上限；可调用 subagent(resume=\"$subagentId\", description=\"$description\", prompt=\"请精简输出未完结论\") 续接。"
+                        AppStrings.get(R.string.l10n_lit_36138540d7, "子任务单轮输出达到长度上限；可调用 subagent(resume=\"%1\$s\", description=\"%2\$s\", prompt=\"请精简输出未完结论\") 续接。", (subagentId), (description))
                     else ->
-                        "可调用 subagent(resume=\"$subagentId\", description=\"$description\", prompt=\"继续完成未完部分\") 恢复执行，或由主 Agent 直接接手。"
+                        AppStrings.get(R.string.l10n_lit_cd04743bdb, "可调用 subagent(resume=\"%1\$s\", description=\"%2\$s\", prompt=\"继续完成未完部分\") 恢复执行，或由主 Agent 直接接手。", (subagentId), (description))
                 }
                 put("next_step", guidance)
                 if (stopReason != SubagentActivitySnapshot.STOP_CONTENT_FILTER) {
                     put(
                         "resume_hint",
-                        "subagent(resume=\"$subagentId\", description=\"$description\", prompt=\"继续完成未完部分\")",
+                        AppStrings.get(R.string.l10n_lit_d943168815, "subagent(resume=\"%1\$s\", description=\"%2\$s\", prompt=\"继续完成未完部分\")", (subagentId), (description)),
                     )
                 }
             }
@@ -961,7 +961,7 @@ internal class SubagentExecutor(
             }.takeLast(8)
             if (completedTools.isEmpty()) return ""
             buildString {
-                appendLine("[已完成步骤记录]")
+                appendLine(AppStrings.get(R.string.l10n_lit_e7cd4cd55e, "[已完成步骤记录]"))
                 completedTools.forEach { step ->
                     append("- ").append(step.title.ifBlank { step.toolName })
                     if (step.detail.isNotBlank()) {

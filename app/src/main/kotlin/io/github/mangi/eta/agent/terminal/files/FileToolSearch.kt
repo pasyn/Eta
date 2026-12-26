@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal.files
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.Base64
@@ -29,11 +32,11 @@ internal class FileToolSearch(
     ): String = fileToolOperation(if (query == null) "glob_files" else "grep_files") {
         require(limit > 0)
         if (query != null && (query.isEmpty() || query.length > 512 || query.contains('\n') || query.contains('\r'))) {
-            throw FileToolException("INVALID_QUERY", "搜索词必须为 1 到 512 个字符的单行普通文本")
+            throw FileToolException("INVALID_QUERY", AppStrings.get(R.string.l10n_lit_d7319e6355, "搜索词必须为 1 到 512 个字符的单行普通文本"))
         }
         val root = backend.resolve(path)
         val rootStat = backend.stat(root)
-        if (rootStat.kind != FileToolKind.DIRECTORY) throw FileToolException("NOT_DIRECTORY", "搜索范围必须是目录")
+        if (rootStat.kind != FileToolKind.DIRECTORY) throw FileToolException("NOT_DIRECTORY", AppStrings.get(R.string.l10n_lit_d861f67962, "搜索范围必须是目录"))
         val matcher = FileToolGlob(pattern)
         val signature = digest(JSONObject().put("tool", if (query == null) "glob_files" else "grep_files")
             .put("root", root).put("pattern", pattern).put("query", query ?: JSONObject.NULL)
@@ -42,7 +45,7 @@ internal class FileToolSearch(
         val state = if (cursor.isNullOrBlank()) State(mutableListOf(Frame("", 0, rootStat.revision))) else decodeCursor(cursor, signature)
         state.frames.forEach { frame ->
             if (backend.stat(join(root, frame.relative)).revision != frame.revision) {
-                throw FileToolException("STALE_CURSOR", "搜索目录已变化，请重新开始搜索")
+                throw FileToolException("STALE_CURSOR", AppStrings.get(R.string.l10n_lit_a45798f9b8, "搜索目录已变化，请重新开始搜索"))
             }
         }
         val startedAt = nanoTime()
@@ -85,7 +88,7 @@ internal class FileToolSearch(
             val filePath = join(root, pending.relative)
             try {
                 val stat = backend.stat(filePath)
-                if (stat.revision != pending.revision) throw FileToolException("STALE_CURSOR", "搜索中的文件已变化，请重新开始搜索")
+                if (stat.revision != pending.revision) throw FileToolException("STALE_CURSOR", AppStrings.get(R.string.l10n_lit_23640c9664, "搜索中的文件已变化，请重新开始搜索"))
                 val chunk = reader.read(stat, pending.offset, minOf(16_000, byteBudget))
                 if (chunk.text.isEmpty()) { state.pending = null; continue }
                 var position = 0
@@ -129,7 +132,7 @@ internal class FileToolSearch(
                     }
                     if (matches.length() >= maxResults) { stopReason = "result_limit"; paused = true; break }
                 }
-                if (backend.stat(filePath).revision != stat.revision) throw FileToolException("STALE_CURSOR", "搜索期间文件已变化，请重新开始搜索")
+                if (backend.stat(filePath).revision != stat.revision) throw FileToolException("STALE_CURSOR", AppStrings.get(R.string.l10n_lit_83c9b22ef6, "搜索期间文件已变化，请重新开始搜索"))
                 if (pending.offset >= stat.sizeBytes) state.pending = null
                 if (paused) break
             } catch (error: FileToolException) {
@@ -219,7 +222,7 @@ internal class FileToolSearch(
         state.pending?.let { json.put("pending", JSONObject().put("path", it.relative).put("offset", it.offset).put("line", it.line)
             .put("revision", it.revision).put("tail", it.tail).put("matched", it.lineMatched)) }
         val encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(json.toString().toByteArray(Charsets.UTF_8))
-        if (encoded.length > MAX_CURSOR_CHARS) throw FileToolException("CURSOR_LIMIT", "搜索路径过深或过长，请选择更小的搜索目录")
+        if (encoded.length > MAX_CURSOR_CHARS) throw FileToolException("CURSOR_LIMIT", AppStrings.get(R.string.l10n_lit_491b8adce5, "搜索路径过深或过长，请选择更小的搜索目录"))
         return encoded
     }
 
@@ -243,9 +246,9 @@ internal class FileToolSearch(
         }
         State(frames, pending, json.getInt("skipped").also { require(it >= 0) })
     } catch (_: IllegalArgumentException) {
-        throw FileToolException("INVALID_CURSOR", "搜索游标无效或不属于当前搜索条件")
+        throw FileToolException("INVALID_CURSOR", AppStrings.get(R.string.l10n_lit_41594f9fa7, "搜索游标无效或不属于当前搜索条件"))
     } catch (_: org.json.JSONException) {
-        throw FileToolException("INVALID_CURSOR", "搜索游标无效")
+        throw FileToolException("INVALID_CURSOR", AppStrings.get(R.string.l10n_lit_99c9d3092b, "搜索游标无效"))
     }
 
     private fun validateRelative(value: String) {

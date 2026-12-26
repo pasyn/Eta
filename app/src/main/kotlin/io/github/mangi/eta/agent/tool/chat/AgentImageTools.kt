@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.chat
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.net.Uri
 import io.github.mangi.eta.agent.device.BoundedFileCopy
@@ -44,7 +47,7 @@ internal class AgentImageTools internal constructor(
         val sourceKind = when {
             source.startsWith("content://") && !source.contains('\u0000') -> ImageSourceKind.ContentUri
             source.startsWith("/") && !source.contains('\u0000') -> ImageSourceKind.File
-            else -> return result(error("IMAGE_PATH_DENIED", "图片路径必须是绝对路径、file URI 或已授权的 content URI"))
+            else -> return result(error("IMAGE_PATH_DENIED", AppStrings.get(R.string.l10n_lit_b1c316fdf4, "图片路径必须是绝对路径、file URI 或已授权的 content URI")))
         }
         val budget = imageBudgetProvider()
 
@@ -56,7 +59,7 @@ internal class AgentImageTools internal constructor(
                     file = directFile,
                     source = "tool_read_image",
                     budget = budget,
-                ) ?: return result(error("IMAGE_UNSUPPORTED", "文件不是可识别的图片"))
+                ) ?: return result(error("IMAGE_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_441b6ebd48, "文件不是可识别的图片")))
                 return successResult(source, image)
             }
         }
@@ -65,7 +68,7 @@ internal class AgentImageTools internal constructor(
         val temporaryFile = runCatching {
             File.createTempFile("eta-read-image-", ".img", cacheDir)
         }.getOrElse {
-            return result(error("IMAGE_TEMPORARY_FILE_FAILED", "无法创建图片临时文件"))
+            return result(error("IMAGE_TEMPORARY_FILE_FAILED", AppStrings.get(R.string.l10n_lit_daca2bd01c, "无法创建图片临时文件")))
         }
         return try {
             val staged = copyAsApp(source, sourceKind, temporaryFile, cacheDir)
@@ -78,10 +81,10 @@ internal class AgentImageTools internal constructor(
                 file = temporaryFile,
                 source = "tool_read_image",
                 budget = budget,
-            ) ?: return result(error("IMAGE_UNSUPPORTED", "文件不是可识别的图片"))
+            ) ?: return result(error("IMAGE_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_441b6ebd48, "文件不是可识别的图片")))
             successResult(source, image)
         } catch (_: BoundedFileCopy.InsufficientStorageException) {
-            result(error("IMAGE_INSUFFICIENT_STORAGE", "设备可用存储空间不足，无法暂存图片"))
+            result(error("IMAGE_INSUFFICIENT_STORAGE", AppStrings.get(R.string.l10n_lit_bc5ee53957, "设备可用存储空间不足，无法暂存图片")))
         } finally {
             temporaryFile.delete()
         }
@@ -105,7 +108,7 @@ internal class AgentImageTools internal constructor(
             if (!probeResult.ok) return copyFailure(probeResult)
             val sourceBytes = probeResult.stdout.trim().toLongOrNull()
                 ?.takeIf { it >= 0L }
-                ?: return error("IMAGE_STAGE_FAILED", "Root 无法读取图片文件大小")
+                ?: return error("IMAGE_STAGE_FAILED", AppStrings.get(R.string.l10n_lit_1649d32be6, "Root 无法读取图片文件大小"))
             if (copyAllowance != null && sourceBytes > copyAllowance) {
                 throw BoundedFileCopy.InsufficientStorageException()
             }
@@ -202,18 +205,18 @@ internal class AgentImageTools internal constructor(
         result.errorCode == "ROOT_REQUIRED" || result.errorCode == "ROOT_UNAVAILABLE"
 
     private fun accessDeniedError(): String =
-        error("IMAGE_ACCESS_DENIED", "Eta 无法读取此图片；请先通过文件选择器导入或授予读取权限")
+        error("IMAGE_ACCESS_DENIED", AppStrings.get(R.string.l10n_lit_4b134efc12, "Eta 无法读取此图片；请先通过文件选择器导入或授予读取权限"))
 
     private fun copyFailure(result: BoundedRootCommandExecutor.Result): String = when {
         isRootAccessFailure(result) -> accessDeniedError()
         result.exitCode == EXIT_SOURCE_UNAVAILABLE ->
-            error("IMAGE_SOURCE_UNAVAILABLE", "图片源文件不存在或当前不可读")
+            error("IMAGE_SOURCE_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_3c78df6dfe, "图片源文件不存在或当前不可读"))
         result.exitCode == EXIT_STAGE_FAILED ->
-            error("IMAGE_STAGE_FAILED", "Root 无法将图片复制到 Eta 临时缓存")
+            error("IMAGE_STAGE_FAILED", AppStrings.get(R.string.l10n_lit_6ebe9296c7, "Root 无法将图片复制到 Eta 临时缓存"))
         result.timedOut ->
-            error("IMAGE_STAGE_TIMEOUT", "读取图片超时")
+            error("IMAGE_STAGE_TIMEOUT", AppStrings.get(R.string.l10n_lit_8762645766, "读取图片超时"))
         else ->
-            error("IMAGE_UNAVAILABLE", "图片读取失败")
+            error("IMAGE_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_7b96a416ff, "图片读取失败"))
     }
 
     private fun error(code: String, message: String): String =

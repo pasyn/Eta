@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.mcp
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.catalog.AgentToolSchema
 import java.util.Locale
 import org.json.JSONArray
@@ -39,49 +42,49 @@ internal object McpCatalogTools {
             summaries.take(MAX_DESCRIPTION_SERVERS).forEachIndexed { index, (name, count) ->
                 if (index > 0) append("、")
                 val safeName = name.replace(Regex("[\\r\\n]+"), " ").trim().take(40)
-                append(safeName).append("（").append(count).append(" 个）")
+                append(safeName).append("（").append(count).append(AppStrings.get(R.string.l10n_lit_cd628eba05, " 个）"))
             }
             if (summaries.size > MAX_DESCRIPTION_SERVERS) {
-                append(" 等 ").append(summaries.size).append(" 台服务器")
+                append(AppStrings.get(R.string.l10n_lit_b2a70c6855, " 等 ")).append(summaries.size).append(AppStrings.get(R.string.l10n_lit_7fcc39f1ab, " 台服务器"))
             }
         }
         destination.put(
             AgentToolSchema.function(
                 name = SEARCH_TOOL,
-                description = "检索本次会话已启用的 MCP 工具目录并获取参数 Schema。当前共启用 ${snapshot.tools.size} 个 MCP 工具" +
-                    "（已按目录模式加载，包含：$serverPreview）。调用前先按关键词或服务器名搜索，再将返回的 tool 名传入 $CALL_TOOL 执行。",
+                description = AppStrings.get(R.string.l10n_lit_f2bc308de1, "检索本次会话已启用的 MCP 工具目录并获取参数 Schema。当前共启用 %1\$s 个 MCP 工具", (snapshot.tools.size)) +
+                    AppStrings.get(R.string.l10n_lit_d46d7a4f88, "（已按目录模式加载，包含：%1\$s）。调用前先按关键词或服务器名搜索，再将返回的 tool 名传入 %2\$s 执行。", (serverPreview), (CALL_TOOL)),
                 parameters = JSONObject()
                     .put("type", "object")
                     .put(
                         "properties",
                         JSONObject()
-                            .put("query", prop("string", "可选关键词（空格分词），按服务器名、工具名或说明过滤；省略则按顺序列出。"))
-                            .put("server", prop("string", "可选服务器名称，仅搜索指定 MCP 服务器的工具。"))
+                            .put("query", prop("string", AppStrings.get(R.string.l10n_lit_40533e46c0, "可选关键词（空格分词），按服务器名、工具名或说明过滤；省略则按顺序列出。")))
+                            .put("server", prop("string", AppStrings.get(R.string.l10n_lit_08e819818d, "可选服务器名称，仅搜索指定 MCP 服务器的工具。")))
                             .put(
                                 "limit",
-                                prop("integer", "单次最多返回数量（1–$MAX_LIMIT，默认 $DEFAULT_LIMIT）。")
+                                prop("integer", AppStrings.get(R.string.l10n_lit_d14d7831f4, "单次最多返回数量（1–%1\$s，默认 %2\$s）。", (MAX_LIMIT), (DEFAULT_LIMIT)))
                                     .put("minimum", 1)
                                     .put("maximum", MAX_LIMIT),
                             )
-                            .put("offset", prop("integer", "分页起始偏移，默认 0。").put("minimum", 0))
-                            .put("include_schema", prop("boolean", "是否返回参数 input_schema，默认 true；仅浏览名称列表时可设 false。")),
+                            .put("offset", prop("integer", AppStrings.get(R.string.l10n_lit_345b174311, "分页起始偏移，默认 0。")).put("minimum", 0))
+                            .put("include_schema", prop("boolean", AppStrings.get(R.string.l10n_lit_b071647c30, "是否返回参数 input_schema，默认 true；仅浏览名称列表时可设 false。"))),
                     ),
             ),
         )
         destination.put(
             AgentToolSchema.function(
                 name = CALL_TOOL,
-                description = "调用已启用的 MCP 工具。优先传入 $SEARCH_TOOL 返回的 tool 标识，arguments 按其 input_schema 填写。",
+                description = AppStrings.get(R.string.l10n_lit_9deb882b34, "调用已启用的 MCP 工具。优先传入 %1\$s 返回的 tool 标识，arguments 按其 input_schema 填写。", (SEARCH_TOOL)),
                 parameters = JSONObject()
                     .put("type", "object")
                     .put(
                         "properties",
                         JSONObject()
-                            .put("tool", prop("string", "$SEARCH_TOOL 返回的 tool 标识，或唯一的原始工具名。"))
-                            .put("server", prop("string", "可选服务器名称，仅在传入原始工具名且跨服务器重名时用于消歧。"))
+                            .put("tool", prop("string", AppStrings.get(R.string.l10n_lit_edbda84253, "%1\$s 返回的 tool 标识，或唯一的原始工具名。", (SEARCH_TOOL))))
+                            .put("server", prop("string", AppStrings.get(R.string.l10n_lit_5b9e48eef6, "可选服务器名称，仅在传入原始工具名且跨服务器重名时用于消歧。")))
                             .put(
                                 "arguments",
-                                prop("object", "传给目标 MCP 工具的 JSON 参数对象；无参数时省略或传 {}。")
+                                prop("object", AppStrings.get(R.string.l10n_lit_5053d14d23, "传给目标 MCP 工具的 JSON 参数对象；无参数时省略或传 {}。"))
                                     .put("additionalProperties", true),
                             ),
                     )
@@ -203,7 +206,7 @@ internal object McpCatalogTools {
         JSONObject()
             .put("ok", false)
             .put("code", "AMBIGUOUS_MCP_TOOL")
-            .put("message", "多个 MCP 服务器存在同名工具，请使用精确 tool 标识或指定 server")
+            .put("message", AppStrings.get(R.string.l10n_lit_a539c76462, "多个 MCP 服务器存在同名工具，请使用精确 tool 标识或指定 server"))
             .put(
                 "candidates",
                 JSONArray().apply {

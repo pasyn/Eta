@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.roleplay
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -14,12 +17,12 @@ internal data class RoleplayBinding(
     val cardSnapshotJson: String,
     val characterName: String,
     val avatarPath: String? = null,
-    val userName: String = "用户",
+    val userName: String = AppStrings.get(R.string.conversation_export_user, "用户"),
     val userDescription: String = "",
 )
 
 @Serializable
-internal data class UserPersona(val name: String = "用户", val description: String = "")
+internal data class UserPersona(val name: String = AppStrings.get(R.string.conversation_export_user, "用户"), val description: String = "")
 
 internal enum class CharacterCardFormat { PNG, JSON }
 

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.device.BoundedRootCommandExecutor
 import io.github.mangi.eta.agent.device.DeviceToolContract
 import java.time.Instant
@@ -22,14 +25,14 @@ internal class LogcatQuery(
         val sinceText = args.optString("since")
         if (maxLines !in 1..500 || scanLines !in 1..10_000 || (pid != null && pid <= 0) ||
             (tag.isNotEmpty() && !TAG.matches(tag)) || level !in LEVELS || buffer !in BUFFERS || query.length > 200 || sinceText.length > 64
-        ) return DeviceToolContract.failure("INVALID_ARGUMENT", "日志数量、PID、tag、level 或 buffer 参数无效")
+        ) return DeviceToolContract.failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_302f5188f6, "日志数量、PID、tag、level 或 buffer 参数无效"))
         if (args.has("user_id")) {
-            return DeviceToolContract.failure("USER_SCOPE_UNSUPPORTED", "系统日志按设备采集，不支持用 user_id 隔离；请按 PID 或 tag 筛选")
+            return DeviceToolContract.failure("USER_SCOPE_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_367898ed8e, "系统日志按设备采集，不支持用 user_id 隔离；请按 PID 或 tag 筛选"))
         }
         val since = if (sinceText.isEmpty()) null else try {
             Instant.parse(sinceText)
         } catch (_: DateTimeParseException) {
-            return DeviceToolContract.failure("INVALID_ARGUMENT", "since 必须是带时区的 ISO 8601 时间，例如 2026-10-05T08:00:00Z")
+            return DeviceToolContract.failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_7c47193474, "since 必须是带时区的 ISO 8601 时间，例如 2026-10-05T08:00:00Z"))
         }
         val filter = if (tag.isEmpty()) "*:$level" else "$tag:$level"
         val command = buildString {
@@ -42,7 +45,7 @@ internal class LogcatQuery(
         val result = executeRoot(command)
         if (!result.ok) return DeviceToolContract.failure(
             result.errorCode.ifBlank { if (result.timedOut) "ROOT_COMMAND_TIMEOUT" else "LOGCAT_QUERY_FAILED" },
-            "日志采集失败；设备可能不支持此筛选参数，或当前执行身份无权读取",
+            AppStrings.get(R.string.l10n_lit_455eb3baa6, "日志采集失败；设备可能不支持此筛选参数，或当前执行身份无权读取"),
         ).put("exit_code", result.exitCode)
         val rawLines = result.stdout.lineSequence().filter { it.isNotBlank() && !it.startsWith("---------") }.toList()
         val parsed = rawLines.mapNotNull(::parseLine)
@@ -85,7 +88,7 @@ internal class LogcatQuery(
             .put("scan_end", parsed.lastOrNull()?.instant?.toString() ?: JSONObject.NULL)
             .put("returned_start", selected.firstOrNull()?.instant?.toString() ?: JSONObject.NULL)
             .put("returned_end", selected.lastOrNull()?.instant?.toString() ?: JSONObject.NULL)
-            .put("range_note", "只查询日志环形缓冲区的有界样本；无匹配不代表更早记录不存在。has_more 仅表示样本内仍有匹配未返回。")
+            .put("range_note", AppStrings.get(R.string.l10n_lit_87d8b2d9c5, "只查询日志环形缓冲区的有界样本；无匹配不代表更早记录不存在。has_more 仅表示样本内仍有匹配未返回。"))
     }
 
     private fun parseLine(raw: String): Line? {

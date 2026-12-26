@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.location.LocationManager
 import android.nfc.NfcAdapter
@@ -53,9 +56,9 @@ internal class SystemStateControls(
     fun set(target: String, enabled: Boolean): JSONObject {
         val command =
             command(target, enabled, DeviceToolContract.appUserId(context))
-                ?: return DeviceToolContract.failure("INVALID_ARGUMENT", "不支持的系统开关")
+                ?: return DeviceToolContract.failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_30cfaa101c, "不支持的系统开关"))
         if (target == "nfc" && NfcAdapter.getDefaultAdapter(context) == null)
-            return DeviceToolContract.failure("DEVICE_UNSUPPORTED", "设备不支持 NFC")
+            return DeviceToolContract.failure("DEVICE_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_780166d370, "设备不支持 NFC"))
         val before = read(target)
         if (before == enabled) {
             if (target == "auto_rotate") {
