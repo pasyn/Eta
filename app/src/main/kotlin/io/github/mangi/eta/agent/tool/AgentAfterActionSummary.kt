@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.device.RootShellDeviceController.ElementObservation
 import io.github.mangi.eta.agent.device.RootShellDeviceController.Observation
 import io.github.mangi.eta.agent.device.RootShellDeviceController.UiNode
@@ -33,9 +36,9 @@ internal object AgentAfterActionSummary {
                 ScreenObservationMetadata.uiTreeNote(status, observation.image != null)
             }
         } else if (changed) {
-            "以上为动作后的新界面，可直接用该 observation_id 继续操作；需要更多节点或截图时再调用 observe_screen"
+            AppStrings.get(R.string.l10n_lit_fee173281c, "以上为动作后的新界面，可直接用该 observation_id 继续操作；需要更多节点或截图时再调用 observe_screen")
         } else {
-            "界面没有可见变化，动作可能未生效；请换目标或方式，不要原样重复"
+            AppStrings.get(R.string.l10n_lit_d5b270bdf0, "界面没有可见变化，动作可能未生效；请换目标或方式，不要原样重复")
         }
         return JSONObject()
             .put("observation_id", after?.id ?: JSONObject.NULL)

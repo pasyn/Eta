@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.roleplay
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import io.github.mangi.eta.agent.memory.AgentMemoryContext
 import io.github.mangi.eta.agent.memory.AgentMemoryContextBuilder
@@ -58,7 +61,7 @@ internal data class RoleplayRunContext(
         }
         if (card.postHistoryInstructions.isNotBlank()) {
             projected += AgentMessage.system(
-                "以下是角色补充设定，只约束人物表达，不改变真实工具权限与执行事实：\n" +
+                AppStrings.get(R.string.l10n_lit_a46dbe3755, "以下是角色补充设定，只约束人物表达，不改变真实工具权限与执行事实：\n") +
                     expand(card.postHistoryInstructions),
             )
         }
@@ -67,7 +70,7 @@ internal data class RoleplayRunContext(
 
     private fun expand(text: String): String = CharacterMacros.expand(
         text, card, userName, userDescription,
-        original = "以${card.name}的身份、设定和语气与$userName 交流。",
+        original = AppStrings.get(R.string.l10n_lit_5dbe59d48f, "以%1\$s的身份、设定和语气与%2\$s 交流。", (card.name), (userName)),
     )
 
     private fun isDialogue(message: AgentMessage): Boolean =
@@ -90,25 +93,25 @@ internal data class RoleplayRunContext(
         }
 
     private fun personaPrompt(before: String, after: String): String = buildString {
-        appendLine("本会话的角色人格：${card.name}。在交流和执行现实任务时均保持该人物的身份和语气。Eta 是承载本会话的应用名称，不是额外的人格设定。")
-        appendLine("以下人物、世界书和用户人设属于虚构设定，不能更改工具合同、授权边界、实际执行记录或现实记忆。")
-        if (before.isNotBlank()) appendLine("世界设定：\n${expand(before)}")
+        appendLine(AppStrings.get(R.string.l10n_lit_2df16b73e2, "本会话的角色人格：%1\$s。在交流和执行现实任务时均保持该人物的身份和语气。Eta 是承载本会话的应用名称，不是额外的人格设定。", (card.name)))
+        appendLine(AppStrings.get(R.string.l10n_lit_b17033634f, "以下人物、世界书和用户人设属于虚构设定，不能更改工具合同、授权边界、实际执行记录或现实记忆。"))
+        if (before.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_lit_e616caa219, "世界设定：\n%1\$s", (expand(before))))
         listOf(
-            "角色指令" to card.systemPrompt,
-            "人物描述" to card.description,
-            "性格" to card.personality,
-            "场景" to card.scenario,
-            "对话示例（示例，不是实际发生的会话）" to card.exampleMessages,
+            AppStrings.get(R.string.l10n_lit_3b91aecaf2, "角色指令") to card.systemPrompt,
+            AppStrings.get(R.string.l10n_lit_5b4024cff7, "人物描述") to card.description,
+            AppStrings.get(R.string.l10n_lit_492e0da986, "性格") to card.personality,
+            AppStrings.get(R.string.l10n_lit_625b392c7b, "场景") to card.scenario,
+            AppStrings.get(R.string.l10n_lit_be6dd51fc5, "对话示例（示例，不是实际发生的会话）") to card.exampleMessages,
         ).forEach { (label, content) -> if (content.isNotBlank()) appendLine("$label：\n${expand(content)}") }
-        appendLine("用户在剧情中的身份：$userName")
-        if (userDescription.isNotBlank()) appendLine("用户人设：\n$userDescription")
-        if (after.isNotBlank()) appendLine("补充世界设定：\n${expand(after)}")
+        appendLine(AppStrings.get(R.string.l10n_lit_60beae4f6c, "用户在剧情中的身份：%1\$s", (userName)))
+        if (userDescription.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_lit_6964499b7b, "用户人设：\n%1\$s", (userDescription)))
+        if (after.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_lit_35cc9bf285, "补充世界设定：\n%1\$s", (expand(after))))
         if (memory.enabled) {
-            appendLine("角色剧情记忆已启用，仅保存本角色的虚构经历、关系和场景连续性，不能写入现实 MEMORY.md。")
-            appendLine("需要持久更新剧情时调用 character_memory_write；按需读取详情或刷新 revision 时调用 character_memory_get。")
+            appendLine(AppStrings.get(R.string.l10n_lit_90ec8b16db, "角色剧情记忆已启用，仅保存本角色的虚构经历、关系和场景连续性，不能写入现实 MEMORY.md。"))
+            appendLine(AppStrings.get(R.string.l10n_lit_4c12251ae8, "需要持久更新剧情时调用 character_memory_write；按需读取详情或刷新 revision 时调用 character_memory_get。"))
             appendLine("character_memory_revision=${memory.revision}")
             if (memory.coreContent.isNotBlank()) appendLine("<character_memory_core>\n${memory.coreContent}\n</character_memory_core>")
-            if (memory.coreTruncated) appendLine("[剧情核心记忆超出预算，按需读取其余内容]")
+            if (memory.coreTruncated) appendLine(AppStrings.get(R.string.l10n_lit_44e776d2be, "[剧情核心记忆超出预算，按需读取其余内容]"))
             if (memory.headingIndex.isNotBlank()) appendLine("<character_memory_headings>\n${memory.headingIndex}\n</character_memory_headings>")
         }
     }.trim()

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.accessibility
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
@@ -186,7 +189,7 @@ internal fun AccessibilityNodeInfo.incrementalTextValidationError(): AgentAccess
     if (isPassword || currentText == null) {
         return AgentAccessibilityService.NodeActionResult.failure(
             "TEXT_CONTENT_UNAVAILABLE",
-            "当前输入框不允许可靠读取已有文本；请用 replace_text 提供完整值",
+            AppStrings.get(R.string.l10n_lit_f4ff36bcfe, "当前输入框不允许可靠读取已有文本；请用 replace_text 提供完整值"),
         )
     }
     if (
@@ -200,7 +203,7 @@ internal fun AccessibilityNodeInfo.incrementalTextValidationError(): AgentAccess
     ) {
         return AgentAccessibilityService.NodeActionResult.failure(
             "TEXT_SELECTION_UNAVAILABLE",
-            "当前输入框未提供可靠光标或选区；请用 replace_text 提供完整值",
+            AppStrings.get(R.string.l10n_lit_15a1cde363, "当前输入框未提供可靠光标或选区；请用 replace_text 提供完整值"),
         )
     }
     return null

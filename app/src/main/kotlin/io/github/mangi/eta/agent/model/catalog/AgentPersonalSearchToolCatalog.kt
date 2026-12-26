@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.catalog
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.context.PersonalSearchTools
 import io.github.mangi.eta.agent.tool.AgentConsolidatedTools
 import org.json.JSONArray
@@ -13,7 +16,7 @@ internal object AgentPersonalSearchToolCatalog {
                 tools.put(
                     function(
                         spec.name,
-                        spec.description + "结果来自历史索引，可能延迟；返回 ref 可读取详情。",
+                        spec.description + AppStrings.get(R.string.l10n_lit_c08e079425, "结果来自历史索引，可能延迟；返回 ref 可读取详情。"),
                         searchProperties(),
                     )
                 )
@@ -21,8 +24,8 @@ internal object AgentPersonalSearchToolCatalog {
         tools.put(
             function(
                 "read_personal_item",
-                "使用个人数据查询返回的 ref 读取索引详情；不能用该引用直接修改原始记录。",
-                JSONObject().put("ref", string("查询结果中的 ref", 160)),
+                AppStrings.get(R.string.l10n_lit_a2a3b5aabc, "使用个人数据查询返回的 ref 读取索引详情；不能用该引用直接修改原始记录。"),
+                JSONObject().put("ref", string(AppStrings.get(R.string.l10n_lit_8ac596d5a2, "查询结果中的 ref"), 160)),
                 "ref",
             )
         )
@@ -35,7 +38,7 @@ internal object AgentPersonalSearchToolCatalog {
         tools.put(
             function(
                 "summarize_bills",
-                "精确汇总匹配的账单索引，区分收入、支出、转账和未知类型；最多完整汇总1000条，范围过大时失败而不返回部分总额。",
+                AppStrings.get(R.string.l10n_lit_d96006321f, "精确汇总匹配的账单索引，区分收入、支出、转账和未知类型；最多完整汇总1000条，范围过大时失败而不返回部分总额。"),
                 summary,
             )
         )
@@ -43,9 +46,9 @@ internal object AgentPersonalSearchToolCatalog {
 
     fun searchProperties(): JSONObject =
         JSONObject()
-            .put("query", string("可选关键词", 200))
-            .put("start_time", string("包含的起始时间，带时区偏移的 ISO 8601", 64))
-            .put("end_time", string("不包含的结束时间，带时区偏移的 ISO 8601", 64))
+            .put("query", string(AppStrings.get(R.string.l10n_lit_7b48a1733f, "可选关键词"), 200))
+            .put("start_time", string(AppStrings.get(R.string.l10n_lit_1e210cfa39, "包含的起始时间，带时区偏移的 ISO 8601"), 64))
+            .put("end_time", string(AppStrings.get(R.string.l10n_lit_ec90131b40, "不包含的结束时间，带时区偏移的 ISO 8601"), 64))
             .put("limit", JSONObject().put("type", "integer").put("minimum", 1).put("maximum", 30))
             .put(
                 "offset",

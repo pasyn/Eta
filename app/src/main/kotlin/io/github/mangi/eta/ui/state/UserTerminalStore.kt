@@ -1,5 +1,7 @@
 package io.github.mangi.eta.ui.state
 
+import io.github.mangi.eta.core.AppStrings
+
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import io.github.mangi.eta.R
@@ -632,7 +634,7 @@ internal fun appendTerminalBlockOutput(
     maxChars: Int = UserTerminalStore.MAX_BLOCK_OUTPUT_CHARS,
 ): TerminalBlockUi {
     if (chunk.isEmpty()) return block
-    require(maxChars > 0) { "maxChars 必须为正" }
+    require(maxChars > 0) { AppStrings.get(R.string.l10n_lit_cb359d7bb6, "maxChars 必须为正") }
     val combined = block.output + chunk
     if (combined.length <= maxChars) {
         return block.copy(

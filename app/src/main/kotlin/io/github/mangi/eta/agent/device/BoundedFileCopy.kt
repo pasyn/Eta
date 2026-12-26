@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -142,7 +145,7 @@ internal object BoundedFileCopy {
 
     private fun StorageSpace.isMeasurable(): Boolean = totalBytes > 0L || usableBytes > 0L
 
-    class TooLargeException : IOException("文件超过大小限制")
+    class TooLargeException : IOException(AppStrings.get(R.string.l10n_lit_249ef7e57d, "文件超过大小限制"))
 
-    class InsufficientStorageException : IOException("设备可用存储空间不足")
+    class InsufficientStorageException : IOException(AppStrings.get(R.string.l10n_lit_7519784f0d, "设备可用存储空间不足"))
 }

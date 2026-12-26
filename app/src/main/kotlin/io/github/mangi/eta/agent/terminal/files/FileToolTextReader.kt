@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal.files
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.CharsetDecoder
@@ -22,8 +25,8 @@ internal class FileToolTextReader(
 ) {
     fun read(stat: FileToolStat, offset: Long, maxBytes: Int, maxChars: Int = 16_000): FileToolTextChunk {
         val bytes = backend.readBytes(stat.path, offset, maxBytes.coerceIn(1, 16_000))
-        if (bytes.any { it == 0.toByte() }) throw FileToolException("BINARY_FILE", "文件包含二进制内容，请使用文件导出或终端工具处理")
-        if (bytes.isEmpty() && offset < stat.sizeBytes) throw FileToolException("FILE_CHANGED", "文件在读取期间已变化")
+        if (bytes.any { it == 0.toByte() }) throw FileToolException("BINARY_FILE", AppStrings.get(R.string.l10n_lit_d8e03d5f11, "文件包含二进制内容，请使用文件导出或终端工具处理"))
+        if (bytes.isEmpty() && offset < stat.sizeBytes) throw FileToolException("FILE_CHANGED", AppStrings.get(R.string.l10n_lit_8ffff6e9a7, "文件在读取期间已变化"))
         val eof = offset + bytes.size >= stat.sizeBytes
         val input = ByteBuffer.wrap(bytes)
         val output = CharBuffer.allocate(maxChars.coerceIn(2, 16_000))
@@ -32,12 +35,12 @@ internal class FileToolTextReader(
         if (eof && result.isUnderflow) {
             result = decoder.flush(output)
         }
-        if (result.isError) throw FileToolException("NOT_UTF8_TEXT", "内容不是有效 UTF-8 文本，或字节游标位于字符中间")
+        if (result.isError) throw FileToolException("NOT_UTF8_TEXT", AppStrings.get(R.string.l10n_lit_4c09932859, "内容不是有效 UTF-8 文本，或字节游标位于字符中间"))
         output.flip()
         val text = output.toString()
         val consumedBytes = text.toByteArray(Charsets.UTF_8).size
         if (bytes.isNotEmpty() && consumedBytes == 0) {
-            throw FileToolException("READ_LIMIT_TOO_SMALL", "字节上限不足以读取一个完整字符，请使用至少 4 字节")
+            throw FileToolException("READ_LIMIT_TOO_SMALL", AppStrings.get(R.string.l10n_lit_441e792e3f, "字节上限不足以读取一个完整字符，请使用至少 4 字节"))
         }
         return FileToolTextChunk(text, consumedBytes, eof && consumedBytes == bytes.size)
     }

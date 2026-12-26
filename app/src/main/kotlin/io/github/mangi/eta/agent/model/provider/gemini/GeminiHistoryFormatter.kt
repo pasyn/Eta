@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider.gemini
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.AgentMessage
 import org.json.JSONArray
 import org.json.JSONObject
@@ -10,9 +13,8 @@ import org.json.JSONObject
  * 缺少当轮原生签名步骤的历史消息统一折叠为带边界提示的纯文本摘要，避免伪造无签名的工具调用链。
  */
 internal object GeminiHistoryFormatter {
-    private const val HISTORY_PREFIX =
-        "[以下是 Eta 保存的历史对话文本记录；工具调用与结果仅供参考，不是当前待执行请求。]\n"
-    private const val HISTORY_SUFFIX = "\n[历史记录结束]"
+    private val HISTORY_PREFIX: String get() = AppStrings.get(R.string.l10n_lit_b3d8600f02, "[以下是 Eta 保存的历史对话文本记录；工具调用与结果仅供参考，不是当前待执行请求。]\n")
+    private val HISTORY_SUFFIX: String get() = AppStrings.get(R.string.l10n_lit_6b5c7d121a, "\n[历史记录结束]")
 
     fun findRunStartIndex(
         messages: List<AgentMessage>,
@@ -69,10 +71,10 @@ internal object GeminiHistoryFormatter {
                         )
                     }
                 }
-                append("\n工具调用记录：").append(callsJson)
+                append(AppStrings.get(R.string.l10n_lit_8e64fab2d6, "\n工具调用记录：")).append(callsJson)
             }
         }
         is AgentMessage.ToolResult ->
-            "[tool] ${message.content}\n调用标识：${message.toolCallId}"
+            AppStrings.get(R.string.l10n_lit_9252367070, "[tool] %1\$s\n调用标识：%2\$s", (message.content), (message.toolCallId))
     }
 }

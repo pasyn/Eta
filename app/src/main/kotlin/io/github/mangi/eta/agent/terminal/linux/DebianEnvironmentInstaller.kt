@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.terminal.linux
 
+import io.github.mangi.eta.core.AppStrings
+
 import android.content.Context
 import android.os.Build
 import io.github.mangi.eta.R
@@ -133,9 +135,9 @@ internal class DebianEnvironmentInstaller(
         } catch (failure: RootlessInstallFailure) {
             return@withContext DebianInstallResult.Failed(DebianInstallStage.EXTRACTING, failure.code, failure.message)
         } catch (_: java.io.IOException) {
-            return@withContext DebianInstallResult.Failed(DebianInstallStage.EXTRACTING, "INSTALL_IO_FAILED", "安装文件无法读写，请检查内部存储空间并重试")
+            return@withContext DebianInstallResult.Failed(DebianInstallStage.EXTRACTING, "INSTALL_IO_FAILED", AppStrings.get(R.string.l10n_lit_5bd06c4198, "安装文件无法读写，请检查内部存储空间并重试"))
         } catch (_: IllegalArgumentException) {
-            return@withContext DebianInstallResult.Failed(DebianInstallStage.EXTRACTING, "INVALID_ARCHIVE", "环境归档无效或包含不安全路径，请重新下载后重试")
+            return@withContext DebianInstallResult.Failed(DebianInstallStage.EXTRACTING, "INVALID_ARCHIVE", AppStrings.get(R.string.l10n_lit_8037bd1abf, "环境归档无效或包含不安全路径，请重新下载后重试"))
         } finally {
             archive.delete()
         }
@@ -365,7 +367,7 @@ internal class DebianEnvironmentInstaller(
             "xz-utils", "zip", "zstd", "fd-find",
         )
 
-        /** 真机链路只保留一个国内镜像和官方源，避免慢镜像串行拖长安装。 */
+        /** Keep a single China mirror plus the official source so slow mirrors do not serialize the install. */
         internal val APT_MIRRORS = listOf(
             DebianAptMirror(
                 id = "tuna",
@@ -379,7 +381,7 @@ internal class DebianEnvironmentInstaller(
             ),
         )
 
-        /** 逐个尝试镜像并把成功者写回 sources.list，后续 apt 操作复用它。 */
+        /** Try mirrors one by one and write the working one back to sources.list for later apt operations. */
         internal fun aptMirrorScript(): String = "#!/bin/sh\n${aptMirrorScriptBody()}"
 
         private fun aptMirrorScriptLines(): String =
@@ -413,7 +415,7 @@ internal class DebianEnvironmentInstaller(
                 }
                 eta_apt_repair() {
                   eta_apt_healthy && return 0
-                  # 配置可能被缺失依赖阻塞，交给 APT 修复后必须再次配置并验证。
+                  # Configuration may be blocked by missing dependencies; after APT repairs them, configure again and verify.
                   if dpkg --configure -a && eta_apt_healthy; then return 0; fi
                   eta_apt --fix-broken --no-remove install -y --no-install-recommends || return 1
                   dpkg --configure -a && eta_apt_healthy

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import io.github.mangi.eta.data.model.ProviderAuthModes
 import io.github.mangi.eta.agent.runtime.archive.AgentExternalArchivePayload
@@ -28,7 +31,7 @@ internal object AgentRuntimeRequestConfigResolver {
             require(
                 runtimeConfig.providerId == entry.providerId &&
                     runtimeConfig.authMode == entry.authMode && runtimeConfig.model == entry.model
-            ) { "账号登录配置已变更，请重新选择服务商和模型" }
+            ) { AppStrings.get(R.string.l10n_lit_0af0976593, "账号登录配置已变更，请重新选择服务商和模型") }
         }
         val effort = if (preserveReasoningChoice) {
             runtimeConfig.reasoningCapabilities?.normalize(entry.effectiveReasoningEffort)

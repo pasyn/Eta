@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider.gemini
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.AgentMessage
 import io.github.mangi.eta.agent.model.AgentMessageTransforms
 import io.github.mangi.eta.agent.model.AgentToolDefinition
@@ -133,10 +136,10 @@ internal object GeminiGenerateContentRequest {
         val effort = config.effectiveReasoningEffort
         if (capabilities != null) {
             require(effort in capabilities.selectableEfforts) {
-                "当前 Gemini 模型不支持 ${effort.displayName} thinking effort"
+                AppStrings.get(R.string.l10n_lit_7e7eb13745, "当前 Gemini 模型不支持 %1\$s thinking effort", (effort.displayName))
             }
             require(!capabilities.mandatory || effort != ReasoningEffort.OFF) {
-                "当前 Gemini 模型强制启用思考，不能选择 Off"
+                AppStrings.get(R.string.l10n_lit_4231353760, "当前 Gemini 模型强制启用思考，不能选择 Off")
             }
         }
         if (effort == ReasoningEffort.OFF) {

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.data.model
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -187,7 +190,7 @@ internal val ProviderSetting.typeLabel: String
 
 internal val ProviderSetting.displayApiKeySummary: String
     get() = when {
-        apiKey.isBlank() -> "未填写"
+        apiKey.isBlank() -> AppStrings.get(R.string.l10n_lit_287a1d1034, "未填写")
         apiKey.length <= 8 -> "*".repeat(apiKey.length)
         else -> "${apiKey.take(4)}${"*".repeat(apiKey.length - 8)}${apiKey.takeLast(4)}"
     }

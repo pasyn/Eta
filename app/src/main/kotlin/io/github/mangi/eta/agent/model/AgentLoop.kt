@@ -392,13 +392,13 @@ internal class AgentLoop(
                             round = round,
                             toolCall = call,
                             code = "STEP_BUDGET_EXHAUSTED",
-                            message = "已进入收尾阶段，本次工具未执行",
+                            message = AppStrings.get(R.string.l10n_lit_f77b2ed302, "已进入收尾阶段，本次工具未执行"),
                         )
                         appendMessage(AgentMessage.toolResult(rejected.call, rejected.result))
                     }
                     publishTranscript()
                     val fallbackText = assistantMessage.textContent.trim().takeIf { it.isNotBlank() && it != "null" }
-                        ?: "已达到单次执行预算（$forcedWrapUpReason），请结合已完成的工具步骤或通过 resume 继续推进。"
+                        ?: AppStrings.get(R.string.l10n_lit_ccfbac2f88, "已达到单次执行预算（%1\$s），请结合已完成的工具步骤或通过 resume 继续推进。", (forcedWrapUpReason))
                     val mergedSources = CitationFormatter.merge(retainedTurnSources + fetchedWebSources, searchedWebSources)
                     onEvent(AgentEvent.RunFinished(round = round, contentChars = fallbackText.length))
                     return Result(
@@ -430,15 +430,15 @@ internal class AgentLoop(
                         appendMessageBeforePendingObservation(
                             wrapUpReminderMessage(
                                 round = round,
-                                text = "系统提醒：检测到连续 $consecutiveIdenticalBatches 轮发起完全相同的工具调用仍未推进任务，已触发防空转熔断。" +
-                                    "下一轮严禁再调用任何工具，请立即用纯文本总结目前已确认的事实、阻塞原因与需要主 Agent 补充的条件。",
+                                text = AppStrings.get(R.string.l10n_lit_1f1b14bebb, "系统提醒：检测到连续 %1\$s 轮发起完全相同的工具调用仍未推进任务，已触发防空转熔断。", (consecutiveIdenticalBatches)) +
+                                    AppStrings.get(R.string.l10n_lit_280d07a7c1, "下一轮严禁再调用任何工具，请立即用纯文本总结目前已确认的事实、阻塞原因与需要主 Agent 补充的条件。"),
                             ),
                         )
                     } else if (consecutiveIdenticalBatches == REPEAT_BREAKER_WARN_AT) {
                         appendMessageBeforePendingObservation(
                             wrapUpReminderMessage(
                                 round = round,
-                                text = "系统提醒：你已连续 $consecutiveIdenticalBatches 轮使用相同的工具与参数。请勿原样重试；请检查错误原因、调整查询参数、换用其他可用工具，或直接总结已知结论。",
+                                text = AppStrings.get(R.string.l10n_lit_c54715ef38, "系统提醒：你已连续 %1\$s 轮使用相同的工具与参数。请勿原样重试；请检查错误原因、调整查询参数、换用其他可用工具，或直接总结已知结论。", (consecutiveIdenticalBatches)),
                             ),
                         )
                     }
@@ -450,8 +450,8 @@ internal class AgentLoop(
                     appendMessageBeforePendingObservation(
                         wrapUpReminderMessage(
                             round = round,
-                            text = "系统提醒：即将到达当前子任务的单次步数预算上限（$effectiveCap 步）。" +
-                                "下一轮严禁再调用任何工具，请立即基于目前已取得的全部证据输出完整的阶段性交接报告：1. 已核实结论与关键数据；2. 未完成部分；3. 建议主 Agent 后续采取的动作。",
+                            text = AppStrings.get(R.string.l10n_lit_c14f470f52, "系统提醒：即将到达当前子任务的单次步数预算上限（%1\$s 步）。", (effectiveCap)) +
+                                AppStrings.get(R.string.l10n_lit_5cf8614987, "下一轮严禁再调用任何工具，请立即基于目前已取得的全部证据输出完整的阶段性交接报告：1. 已核实结论与关键数据；2. 未完成部分；3. 建议主 Agent 后续采取的动作。"),
                         ),
                     )
                 }
@@ -635,7 +635,7 @@ internal class AgentLoop(
     }
 
     private fun steeringPrompt(supplement: String): String =
-        "用户补充指令：$supplement\n\n请基于当前任务上下文继续执行，不要从头重复已经完成或已经验证过的操作。"
+        AppStrings.get(R.string.l10n_lit_c9d28ab53b, "用户补充指令：%1\$s\n\n请基于当前任务上下文继续执行，不要从头重复已经完成或已经验证过的操作。", (supplement))
 
     private fun steeringMessage(supplement: String): AgentMessage.User =
         AgentMessage.userText(
@@ -666,11 +666,11 @@ internal class AgentLoop(
                 when (stopReason) {
                     AssistantStopReason.OUTPUT_LIMIT -> rejectedToolOutcome(
                         round, call, "TRUNCATED_TOOL_CALL",
-                        "模型输出达到长度上限，工具参数可能不完整；本次调用未执行，请重新提交完整参数。",
+                        AppStrings.get(R.string.l10n_lit_03f6b5dbd0, "模型输出达到长度上限，工具参数可能不完整；本次调用未执行，请重新提交完整参数。"),
                     )
                     else -> rejectedToolOutcome(
                         round, call, "UNEXPECTED_TOOL_CALL",
-                        "模型在 ${stopReason.name} 终止状态下返回了工具调用；本批调用未执行，请重新规划。",
+                        AppStrings.get(R.string.l10n_lit_278b089b26, "模型在 %1\$s 终止状态下返回了工具调用；本批调用未执行，请重新规划。", (stopReason.name)),
                     )
                 }
             }
@@ -734,7 +734,7 @@ internal class AgentLoop(
                                     content = JSONObject()
                                         .put("ok", false)
                                         .put("code", "SUBAGENT_CANCELLED")
-                                        .put("message", "已停止")
+                                        .put("message", AppStrings.get(R.string.runtime_err_stopped, "已停止"))
                                         .toString(),
                                 )
                             } else {
@@ -777,7 +777,7 @@ internal class AgentLoop(
                 round = round,
                 toolCall = toolCall,
                 code = "TOOL_NOT_AVAILABLE",
-                message = "工具未在本轮能力目录中提供，请使用当前可用工具",
+                message = AppStrings.get(R.string.l10n_lit_910b925ac7, "工具未在本轮能力目录中提供，请使用当前可用工具"),
             )
         }
         val roundCall = if (toolCall.round == round) toolCall else toolCall.copy(round = round)

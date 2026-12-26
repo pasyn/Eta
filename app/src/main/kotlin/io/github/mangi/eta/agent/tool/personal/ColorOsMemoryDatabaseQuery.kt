@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.personal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteQueryBuilder
@@ -30,7 +33,7 @@ internal object ColorOsMemoryDatabaseQuery {
             toolName = "search_personal_orders",
         )
         ColorOsMemoryBridgeProtocol.OPERATION_PLACES -> searchPlaces(database, args)
-        else -> error("COLOROS_MEMORY_OPERATION_UNSUPPORTED", "不支持的 ColorOS 系统记忆查询")
+        else -> error("COLOROS_MEMORY_OPERATION_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_0fd9b3e049, "不支持的 ColorOS 系统记忆查询"))
     }
 
     private fun searchMemories(
@@ -41,7 +44,7 @@ internal object ColorOsMemoryDatabaseQuery {
     ): String {
         val memoryColumns = database.tableColumns(MEMORIES_TABLE)
         if (memoryColumns.isEmpty() || "memory_id" !in memoryColumns) {
-            return error("COLOROS_MEMORY_SCHEMA_UNSUPPORTED", "当前系统记忆数据库结构暂不受支持")
+            return error("COLOROS_MEMORY_SCHEMA_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_6580393ef1, "当前系统记忆数据库结构暂不受支持"))
         }
         val projection = CORE_COLUMNS.filter(memoryColumns::contains)
         val keyword = args.optString("query").trim()
@@ -77,7 +80,7 @@ internal object ColorOsMemoryDatabaseQuery {
                 }
             }
             if (orderPredicates.isEmpty()) {
-                return error("COLOROS_ORDER_SCHEMA_UNSUPPORTED", "当前系统记忆没有可用的订单字段")
+                return error("COLOROS_ORDER_SCHEMA_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_b7800f9c37, "当前系统记忆没有可用的订单字段"))
             }
             selectionParts += orderPredicates.joinToString(" OR ", prefix = "(", postfix = ")")
         }
@@ -157,7 +160,7 @@ internal object ColorOsMemoryDatabaseQuery {
     private fun searchPlaces(database: ColorOsMemoryReadDatabase, args: JSONObject): String {
         val columns = database.tableColumns("memory_address")
         if ("memory_id" !in columns) {
-            return error("COLOROS_PLACE_SCHEMA_UNSUPPORTED", "当前系统记忆没有可用的地点字段")
+            return error("COLOROS_PLACE_SCHEMA_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_8a824eec5a, "当前系统记忆没有可用的地点字段"))
         }
         val projection = PLACE_COLUMNS.filter(columns::contains)
         val keyword = args.optString("query").trim()
@@ -323,7 +326,7 @@ internal object ColorOsMemoryDatabaseQuery {
         "data_text", "data_text_cleanup", "data_abstract", "notes", "app_name", "scene_name", "classify",
     )
     private val ORDER_KEYWORDS = listOf(
-        "订单", "外卖", "取餐", "配送", "骑手", "快递", "车票", "机票", "酒店", "电影票",
+        AppStrings.get(R.string.l10n_lit_81b3798beb, "订单"), AppStrings.get(R.string.l10n_lit_79464d5384, "外卖"), AppStrings.get(R.string.l10n_lit_7e47a68335, "取餐"), AppStrings.get(R.string.l10n_lit_b6e8d4b718, "配送"), AppStrings.get(R.string.l10n_lit_b2c6d552a1, "骑手"), AppStrings.get(R.string.l10n_lit_e983216c68, "快递"), AppStrings.get(R.string.l10n_lit_a4a0634554, "车票"), AppStrings.get(R.string.l10n_lit_7cc726e20e, "机票"), AppStrings.get(R.string.l10n_lit_f01540c8a6, "酒店"), AppStrings.get(R.string.l10n_lit_96d70dc17c, "电影票"),
     )
     private val ORDER_PACKAGES = listOf(
         "com.sankuai.meituan", "me.ele", "com.ss.android.ugc.lifeservices",

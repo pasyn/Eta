@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.media
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -31,8 +34,8 @@ internal object AgentImageCodec {
         source: String,
         mimeHint: String = "image/jpeg",
     ): AgentModelClient.ModelImage {
-        require(bytes.isNotEmpty()) { "图片内容为空" }
-        require(bytes.size <= MAX_SCREEN_IMAGE_BYTES) { "图片数据过大：${bytes.size}" }
+        require(bytes.isNotEmpty()) { AppStrings.get(R.string.runtime_err_image_empty, "图片内容为空") }
+        require(bytes.size <= MAX_SCREEN_IMAGE_BYTES) { AppStrings.get(R.string.l10n_lit_d798326d13, "图片数据过大：%1\$s", (bytes.size)) }
         // 已编码图片只读取尺寸和格式，正文保留原始字节。
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
@@ -58,7 +61,7 @@ internal object AgentImageCodec {
         budget: ModelImageBudget = ModelImageBudget.DEFAULT,
     ): AgentModelClient.ModelImage =
         AgentModelImageEncoder.attachment(bytes, source, mimeHint, budget)
-            ?: error("无法解码图片")
+            ?: error(AppStrings.get(R.string.l10n_lit_88a99cd1ab, "无法解码图片"))
 
     fun fromAttachmentFile(
         file: File,
@@ -67,7 +70,7 @@ internal object AgentImageCodec {
         budget: ModelImageBudget = ModelImageBudget.DEFAULT,
     ): AgentModelClient.ModelImage =
         AgentModelImageEncoder.encodeFileForModel(file, source, mimeHint, budget)
-            ?: error("无法解码图片")
+            ?: error(AppStrings.get(R.string.l10n_lit_88a99cd1ab, "无法解码图片"))
 
     fun fromAttachmentDescriptor(
         inputStream: FileInputStream,
@@ -76,7 +79,7 @@ internal object AgentImageCodec {
         budget: ModelImageBudget = ModelImageBudget.DEFAULT,
     ): AgentModelClient.ModelImage =
         AgentModelImageEncoder.encodeSeekableDescriptorForModel(inputStream, source, mimeHint, budget)
-            ?: error("无法解码图片")
+            ?: error(AppStrings.get(R.string.l10n_lit_88a99cd1ab, "无法解码图片"))
 
     /** 已有截图编码直接透传，不解码像素、缩放或转换格式。 */
     fun fromScreenBytes(
@@ -504,7 +507,7 @@ internal object AgentImageCodec {
     }
 
     private fun File.readBytesLimited(maxBytes: Int): ByteArray {
-        require(length() <= maxBytes.toLong()) { "图片文件过大：${length()}" }
+        require(length() <= maxBytes.toLong()) { AppStrings.get(R.string.l10n_lit_d0696e4e91, "图片文件过大：%1\$s", (length())) }
         return readBytes()
     }
 

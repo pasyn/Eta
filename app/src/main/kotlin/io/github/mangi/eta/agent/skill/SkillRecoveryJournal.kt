@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.skill
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -63,7 +66,7 @@ internal class PendingSkillRecoveryJournal private constructor(
                 record
             }
         }
-        check(found) { "恢复日志中不存在 Skill：$skillId" }
+        check(found) { AppStrings.get(R.string.l10n_lit_778a8d62d2, "恢复日志中不存在 Skill：%1\$s", (skillId)) }
         writeJournalAtomically(operationDirectory, records)
     }
 
@@ -74,7 +77,7 @@ internal class PendingSkillRecoveryJournal private constructor(
             records: List<SkillRecoveryRecord>,
         ): PendingSkillRecoveryJournal {
             validateOperationDirectory(skillsRoot, operationDirectory)
-            require(records.isNotEmpty()) { "恢复日志至少需要一个 Skill" }
+            require(records.isNotEmpty()) { AppStrings.get(R.string.l10n_lit_0ccb1c4675, "恢复日志至少需要一个 Skill") }
             validateRecords(records)
             writeJournalAtomically(operationDirectory, records)
             return PendingSkillRecoveryJournal(operationDirectory, records)
@@ -95,12 +98,12 @@ internal fun recoverPendingSkillOperations(
     val workRoot = skillInstallerWorkRoot(skillsRoot)
     if (!Files.exists(workRoot.toPath(), LinkOption.NOFOLLOW_LINKS)) return emptyList()
     if (!workRoot.isDirectory || Files.isSymbolicLink(workRoot.toPath())) {
-        throw SkillRecoveryRequiredException("Skill 恢复目录不安全")
+        throw SkillRecoveryRequiredException(AppStrings.get(R.string.l10n_lit_de6279c841, "Skill 恢复目录不安全"))
     }
     val operations = workRoot.listFiles()
         ?.filter { it.name.startsWith(OPERATION_PREFIX) }
         ?.sortedBy { it.name }
-        ?: throw SkillRecoveryRequiredException("无法读取 Skill 恢复目录")
+        ?: throw SkillRecoveryRequiredException(AppStrings.get(R.string.l10n_lit_24041844e7, "无法读取 Skill 恢复目录"))
     val recovered = operations.mapNotNull { operation ->
         val journalFile = File(operation, JOURNAL_FILE_NAME)
         if (!Files.exists(journalFile.toPath(), LinkOption.NOFOLLOW_LINKS)) return@mapNotNull null
@@ -112,7 +115,7 @@ internal fun recoverPendingSkillOperations(
         .filterValues { it.size > 1 }
         .keys
     if (duplicateIds.isNotEmpty()) {
-        recoveryFailure("多个待恢复事务包含相同 Skill")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_2b3cbb88a2, "多个待恢复事务包含相同 Skill"))
     }
     return recovered
 }
@@ -126,10 +129,10 @@ private fun recoverOperation(
     try {
         validateOperationDirectory(skillsRoot, operation)
         if (Files.isSymbolicLink(journalFile.toPath()) || !journalFile.isFile) {
-            recoveryFailure("Skill 恢复日志不是普通文件")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_4fe5d14a95, "Skill 恢复日志不是普通文件"))
         }
         if (journalFile.length() !in 1..MAX_JOURNAL_BYTES) {
-            recoveryFailure("Skill 恢复日志大小无效")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_9c7fece101, "Skill 恢复日志大小无效"))
         }
         val records = parseJournal(journalFile)
         val backupRoot = File(operation, BACKUP_DIRECTORY_NAME)
@@ -146,14 +149,14 @@ private fun recoverOperation(
                         record.id,
                         directoryMover,
                     )
-                    record.backupCompleted -> recoveryFailure("旧 Skill 备份缺失：${record.id}")
+                    record.backupCompleted -> recoveryFailure(AppStrings.get(R.string.l10n_lit_bb1d14ed7a, "旧 Skill 备份缺失：%1\$s", (record.id)))
                     !isSafeExistingTarget(skillsRoot, target) ->
-                        recoveryFailure("旧 Skill 目标与恢复日志不一致：${record.id}")
+                        recoveryFailure(AppStrings.get(R.string.l10n_lit_1ead7219d3, "旧 Skill 目标与恢复日志不一致：%1\$s", (record.id)))
                 }
             } else {
-                if (backupExists) recoveryFailure("全新 Skill 不应存在旧备份：${record.id}")
+                if (backupExists) recoveryFailure(AppStrings.get(R.string.l10n_lit_8040d8d4f8, "全新 Skill 不应存在旧备份：%1\$s", (record.id)))
                 if (!deleteSkillPathWithoutFollowingLinks(skillsRoot, target)) {
-                    recoveryFailure("无法移除未完成安装的 Skill：${record.id}")
+                    recoveryFailure(AppStrings.get(R.string.l10n_lit_a535ec6aba, "无法移除未完成安装的 Skill：%1\$s", (record.id)))
                 }
             }
         }
@@ -161,7 +164,7 @@ private fun recoverOperation(
     } catch (error: SkillRecoveryRequiredException) {
         throw error
     } catch (error: Exception) {
-        throw SkillRecoveryRequiredException("Skill 自动恢复失败", error)
+        throw SkillRecoveryRequiredException(AppStrings.get(R.string.l10n_lit_e3a93efc47, "Skill 自动恢复失败"), error)
     }
 }
 
@@ -186,7 +189,7 @@ internal fun createSkillRecoveryOperationDirectory(skillsRoot: File): File {
         val operation = File(workRoot, "$OPERATION_PREFIX${UUID.randomUUID()}")
         if (operation.mkdir()) return operation
     }
-    throw IOException("无法创建 Skill 安装事务")
+    throw IOException(AppStrings.get(R.string.l10n_lit_ce37a12dcf, "无法创建 Skill 安装事务"))
 }
 
 private fun restoreBackup(
@@ -200,75 +203,75 @@ private fun restoreBackup(
         Files.isSymbolicLink(backupRoot.toPath()) || !backupRoot.isDirectory ||
         !isStrictChild(operation, backupRoot)
     ) {
-        recoveryFailure("Skill 备份根目录不安全")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_0e62f826b7, "Skill 备份根目录不安全"))
     }
     val backup = File(backupRoot, skillId)
     if (
         Files.isSymbolicLink(backup.toPath()) || !backup.isDirectory ||
         !isStrictChild(backupRoot, backup)
     ) {
-        recoveryFailure("旧 Skill 备份不安全：$skillId")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_2973596445, "旧 Skill 备份不安全：%1\$s", (skillId)))
     }
     val recoveryRoot = File(operation, RECOVERY_DIRECTORY_NAME)
     if (!recoveryRoot.mkdirs() && !recoveryRoot.isDirectory) {
-        recoveryFailure("无法创建 Skill 恢复暂存目录")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_3f52aca513, "无法创建 Skill 恢复暂存目录"))
     }
     if (Files.isSymbolicLink(recoveryRoot.toPath()) || !isStrictChild(operation, recoveryRoot)) {
-        recoveryFailure("Skill 恢复暂存目录不安全")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_8b9553f518, "Skill 恢复暂存目录不安全"))
     }
     val staging = File(recoveryRoot, skillId)
     if (!deleteSkillPathWithoutFollowingLinks(operation, staging)) {
-        recoveryFailure("无法清理 Skill 恢复暂存目录")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_354fee9291, "无法清理 Skill 恢复暂存目录"))
     }
     copyDirectoryWithoutFollowingLinks(backup, staging)
 
     val target = File(skillsRoot, skillId)
     if (!deleteSkillPathWithoutFollowingLinks(skillsRoot, target)) {
-        recoveryFailure("无法清理未完成提交的 Skill：$skillId")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_a9a1dd92a6, "无法清理未完成提交的 Skill：%1\$s", (skillId)))
     }
     directoryMover.move(staging, target)
 }
 
 private fun copyDirectoryWithoutFollowingLinks(source: File, target: File) {
     if (Files.isSymbolicLink(source.toPath()) || !source.isDirectory) {
-        recoveryFailure("Skill 备份目录不安全")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_df5cf8e746, "Skill 备份目录不安全"))
     }
-    if (!target.mkdir()) recoveryFailure("无法创建 Skill 恢复副本")
-    val children = source.listFiles() ?: recoveryFailure("无法读取 Skill 备份目录")
+    if (!target.mkdir()) recoveryFailure(AppStrings.get(R.string.l10n_lit_52db54dd39, "无法创建 Skill 恢复副本"))
+    val children = source.listFiles() ?: recoveryFailure(AppStrings.get(R.string.l10n_lit_c128c6cdba, "无法读取 Skill 备份目录"))
     children.forEach { child ->
         if (Files.isSymbolicLink(child.toPath())) {
-            recoveryFailure("Skill 备份包含符号链接")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_14fb94e32b, "Skill 备份包含符号链接"))
         }
         val destination = File(target, child.name)
         when {
             child.isDirectory -> copyDirectoryWithoutFollowingLinks(child, destination)
             child.isFile -> Files.copy(child.toPath(), destination.toPath())
-            else -> recoveryFailure("Skill 备份包含不支持的文件类型")
+            else -> recoveryFailure(AppStrings.get(R.string.l10n_lit_69fa5d7db3, "Skill 备份包含不支持的文件类型"))
         }
     }
 }
 
 private fun parseJournal(journalFile: File): List<SkillRecoveryRecord> {
     val json = runCatching { JSONObject(journalFile.readText(Charsets.UTF_8)) }
-        .getOrElse { recoveryFailure("Skill 恢复日志格式无效") }
+        .getOrElse { recoveryFailure(AppStrings.get(R.string.l10n_lit_d46156b042, "Skill 恢复日志格式无效")) }
     if (json.optInt("version", -1) != JOURNAL_VERSION) {
-        recoveryFailure("Skill 恢复日志版本不受支持")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_843ba854ce, "Skill 恢复日志版本不受支持"))
     }
-    val entries = json.optJSONArray("skills") ?: recoveryFailure("Skill 恢复日志缺少 skills")
+    val entries = json.optJSONArray("skills") ?: recoveryFailure(AppStrings.get(R.string.l10n_lit_c52e9a9865, "Skill 恢复日志缺少 skills"))
     if (entries.length() !in 1..MAX_JOURNAL_SKILLS) {
-        recoveryFailure("Skill 恢复日志条目数无效")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_8ae9824e98, "Skill 恢复日志条目数无效"))
     }
     val records = (0 until entries.length()).map { index ->
-        val entry = entries.optJSONObject(index) ?: recoveryFailure("Skill 恢复日志条目无效")
+        val entry = entries.optJSONObject(index) ?: recoveryFailure(AppStrings.get(R.string.l10n_lit_5ab6b4b090, "Skill 恢复日志条目无效"))
         val id = entry.optString("id")
         if (!entry.has("originalTargetExisted") || entry.opt("originalTargetExisted") !is Boolean) {
-            recoveryFailure("Skill 恢复日志缺少原目标状态")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_d837e11b73, "Skill 恢复日志缺少原目标状态"))
         }
         if (!entry.has("backupCompleted") || entry.opt("backupCompleted") !is Boolean) {
-            recoveryFailure("Skill 恢复日志缺少备份状态")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_3832608654, "Skill 恢复日志缺少备份状态"))
         }
         if (!entry.has("newTargetCommitted") || entry.opt("newTargetCommitted") !is Boolean) {
-            recoveryFailure("Skill 恢复日志缺少提交状态")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_3699ae3218, "Skill 恢复日志缺少提交状态"))
         }
         SkillRecoveryRecord(
             id = id,
@@ -343,26 +346,26 @@ private fun validateOperationDirectory(skillsRoot: File, operationDirectory: Fil
         operationDirectory.parentFile?.canonicalFile != workRoot.canonicalFile ||
         !OPERATION_NAME_REGEX.matches(operationDirectory.name)
     ) {
-        recoveryFailure("Skill 操作目录不安全")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_b491a0c19b, "Skill 操作目录不安全"))
     }
 }
 
 private fun validateRecords(records: List<SkillRecoveryRecord>) {
     if (records.map { it.id }.distinct().size != records.size) {
-        recoveryFailure("Skill 恢复日志包含重复 id")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_f4b56a641c, "Skill 恢复日志包含重复 id"))
     }
     records.forEach { record ->
         if (record.id.length !in 1..64 || !SKILL_ID_REGEX.matches(record.id)) {
-            recoveryFailure("Skill 恢复日志包含非法 id")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_0401100777, "Skill 恢复日志包含非法 id"))
         }
         if (!record.originalTargetExisted && record.backupCompleted) {
-            recoveryFailure("全新 Skill 的恢复日志包含非法备份状态")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_d1fc9a5c28, "全新 Skill 的恢复日志包含非法备份状态"))
         }
         if (record.originalTargetExisted && record.newTargetCommitted && !record.backupCompleted) {
-            recoveryFailure("替换 Skill 的恢复日志状态不一致")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_50103e693c, "替换 Skill 的恢复日志状态不一致"))
         }
         val registry = record.registrySnapshot
-        if (registry.skillId != record.id) recoveryFailure("Skill 恢复日志 registry id 不一致")
+        if (registry.skillId != record.id) recoveryFailure(AppStrings.get(R.string.l10n_lit_ae3c678883, "Skill 恢复日志 registry id 不一致"))
         if (registry.entryExisted) {
             if (
                 registry.source !in VALID_REGISTRY_SOURCES ||
@@ -370,12 +373,12 @@ private fun validateRecords(records: List<SkillRecoveryRecord>) {
                 (registry.source == USER_SKILL_SOURCE &&
                     registry.installState != INSTALL_STATE_INSTALLED_VALUE)
             ) {
-                recoveryFailure("Skill 恢复日志包含非法 registry 状态")
+                recoveryFailure(AppStrings.get(R.string.l10n_lit_12cff36e3d, "Skill 恢复日志包含非法 registry 状态"))
             }
         } else if (
             registry.enabled || registry.source.isNotEmpty() || registry.installState.isNotEmpty()
         ) {
-            recoveryFailure("不存在的 registry 快照包含额外状态")
+            recoveryFailure(AppStrings.get(R.string.l10n_lit_7d5349fda2, "不存在的 registry 快照包含额外状态"))
         }
     }
 }
@@ -385,16 +388,16 @@ private fun parseRegistrySnapshot(
     skillId: String,
 ): SkillRegistryRecoverySnapshot {
     val registry = entry.optJSONObject("registry")
-        ?: recoveryFailure("Skill 恢复日志缺少 registry 快照")
+        ?: recoveryFailure(AppStrings.get(R.string.l10n_lit_8a752eb926, "Skill 恢复日志缺少 registry 快照"))
     val booleanKeys = listOf("entryExisted", "enabled")
     if (booleanKeys.any { key -> !registry.has(key) || registry.opt(key) !is Boolean }) {
-        recoveryFailure("Skill 恢复日志 registry 快照无效")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_f22687d9c3, "Skill 恢复日志 registry 快照无效"))
     }
     if (!registry.has("source") || registry.opt("source") !is String) {
-        recoveryFailure("Skill 恢复日志 registry source 无效")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_92feaf5cc9, "Skill 恢复日志 registry source 无效"))
     }
     if (!registry.has("installState") || registry.opt("installState") !is String) {
-        recoveryFailure("Skill 恢复日志 registry installState 无效")
+        recoveryFailure(AppStrings.get(R.string.l10n_lit_370d40b914, "Skill 恢复日志 registry installState 无效"))
     }
     return SkillRegistryRecoverySnapshot(
         skillId = skillId,
@@ -415,7 +418,7 @@ private fun isStrictChild(root: File, target: File): Boolean {
 }
 
 internal fun skillInstallerWorkRoot(skillsRoot: File): File = File(
-    requireNotNull(skillsRoot.canonicalFile.parentFile) { "Skills 目录必须有父目录" },
+    requireNotNull(skillsRoot.canonicalFile.parentFile) { AppStrings.get(R.string.skill_i18n_skills_dir_parent_required, "Skills 目录必须有父目录") },
     ".eta-skill-installer",
 )
 

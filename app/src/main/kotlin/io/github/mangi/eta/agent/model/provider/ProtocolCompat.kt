@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.ProviderReplayOrigin
 import io.github.mangi.eta.data.model.ProviderSourceTypes
 import io.github.mangi.eta.data.model.ReasoningEffort
@@ -299,32 +302,32 @@ internal object ProtocolCompat {
         val dialect = when (resolvedSource) {
             ProviderSourceTypes.BAILIAN -> when {
                 model.startsWith("qwen3.7-") -> DialectSpec(
-                    label = "百炼 Qwen",
+                    label = AppStrings.get(R.string.l10n_lit_297c70fcf4, "百炼 Qwen"),
                     format = OpenAiChatThinkingFormat.QWEN_BUDGET,
                 )
                 model.startsWith("qwen3.8-") -> DialectSpec(
-                    label = "百炼 Qwen",
+                    label = AppStrings.get(R.string.l10n_lit_297c70fcf4, "百炼 Qwen"),
                     format = OpenAiChatThinkingFormat.OPENAI_EFFORT,
                     clearBudgetField = true,
                 )
                 "deepseek" in model || model.startsWith("kimi-k3") -> DialectSpec(
-                    label = "阿里百炼",
+                    label = AppStrings.get(R.string.provider_i18n_builtin_bailian, "阿里百炼"),
                     format = OpenAiChatThinkingFormat.OPENAI_EFFORT,
                 )
                 model.startsWith("kimi-k2.6") || model.startsWith("kimi-k2.5") -> DialectSpec(
-                    label = "百炼 Kimi",
+                    label = AppStrings.get(R.string.l10n_lit_9bb4ad7554, "百炼 Kimi"),
                     format = OpenAiChatThinkingFormat.THINKING_TOGGLE,
                     effortMap = emptyMap(),
                     keepAllThinking = model.startsWith("kimi-k2.6"),
                     keepAllOnDefault = model.startsWith("kimi-k2.6"),
                 )
                 else -> DialectSpec(
-                    label = "阿里百炼",
+                    label = AppStrings.get(R.string.provider_i18n_builtin_bailian, "阿里百炼"),
                     format = OpenAiChatThinkingFormat.OPENAI_EFFORT,
                 )
             }
             ProviderSourceTypes.SILICONFLOW -> DialectSpec(
-                label = "硅基流动",
+                label = AppStrings.get(R.string.imagegen_backend_short_siliconflow, "硅基流动"),
                 format = OpenAiChatThinkingFormat.SILICONFLOW_BUDGET,
             )
             ProviderSourceTypes.DEEPSEEK -> DialectSpec(
@@ -333,17 +336,17 @@ internal object ProtocolCompat {
                 effortMap = DEEPSEEK_CHAT_EFFORT_MAP,
             )
             ProviderSourceTypes.VOLCENGINE -> DialectSpec(
-                label = "火山方舟",
+                label = AppStrings.get(R.string.provider_i18n_builtin_volcengine, "火山方舟"),
                 format = OpenAiChatThinkingFormat.THINKING_TOGGLE,
                 effortMap = VOLCENGINE_EFFORT_MAP,
             )
             ProviderSourceTypes.ZHIPU -> DialectSpec(
-                label = "智谱 AI",
+                label = AppStrings.get(R.string.provider_i18n_builtin_zhipu, "智谱 AI"),
                 format = OpenAiChatThinkingFormat.ZHIPU_THINKING,
                 effortMap = ZHIPU_EFFORT_MAP,
             )
             ProviderSourceTypes.HUNYUAN -> DialectSpec(
-                label = "腾讯混元",
+                label = AppStrings.get(R.string.provider_i18n_builtin_hunyuan, "腾讯混元"),
                 format = OpenAiChatThinkingFormat.THINKING_TOGGLE,
                 effortMap = emptyMap(),
             )
@@ -443,7 +446,7 @@ internal object ProtocolCompat {
         return when (resolvedSource) {
             ProviderSourceTypes.VOLCENGINE -> OpenAiResponsesProtocolCompat(
                 sourceType = resolvedSource,
-                dialectLabel = "火山方舟",
+                dialectLabel = AppStrings.get(R.string.provider_i18n_builtin_volcengine, "火山方舟"),
                 thinkingFormat = OpenAiResponsesThinkingFormat.THINKING_TOGGLE_AND_REASONING,
                 effortMap = VOLCENGINE_EFFORT_MAP,
                 supportsPromptCacheKey = profile == null,
@@ -452,7 +455,7 @@ internal object ProtocolCompat {
             )
             ProviderSourceTypes.ZHIPU -> OpenAiResponsesProtocolCompat(
                 sourceType = resolvedSource,
-                dialectLabel = "智谱 AI",
+                dialectLabel = AppStrings.get(R.string.provider_i18n_builtin_zhipu, "智谱 AI"),
                 thinkingFormat = OpenAiResponsesThinkingFormat.REASONING_WITHOUT_SUMMARY,
                 effortMap = ZHIPU_EFFORT_MAP,
                 supportsPromptCacheKey = profile == null,
@@ -461,7 +464,7 @@ internal object ProtocolCompat {
             )
             ProviderSourceTypes.HUNYUAN -> OpenAiResponsesProtocolCompat(
                 sourceType = resolvedSource,
-                dialectLabel = "腾讯混元",
+                dialectLabel = AppStrings.get(R.string.provider_i18n_builtin_hunyuan, "腾讯混元"),
                 thinkingFormat = OpenAiResponsesThinkingFormat.THINKING_TOGGLE_ONLY,
                 effortMap = emptyMap(),
                 supportsPromptCacheKey = profile == null,

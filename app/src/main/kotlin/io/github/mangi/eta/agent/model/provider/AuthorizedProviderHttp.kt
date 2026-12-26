@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.runtime.AgentRunController
 import io.github.mangi.eta.agent.auth.CodexOAuth
 import io.github.mangi.eta.data.provider.ProviderConnectionProfile
@@ -54,7 +57,7 @@ internal object AuthorizedProviderHttp {
                             val failure = AgentModelFailure.http(response.code, response.peekBody(16_384).string())
                             if (failure.code != "HTTP_401") throw failure
                             throw AgentModelFailure(
-                                "OAUTH_UNAUTHORIZED", false, "订阅登录已失效，请重新登录服务商账户。",
+                                "OAUTH_UNAUTHORIZED", false, AppStrings.get(R.string.l10n_lit_d23bd59692, "订阅登录已失效，请重新登录服务商账户。"),
                             )
                         }
                         return consume(response)

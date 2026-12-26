@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.provider.AgentModelFailure
 import io.github.mangi.eta.agent.model.provider.EndpointKind
 
@@ -25,12 +28,12 @@ internal object SignedToolContext {
             -> AgentModelFailure(
                 "GEMINI_THINKING_CONTEXT_LOCKED",
                 false,
-                "当前 Gemini 工具链尚未完成，提交工具结果前无法压缩带签名的上下文。",
+                AppStrings.get(R.string.l10n_lit_d8f06a4083, "当前 Gemini 工具链尚未完成，提交工具结果前无法压缩带签名的上下文。"),
             )
             else -> AgentModelFailure(
                 "ANTHROPIC_THINKING_CONTEXT_LOCKED",
                 false,
-                "当前 Anthropic 工具回合的思考签名绑定原始上下文，提交工具结果前无法压缩上下文。",
+                AppStrings.get(R.string.l10n_lit_aa61f5b0e8, "当前 Anthropic 工具回合的思考签名绑定原始上下文，提交工具结果前无法压缩上下文。"),
             )
         }
     }

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -22,9 +25,9 @@ internal class DeviceStateMutations(
         DeviceToolContract.userScopeError(args, userId)?.let { return it.toString() }
         val namespace = args.optString("namespace").lowercase(Locale.ROOT)
         val key = args.optString("key")
-        if (!DeviceToolContract.validSetting(namespace, key)) return invalid("设置命名空间或键格式无效")
+        if (!DeviceToolContract.validSetting(namespace, key)) return invalid(AppStrings.get(R.string.l10n_lit_bf7f322c34, "设置命名空间或键格式无效"))
         val value = args.optString("value")
-        if (!args.has("value") || value.length > 2_000) return invalid("必须提供不超过 2000 字的设置值")
+        if (!args.has("value") || value.length > 2_000) return invalid(AppStrings.get(R.string.l10n_lit_e53e3e6c39, "必须提供不超过 2000 字的设置值"))
         val readCommand = "settings --user $userId get ${DeviceToolContract.quote(namespace)} ${DeviceToolContract.quote(key)}"
         val before = readSetting(readCommand)
         val result = executeRoot("settings --user $userId put ${DeviceToolContract.quote(namespace)} " +
@@ -44,14 +47,14 @@ internal class DeviceStateMutations(
         val userId = DeviceToolContract.appUserId(context)
         DeviceToolContract.userScopeError(args, userId)?.let { return it.toString() }
         val target = args.optString("target").lowercase(Locale.ROOT)
-        val enabled = args.opt("enabled") as? Boolean ?: return invalid("enabled 必须是布尔值")
+        val enabled = args.opt("enabled") as? Boolean ?: return invalid(AppStrings.get(R.string.l10n_lit_9b834cd75c, "enabled 必须是布尔值"))
         if (target !in setOf("wifi", "bluetooth")) {
             return SystemStateControls(context, logger, executeRoot).set(target, enabled).toString()
         }
         val command = when (target) {
             "wifi" -> "cmd wifi set-wifi-enabled ${if (enabled) "enabled" else "disabled"}"
             "bluetooth" -> "cmd bluetooth_manager ${if (enabled) "enable" else "disable"}"
-            else -> return invalid("不支持的设备状态")
+            else -> return invalid(AppStrings.get(R.string.l10n_lit_d1f59c4c35, "不支持的设备状态"))
         }
         val before = readDeviceState(target)
         val result = executeRoot(command)
@@ -65,17 +68,17 @@ internal class DeviceStateMutations(
         DeviceToolContract.userScopeError(args, userId)?.let { return it.toString() }
         val packageName = args.optString("package_name")
         if (packageName == "android" || !DeviceToolContract.validPackageName(packageName)) {
-            return DeviceToolContract.failure("INVALID_PACKAGE", "包名格式无效").toString()
+            return DeviceToolContract.failure("INVALID_PACKAGE", AppStrings.get(R.string.l10n_lit_1500000be0, "包名格式无效")).toString()
         }
         val action = args.optString("action").lowercase(Locale.ROOT)
         val command = when (action) {
             "force_stop" -> "am force-stop --user $userId ${DeviceToolContract.quote(packageName)}"
             "freeze" -> "pm disable-user --user $userId ${DeviceToolContract.quote(packageName)}"
             "unfreeze" -> "pm enable --user $userId ${DeviceToolContract.quote(packageName)}"
-            else -> return invalid("不支持的应用状态动作")
+            else -> return invalid(AppStrings.get(R.string.l10n_lit_7284e2e1c0, "不支持的应用状态动作"))
         }
         val before = readApplicationState(packageName, action)
-            ?: return DeviceToolContract.failure("APP_STATE_UNAVAILABLE", "无法读取当前用户的应用状态；应用可能未安装、不可见或查询被拒绝，本次未执行")
+            ?: return DeviceToolContract.failure("APP_STATE_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_18cf6ba72a, "无法读取当前用户的应用状态；应用可能未安装、不可见或查询被拒绝，本次未执行"))
                 .put("user_id", userId).toString()
         val result = executeRoot(command)
         val after = readApplicationState(packageName, action)
@@ -95,12 +98,12 @@ internal class DeviceStateMutations(
             "notification" -> AudioManager.STREAM_NOTIFICATION
             "voice_call" -> AudioManager.STREAM_VOICE_CALL
             "system" -> AudioManager.STREAM_SYSTEM
-            else -> return invalid("不支持的音量通道")
+            else -> return invalid(AppStrings.get(R.string.l10n_lit_82bc784ba4, "不支持的音量通道"))
         }
         val percent = args.optInt("percent", -1)
-        if (percent !in 0..100) return invalid("percent 必须在 0 到 100 之间")
+        if (percent !in 0..100) return invalid(AppStrings.get(R.string.l10n_lit_39a544e3d1, "percent 必须在 0 到 100 之间"))
         val audio = context.getSystemService(AudioManager::class.java)
-            ?: return DeviceToolContract.failure("AUDIO_SERVICE_UNAVAILABLE", "系统音频服务不可用").toString()
+            ?: return DeviceToolContract.failure("AUDIO_SERVICE_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_8198662ffe, "系统音频服务不可用")).toString()
         return try {
             val min = audio.getStreamMinVolume(stream)
             val max = audio.getStreamMaxVolume(stream).coerceAtLeast(min)
@@ -112,9 +115,9 @@ internal class DeviceStateMutations(
                 .put("stream", streamName).put("percent", percent).put("level", after)
                 .put("min_level", min).put("max_level", max).toString()
         } catch (_: SecurityException) {
-            DeviceToolContract.failure("VOLUME_CHANGE_DENIED", "系统拒绝修改该音量通道").toString()
+            DeviceToolContract.failure("VOLUME_CHANGE_DENIED", AppStrings.get(R.string.l10n_lit_c55e396bc7, "系统拒绝修改该音量通道")).toString()
         } catch (_: RuntimeException) {
-            DeviceToolContract.failure("VOLUME_CHANGE_FAILED", "音量修改或状态读回失败，结果尚未确认")
+            DeviceToolContract.failure("VOLUME_CHANGE_FAILED", AppStrings.get(R.string.l10n_lit_f570f6a424, "音量修改或状态读回失败，结果尚未确认"))
                 .put("verified", false).toString()
         }
     }

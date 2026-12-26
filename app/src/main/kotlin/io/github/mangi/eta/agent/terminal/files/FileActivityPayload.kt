@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal.files
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -113,7 +116,7 @@ internal data class FileActivityPayload(
                 if (target.isNotBlank()) append(target)
                 lineCount?.takeIf { it > 0 }?.let {
                     if (isNotEmpty()) append(" · ")
-                    append("${it} 行")
+                    append(AppStrings.get(R.string.l10n_lit_e8761cb7dd, "%1\$s 行", (it)))
                 }
             }
             "read_file" -> buildString {
@@ -126,14 +129,14 @@ internal data class FileActivityPayload(
                 if (query.isNotBlank()) append("\"$query\"")
                 if (totalCount > 0) {
                     if (isNotEmpty()) append(" · ")
-                    append("$totalCount 处")
+                    append(AppStrings.get(R.string.l10n_lit_d6b5741002, "%1\$s 处", (totalCount)))
                 }
             }
             "glob_files" -> buildString {
                 if (query.isNotBlank()) append(query)
                 if (totalCount > 0) {
                     if (isNotEmpty()) append(" · ")
-                    append("$totalCount 个")
+                    append(AppStrings.get(R.string.l10n_lit_78c0ffb570, "%1\$s 个", (totalCount)))
                 }
             }
             else -> target

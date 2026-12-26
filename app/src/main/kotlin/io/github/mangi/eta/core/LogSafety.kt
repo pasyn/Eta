@@ -1,5 +1,7 @@
 package io.github.mangi.eta.core
 
+import io.github.mangi.eta.R
+
 private const val UNKNOWN_LOG_TOKEN = "unknown"
 
 /** 返回不会携带异常消息或运行时数据的稳定异常类型。 */
@@ -30,7 +32,7 @@ internal fun Throwable.safeStackTrace(): String = buildString {
  * 将外部或模型生成的标识约束为低基数、单行的日志 token。
  */
 internal fun String?.toSafeLogToken(maxLength: Int = 64): String {
-    require(maxLength > 0) { "maxLength 必须大于 0" }
+    require(maxLength > 0) { AppStrings.get(R.string.l10n_lit_579a3b1e55, "maxLength 必须大于 0") }
     val value = this ?: return UNKNOWN_LOG_TOKEN
     if (value.isEmpty() || value.length > maxLength) return UNKNOWN_LOG_TOKEN
     return value.takeIf { token ->

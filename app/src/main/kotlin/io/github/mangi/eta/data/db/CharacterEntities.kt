@@ -1,5 +1,8 @@
 package io.github.mangi.eta.data.db
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -21,6 +24,6 @@ internal data class CharacterEntity(
 @Entity(tableName = "roleplay_user_persona")
 internal data class UserPersonaEntity(
     @PrimaryKey val id: String = "main",
-    val name: String = "用户",
+    val name: String = AppStrings.get(R.string.conversation_export_user, "用户"),
     val description: String = "",
 )

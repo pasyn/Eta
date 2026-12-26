@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime.archive
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.AgentConversationCodec
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import kotlinx.serialization.encodeToString
@@ -10,8 +13,8 @@ internal object AgentLegacyConversationProjection {
     const val DIRECT_CHARS = 96_000
     const val DRAIN_CHARS = 16_000
     private val json = Json { encodeDefaults = false }
-    private const val COMPACTION_NOTICE =
-        "[Eta 上下文提示：此前部分 assistant/tool 记录因跨进程或持久化容量上限已压缩，请勿假定缺失步骤未执行。]"
+    private val COMPACTION_NOTICE: String get() =
+        AppStrings.get(R.string.l10n_lit_83d934cc28, "[Eta 上下文提示：此前部分 assistant/tool 记录因跨进程或持久化容量上限已压缩，请勿假定缺失步骤未执行。]")
 
     fun encode(
         messages: List<AgentModelClient.ConversationMessage>,

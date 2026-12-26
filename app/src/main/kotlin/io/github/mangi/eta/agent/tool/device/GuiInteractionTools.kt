@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.graphics.Rect
 import android.os.SystemClock
@@ -24,7 +27,7 @@ import org.json.JSONObject
 internal class InvalidToolArgumentException(message: String) : IllegalArgumentException(message)
 
 internal class ActiveDisplayUnavailableException : IllegalStateException(
-    "当前虚拟屏已关闭，旧观察已失效；请重新启动目标应用后再观察和操作",
+    AppStrings.get(R.string.l10n_lit_32e04eb577, "当前虚拟屏已关闭，旧观察已失效；请重新启动目标应用后再观察和操作"),
 )
 
 /**
@@ -115,7 +118,7 @@ internal class GuiInteractionTools(
                     .put("ok", false)
                     .put("ui_tree_status", "query_failed")
                     .put("code", if (throwable is ActiveDisplayUnavailableException) "DISPLAY_UNAVAILABLE" else "OBSERVATION_FAILED")
-                    .put("ui_tree_note", "动作已执行，但后续观察失败；旧节点与坐标已失效，请先重新观察，不要重复动作")
+                    .put("ui_tree_note", AppStrings.get(R.string.l10n_lit_8127664813, "动作已执行，但后续观察失败；旧节点与坐标已失效，请先重新观察，不要重复动作"))
                     .toString(),
                 image = null,
                 coordinateSpace = null,
@@ -175,7 +178,7 @@ internal class GuiInteractionTools(
         val index = args.optInt("index", -1)
         val observation = requireElementObservation(args) ?: return observationError(args)
         val node = observation.nodes.firstOrNull { it.index == index }
-            ?: return errorResult("INVALID_NODE_INDEX", "观察快照中不存在节点 index=$index")
+            ?: return errorResult("INVALID_NODE_INDEX", AppStrings.get(R.string.l10n_lit_442335f869, "观察快照中不存在节点 index=%1\$s", (index)))
         return clearOverlay(displayId, ScreenPoint(node.centerX, node.centerY)) {
             deviceController.tapElement(
                 observation = observation,
@@ -197,7 +200,7 @@ internal class GuiInteractionTools(
         val node = observation.nodes.firstOrNull { it.index == index }
         val durationMs = args.optInt("duration_ms", 800)
         if (node == null) {
-            return errorResult("INVALID_NODE_INDEX", "观察快照中不存在节点 index=$index")
+            return errorResult("INVALID_NODE_INDEX", AppStrings.get(R.string.l10n_lit_442335f869, "观察快照中不存在节点 index=%1\$s", (index)))
         }
         return clearOverlay(displayId, ScreenPoint(node.centerX, node.centerY)) {
             deviceController.longPressElement(
@@ -342,14 +345,14 @@ internal class GuiInteractionTools(
         val written = when (mode) {
             "replace" -> replaceText(args)
             "append" -> {
-                if (text.isEmpty()) return errorResult("INVALID_ARGUMENT", "append 模式的 text 不能为空")
+                if (text.isEmpty()) return errorResult("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_257e9e004e, "append 模式的 text 不能为空"))
                 if (args.optNullableInt("index") != null) {
-                    return errorResult("INVALID_ARGUMENT", "append 只作用于当前输入焦点；要写入指定输入框请用 mode=replace")
+                    return errorResult("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_77a4f9d174, "append 只作用于当前输入焦点；要写入指定输入框请用 mode=replace"))
                 }
                 // 长文本走选区插入加粘贴回退，比逐字键入更稳定。
                 if (text.length > TYPE_TEXT_INCREMENTAL_CHARS) pasteText(args) else deviceController.inputText(text, displayId)
             }
-            else -> return errorResult("INVALID_ARGUMENT", "mode 只能是 replace 或 append")
+            else -> return errorResult("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_8d4fc5af48, "mode 只能是 replace 或 append"))
         }
         val json = runCatching { JSONObject(written) }.getOrNull() ?: return written
         json.put("tool", "type_text").put("mode", mode)
@@ -366,7 +369,7 @@ internal class GuiInteractionTools(
     fun inputText(args: JSONObject): String {
         val text = args.requiredText("text")
         if (text.length > 1_000) {
-            return errorResult("TEXT_TOO_LONG", "input_text 最多支持 1000 个字符")
+            return errorResult("TEXT_TOO_LONG", AppStrings.get(R.string.l10n_lit_cc6bb8d28f, "input_text 最多支持 1000 个字符"))
         }
         return when (args.optString("mode", "append").lowercase(Locale.ROOT)) {
             "replace" -> replaceText(args)
@@ -472,12 +475,12 @@ internal class GuiInteractionTools(
         val requestedSpace = coordinateSpace.trim().lowercase(Locale.ROOT)
         if (requestedSpace.isBlank()) {
             throw InvalidToolArgumentException(
-                "缺少 coordinate_space：看截图定位用 normalized（0–999），坐标来自 ui_nodes 用 screen",
+                AppStrings.get(R.string.l10n_lit_f608760720, "缺少 coordinate_space：看截图定位用 normalized（0–999），坐标来自 ui_nodes 用 screen"),
             )
         }
         if (requestedSpace == "normalized") {
             if (x !in 0..NORMALIZED_MAX || y !in 0..NORMALIZED_MAX) {
-                throw InvalidToolArgumentException("normalized 坐标必须在 0–$NORMALIZED_MAX 之间：($x,$y)")
+                throw InvalidToolArgumentException(AppStrings.get(R.string.l10n_lit_2d0c5b891f, "normalized 坐标必须在 0–%1\$s 之间：(%2\$s,%3\$s)", (NORMALIZED_MAX), (x), (y)))
             }
             val (width, height) = space?.let { it.screenWidth to it.screenHeight }
                 ?: deviceController.screenDimensions(displayId)
@@ -491,23 +494,23 @@ internal class GuiInteractionTools(
                 ?: deviceController.screenDimensions(displayId)
             if (x !in 0 until width || y !in 0 until height) {
                 throw InvalidToolArgumentException(
-                    "屏幕坐标超出范围：($x,$y) not in ${width}x$height",
+                    AppStrings.get(R.string.l10n_lit_37b0dca2c1, "屏幕坐标超出范围：(%1\$s,%2\$s) not in %3\$sx%4\$s", (x), (y), (width), (height)),
                 )
             }
             return ScreenPoint(x, y)
         }
         if (requestedSpace != "screenshot") {
-            throw InvalidToolArgumentException("coordinate_space 只能是 normalized、screen 或 screenshot")
+            throw InvalidToolArgumentException(AppStrings.get(R.string.l10n_lit_cb61d4c2c2, "coordinate_space 只能是 normalized、screen 或 screenshot"))
         }
         if (space == null) {
             throw InvalidToolArgumentException(
-                "最近一次观察没有附图，没有 screenshot 坐标系；看截图定位请用 normalized，或先带截图重新观察",
+                AppStrings.get(R.string.l10n_lit_c8dcb883ba, "最近一次观察没有附图，没有 screenshot 坐标系；看截图定位请用 normalized，或先带截图重新观察"),
             )
         }
         val point = runCatching { space.fromScreenshot(x, y) }
             .getOrElse { throwable ->
                 throw InvalidToolArgumentException(
-                    throwable.message ?: "截图坐标超出范围",
+                    throwable.message ?: AppStrings.get(R.string.l10n_lit_25bec2027d, "截图坐标超出范围"),
                 )
             }
         return ScreenPoint(point.x, point.y)
@@ -529,18 +532,18 @@ internal class GuiInteractionTools(
         val requestedId = args.optString("observation_id").trim()
         return when (ObservationReferencePolicy.validate(current?.id, requestedId)) {
             ObservationReferencePolicy.Status.NO_OBSERVATION ->
-                errorResult("NO_OBSERVATION", "请先调用 observe_screen 获取 UI 节点")
+                errorResult("NO_OBSERVATION", AppStrings.get(R.string.l10n_lit_229eff7d46, "请先调用 observe_screen 获取 UI 节点"))
             ObservationReferencePolicy.Status.ID_REQUIRED -> errorResult(
                 "OBSERVATION_ID_REQUIRED",
-                "节点动作必须携带同一次 observe_screen 返回的 observation_id",
+                AppStrings.get(R.string.l10n_lit_4507451de1, "节点动作必须携带同一次 observe_screen 返回的 observation_id"),
             )
             ObservationReferencePolicy.Status.STALE -> errorResult(
                 "STALE_OBSERVATION",
-                "observation_id=$requestedId 已过期；当前为 ${current?.id}，请重新观察屏幕",
+                AppStrings.get(R.string.l10n_lit_64460b01cf, "observation_id=%1\$s 已过期；当前为 %2\$s，请重新观察屏幕", (requestedId), (current?.id)),
             )
             ObservationReferencePolicy.Status.MATCH -> errorResult(
                 "OBSERVATION_ERROR",
-                "观察快照状态异常，请重新观察屏幕",
+                AppStrings.get(R.string.l10n_lit_f24953416e, "观察快照状态异常，请重新观察屏幕"),
             )
         }
     }

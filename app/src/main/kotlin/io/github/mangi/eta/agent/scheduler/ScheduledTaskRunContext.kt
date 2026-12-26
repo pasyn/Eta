@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.scheduler
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.data.model.ScheduledTask
 import io.github.mangi.eta.data.model.ScheduledTaskCapabilities
 import io.github.mangi.eta.data.model.ScheduledTaskDeliveryMode
@@ -54,34 +57,34 @@ internal data class ScheduledTaskRunContext(
     fun buildSystemGuidance(zone: ZoneId = ZoneId.systemDefault()): String {
         val nowText = Instant.ofEpochMilli(startedAt).atZone(zone).format(DATETIME_FORMATTER)
         val triggerDesc = when (triggerSource) {
-            ScheduledTaskTriggerSource.SCHEDULE -> "按计划准点自动触发"
-            ScheduledTaskTriggerSource.MANUAL -> "由用户手动点击「立即试跑」触发"
+            ScheduledTaskTriggerSource.SCHEDULE -> AppStrings.get(R.string.l10n_lit_b19261c913, "按计划准点自动触发")
+            ScheduledTaskTriggerSource.MANUAL -> AppStrings.get(R.string.l10n_lit_25333d80ce, "由用户手动点击「立即试跑」触发")
             ScheduledTaskTriggerSource.MISFIRE_CATCHUP -> {
                 val scheduledText = scheduledForAt?.let {
                     Instant.ofEpochMilli(it).atZone(zone).format(DATETIME_FORMATTER)
                 }.orEmpty()
-                "因设备先前休眠/离线，当前为延迟补跑（原计划时间：$scheduledText）"
+                AppStrings.get(R.string.l10n_lit_0723cbd4d6, "因设备先前休眠/离线，当前为延迟补跑（原计划时间：%1\$s）", (scheduledText))
             }
         }
         val deliveryDesc = when (deliveryMode) {
             ScheduledTaskDeliveryMode.ALWAYS ->
-                "本任务为「每次完成后通知」：请直接给出简洁清晰、重点前置的最终结果。"
+                AppStrings.get(R.string.l10n_lit_9e79a4b573, "本任务为「每次完成后通知」：请直接给出简洁清晰、重点前置的最终结果。")
             ScheduledTaskDeliveryMode.ON_CHANGE ->
-                "本任务为「仅发现变化时通知」：若与任务小记事本中的上次记录相比没有任何值得用户关注的变化或新情况，" +
-                    "请调用 scheduled_task_report(outcome=\"no_change\", summary=\"简短说明无变化\") 并结束回复，系统将保持静默不打扰用户；" +
-                    "若发现实质变化或需要提醒的事项，请先按需更新任务小记事本，再调用 scheduled_task_report(outcome=\"deliver\", summary=\"1到2句通知摘要\") 并输出完整结论。"
+                AppStrings.get(R.string.l10n_lit_a20b405b8c, "本任务为「仅发现变化时通知」：若与任务小记事本中的上次记录相比没有任何值得用户关注的变化或新情况，") +
+                    AppStrings.get(R.string.l10n_lit_de7d71fa4d, "请调用 scheduled_task_report(outcome=\"no_change\", summary=\"简短说明无变化\") 并结束回复，系统将保持静默不打扰用户；") +
+                    AppStrings.get(R.string.l10n_lit_57b8824431, "若发现实质变化或需要提醒的事项，请先按需更新任务小记事本，再调用 scheduled_task_report(outcome=\"deliver\", summary=\"1到2句通知摘要\") 并输出完整结论。")
             ScheduledTaskDeliveryMode.SILENT ->
-                "本任务为「静默归档」：仅在后台完成工作与记录，系统不会发送常规完成通知。"
+                AppStrings.get(R.string.l10n_lit_091cf917b7, "本任务为「静默归档」：仅在后台完成工作与记录，系统不会发送常规完成通知。")
         }
         return buildString {
-            append("【无人值守定时任务模式】\n")
-            append("当前正在后台自动执行用户预设的定时任务「").append(taskName).append("」（触发方式：").append(triggerDesc).append("；当前本地时间：").append(nowText).append("）。\n")
-            append("执行规则：\n")
-            append("1. 这是无人值守运行，没有人在屏幕前回复追问。请直接交付最终结论，不要只给计划、不要说“好的我来查”、不要向用户反问澄清；确实缺少关键条件或权限时，直接简洁说明阻塞原因。\n")
+            append(AppStrings.get(R.string.l10n_lit_eb7113acc4, "【无人值守定时任务模式】\n"))
+            append(AppStrings.get(R.string.l10n_lit_f5a09adc0f, "当前正在后台自动执行用户预设的定时任务「")).append(taskName).append(AppStrings.get(R.string.l10n_lit_41feada1c3, "」（触发方式：")).append(triggerDesc).append(AppStrings.get(R.string.l10n_lit_8e3f466b64, "；当前本地时间：")).append(nowText).append("）。\n")
+            append(AppStrings.get(R.string.l10n_lit_0de5d2462e, "执行规则：\n"))
+            append(AppStrings.get(R.string.l10n_lit_90da5a784b, "1. 这是无人值守运行，没有人在屏幕前回复追问。请直接交付最终结论，不要只给计划、不要说“好的我来查”、不要向用户反问澄清；确实缺少关键条件或权限时，直接简洁说明阻塞原因。\n"))
             append("2. ").append(deliveryDesc).append('\n')
-            append("3. 可使用 scheduled_task_update_memo 更新本任务的私有小记事本（用于保存上次检查游标、已播报条目或关键状态，供下次定时运行对比，严禁写入密钥或敏感凭据）。\n")
+            append(AppStrings.get(R.string.l10n_lit_1c5ab66df6, "3. 可使用 scheduled_task_update_memo 更新本任务的私有小记事本（用于保存上次检查游标、已播报条目或关键状态，供下次定时运行对比，严禁写入密钥或敏感凭据）。\n"))
             if (!capabilities.guiTools) {
-                append("4. 本任务未启用应用界面（GUI）操作，请仅使用当前公开的后台工具完成任务。\n")
+                append(AppStrings.get(R.string.l10n_lit_7b41956640, "4. 本任务未启用应用界面（GUI）操作，请仅使用当前公开的后台工具完成任务。\n"))
             }
             if (memo.isNotBlank()) {
                 append("\n<scheduled_task_memo>\n")

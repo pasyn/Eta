@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageInfo
@@ -15,12 +18,12 @@ internal class AppInspectionTool(private val context: Context) {
         DeviceToolContract.userScopeError(args, userId)?.let { return it }
         val packageName = args.optString("package_name")
         if (!DeviceToolContract.validPackageName(packageName)) {
-            return DeviceToolContract.failure("INVALID_PACKAGE", "包名格式无效")
+            return DeviceToolContract.failure("INVALID_PACKAGE", AppStrings.get(R.string.l10n_lit_1500000be0, "包名格式无效"))
         }
         val offset = args.optInt("permission_offset", 0)
         val limit = args.optInt("permission_limit", 100)
         if (offset < 0 || limit !in 1..200) {
-            return DeviceToolContract.failure("INVALID_ARGUMENT", "权限偏移必须非负，permission_limit 必须在 1 到 200 之间")
+            return DeviceToolContract.failure("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_c8e96ed5ee, "权限偏移必须非负，permission_limit 必须在 1 到 200 之间"))
         }
         val manager = context.packageManager
         val info = try {
@@ -31,13 +34,13 @@ internal class AppInspectionTool(private val context: Context) {
             val allVisible = context.checkSelfPermission(Manifest.permission.QUERY_ALL_PACKAGES) == PackageManager.PERMISSION_GRANTED
             return DeviceToolContract.failure(
                 if (allVisible) "APP_NOT_INSTALLED" else "APP_NOT_FOUND_OR_NOT_VISIBLE",
-                if (allVisible) "此 Android 用户中未安装指定应用" else "当前用户未安装此应用，或 Android 包可见性限制阻止了查询",
+                if (allVisible) AppStrings.get(R.string.l10n_lit_d5c08dab75, "此 Android 用户中未安装指定应用") else AppStrings.get(R.string.l10n_lit_8b4f07eaa3, "当前用户未安装此应用，或 Android 包可见性限制阻止了查询"),
             ).put("user_id", userId)
         } catch (_: SecurityException) {
-            return DeviceToolContract.failure("APP_INSPECTION_DENIED", "系统拒绝读取此应用详情").put("user_id", userId)
+            return DeviceToolContract.failure("APP_INSPECTION_DENIED", AppStrings.get(R.string.l10n_lit_fe3f3ea5e0, "系统拒绝读取此应用详情")).put("user_id", userId)
         }
         val application = info.applicationInfo
-            ?: return DeviceToolContract.failure("APP_INFO_UNAVAILABLE", "系统未返回应用信息").put("user_id", userId)
+            ?: return DeviceToolContract.failure("APP_INFO_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_f71a35770b, "系统未返回应用信息")).put("user_id", userId)
         val requested = info.requestedPermissions.orEmpty()
         val end = (offset.toLong() + limit).coerceAtMost(requested.size.toLong()).toInt()
         val permissions = JSONArray()

@@ -1,5 +1,7 @@
 package io.github.mangi.eta.core
 
+import io.github.mangi.eta.R
+
 import android.util.Log
 import io.github.libxposed.api.XposedModule
 
@@ -12,7 +14,7 @@ internal class ModuleLogger private constructor(
     constructor(module: XposedModule) : this(module, null, LogThrottle())
 
     fun scoped(childScope: String): ModuleLogger {
-        require(childScope.isNotBlank()) { "日志作用域不能为空" }
+        require(childScope.isNotBlank()) { AppStrings.get(R.string.l10n_lit_e1fc3eeff2, "日志作用域不能为空") }
         val combinedScope = scope?.let { "$it/$childScope" } ?: childScope
         return ModuleLogger(module, combinedScope, logThrottle)
     }

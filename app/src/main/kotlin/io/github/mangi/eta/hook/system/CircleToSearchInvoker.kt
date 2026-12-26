@@ -71,13 +71,13 @@ internal object CircleToSearchInvoker {
             } else {
                 startContextualSearch.method.invoke(service, entryPoint)
             }
-            logger.debug { "$source: 已触发 Circle to Search" }
+            logger.debug { "${(source)}: Triggered Circle to Search" }
             true
         }.getOrElse { throwable ->
             logger.errorThrottled(
                 key = "${source}_cts_trigger_failed",
                 throwable = throwable
-            ) { "$source: 触发 Circle to Search 失败" }
+            ) { "${(source)}: Failed to trigger Circle to Search" }
             false
         }
     }

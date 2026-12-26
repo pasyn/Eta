@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.web
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.util.Locale
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -45,10 +48,10 @@ internal object PublicWebSearch {
         validateLimit(maxResults)
         if (query.isBlank() || query.length > MAX_QUERY_CHARS || '\u0000' in query ||
             !Charsets.UTF_8.newEncoder().canEncode(query)
-        ) fail("INVALID_ARGUMENT", "query 必须为 1 到 2000 个字符的有效文本")
+        ) fail("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_5c70e7b144, "query 必须为 1 到 2000 个字符的有效文本"))
         val url = requireNotNull(SEARCH_ENDPOINT.toHttpUrlOrNull()).newBuilder()
             .addQueryParameter("q", query.trim()).build().toString()
-        if (url.length > MAX_URL_CHARS) fail("INVALID_ARGUMENT", "查询编码后的网址超过长度限制，请缩短 query")
+        if (url.length > MAX_URL_CHARS) fail("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_495fc4ea2c, "查询编码后的网址超过长度限制，请缩短 query"))
         return url
     }
 
@@ -60,17 +63,17 @@ internal object PublicWebSearch {
     ): SearchPage {
         validateLimit(maxResults)
         ensureActive()
-        if (html.length > MAX_HTML_CHARS) fail("SEARCH_RESPONSE_TOO_LARGE", "搜索页面超过解析大小限制")
+        if (html.length > MAX_HTML_CHARS) fail("SEARCH_RESPONSE_TOO_LARGE", AppStrings.get(R.string.l10n_lit_22d37e4c1b, "搜索页面超过解析大小限制"))
         val base = httpUrl(finalUrl)?.takeIf { isSearchHost(it.host) }
-            ?: fail("SEARCH_PARSE_FAILED", "搜索响应没有来自预期的搜索站点")
+            ?: fail("SEARCH_PARSE_FAILED", AppStrings.get(R.string.l10n_lit_a796399035, "搜索响应没有来自预期的搜索站点"))
         val document = Jsoup.parse(html, base.toString())
         ensureActive()
         if (document.selectFirst("#challenge-form, .anomaly-modal__modal, .anomaly-modal__puzzle") != null ||
             document.select("form[action]").any { form ->
                 base.resolve(form.attr("action"))?.encodedPath == "/anomaly.js"
             }
-        ) fail("SEARCH_CHALLENGE", "搜索站点要求人工验证，请在浏览器中处理或稍后重试")
-        if (rateLimited(document)) fail("SEARCH_RATE_LIMITED", "搜索站点暂时限制请求，请稍后重试")
+        ) fail("SEARCH_CHALLENGE", AppStrings.get(R.string.l10n_lit_60060b413d, "搜索站点要求人工验证，请在浏览器中处理或稍后重试"))
+        if (rateLimited(document)) fail("SEARCH_RATE_LIMITED", AppStrings.get(R.string.l10n_lit_f3d22c8594, "搜索站点暂时限制请求，请稍后重试"))
 
         val blocks = document.select("#links .web-result, .results > .result")
             .filterNot { it.hasClass("result--ad") || it.hasClass("result--no-result") }
@@ -110,7 +113,7 @@ internal object PublicWebSearch {
         if (results.isEmpty()) {
             val emptyNotice = document.selectFirst(".no-results")
             if (blocks.isNotEmpty() || emptyNotice == null || emptyNotice.text().isBlank()) {
-                fail("SEARCH_PARSE_FAILED", "未识别到搜索结果或明确的无结果提示，页面结构可能已变化")
+                fail("SEARCH_PARSE_FAILED", AppStrings.get(R.string.l10n_lit_f428408a63, "未识别到搜索结果或明确的无结果提示，页面结构可能已变化"))
             }
         }
         ensureActive()
@@ -148,7 +151,7 @@ internal object PublicWebSearch {
     }
 
     private fun validateLimit(maxResults: Int) {
-        if (maxResults !in 1..10) fail("INVALID_ARGUMENT", "max_results 必须为 1 到 10")
+        if (maxResults !in 1..10) fail("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_7629990ce6, "max_results 必须为 1 到 10"))
     }
 
     private fun fail(code: String, message: String): Nothing = throw WebSearchException(code, message)

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -141,11 +144,11 @@ internal data class AgentToolCapabilities(
                 append(pkg)
             }
             if (providers.size > MAX_DESCRIPTION_APP_FUNCTION_PROVIDERS) {
-                append(" 等 ").append(providers.size).append(" 个应用")
+                append(AppStrings.get(R.string.l10n_lit_b2a70c6855, " 等 ")).append(providers.size).append(AppStrings.get(R.string.l10n_lit_b4d21007f7, " 个应用"))
             }
         }
         val base = function.optString("description")
-        function.put("description", "$base 已检测应用：$preview。")
+        function.put("description", AppStrings.get(R.string.l10n_lit_4e48df0081, "%1\$s 已检测应用：%2\$s。", (base), (preview)))
     }
 
     companion object {

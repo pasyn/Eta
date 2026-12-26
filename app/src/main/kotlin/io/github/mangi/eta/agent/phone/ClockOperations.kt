@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.phone
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.net.Uri
 import android.os.Bundle
 import org.json.JSONArray
@@ -35,18 +38,18 @@ internal class ClockOperations(
             "update_alarm_time",
             "set_alarm_enabled",
             "delete_alarm" -> change(tool, args)
-            else -> PhoneOperation.failure("UNKNOWN_TOOL", "未知时钟操作")
+            else -> PhoneOperation.failure("UNKNOWN_TOOL", AppStrings.get(R.string.l10n_lit_9c5d856ff4, "未知时钟操作"))
         }
 
     private fun call(method: String, extras: Bundle = Bundle()): Bundle {
         if (method != "get_alarm_list") onMutation()
         val result =
             resolver.call(uri, method, null, extras)
-                ?: PhoneOperation.error("CLOCK_UNAVAILABLE", "时钟未返回操作结果")
+                ?: PhoneOperation.error("CLOCK_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_9af6110a3f, "时钟未返回操作结果"))
         if (!result.containsKey("result"))
-            PhoneOperation.error("CLOCK_RESULT_UNCONFIRMED", "时钟没有返回明确状态，请先查询结果")
+            PhoneOperation.error("CLOCK_RESULT_UNCONFIRMED", AppStrings.get(R.string.l10n_lit_8df0bddcf8, "时钟没有返回明确状态，请先查询结果"))
         if (result.getInt("result", -1) != 1)
-            PhoneOperation.error("CLOCK_OPERATION_REJECTED", "时钟拒绝操作，可能未找到目标、状态不匹配或达到容量限制")
+            PhoneOperation.error("CLOCK_OPERATION_REJECTED", AppStrings.get(R.string.l10n_lit_0c1d73e1a1, "时钟拒绝操作，可能未找到目标、状态不匹配或达到容量限制"))
         return result
     }
 
@@ -54,12 +57,12 @@ internal class ClockOperations(
         if (!bundle.containsKey("alarm_id_list")) return emptyList()
         val ids =
             bundle.getLongArray("alarm_id_list")
-                ?: PhoneOperation.error("CLOCK_PROTOCOL_UNSUPPORTED", "时钟返回的 ID 类型不兼容")
+                ?: PhoneOperation.error("CLOCK_PROTOCOL_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_2067167891, "时钟返回的 ID 类型不兼容"))
         val hours = bundle.getIntArray("alarm_hour_list")
         val minutes = bundle.getIntArray("alarm_min_list")
         val enabled = bundle.getBooleanArray("alarm_state_list")
         if (hours?.size != ids.size || minutes?.size != ids.size || enabled?.size != ids.size)
-            PhoneOperation.error("CLOCK_PROTOCOL_UNSUPPORTED", "时钟返回的记录字段不完整")
+            PhoneOperation.error("CLOCK_PROTOCOL_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_87b47f8ff4, "时钟返回的记录字段不完整"))
         val labels = bundle.getStringArray("alarm_label_list")
         val repeats = bundle.getIntArray("alarm_repeat_set_list")
         val uuids = bundle.getStringArray("alarm_uuid_list")
@@ -81,14 +84,14 @@ internal class ClockOperations(
         val days =
             args.optJSONArray("repeat_days")
                 ?: if (args.has("repeat_days"))
-                    PhoneOperation.error("INVALID_ARGUMENT", "repeat_days 必须是数组")
+                    PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_5341357585, "repeat_days 必须是数组"))
                 else JSONArray()
-        if (days.length() > 7) PhoneOperation.error("INVALID_ARGUMENT", "重复星期数量无效")
+        if (days.length() > 7) PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_96ed8eb034, "重复星期数量无效"))
         val bits =
             (0 until days.length())
                 .map {
                     dayBits[days.optString(it)]
-                        ?: PhoneOperation.error("INVALID_ARGUMENT", "重复星期无效")
+                        ?: PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_b9be3b961e, "重复星期无效"))
                 }
                 .fold(0) { a, b -> a or b }
         val bundle =
@@ -120,7 +123,7 @@ internal class ClockOperations(
         val id = PhoneOperation.id(args, "alarm_id")
         val before =
             alarms().firstOrNull { it.optString("alarm_id") == id.toString() }
-                ?: PhoneOperation.error("ALARM_NOT_FOUND", "未找到指定闹钟")
+                ?: PhoneOperation.error("ALARM_NOT_FOUND", AppStrings.get(R.string.l10n_lit_80840f08fc, "未找到指定闹钟"))
         val bundle = Bundle().apply { putLong("alarm_id", id) }
         val expected = JSONObject(before.toString())
         when (tool) {

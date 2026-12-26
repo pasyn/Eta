@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.device
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.app.ActivityManager
 import android.app.Notification
 import android.content.Context
@@ -89,7 +92,7 @@ internal class AgentStructuredDeviceTools(
                         return text(
                             indexed
                                 .put("fallback_reason", native.optString("code"))
-                                .put("notice", "原始便签来源暂不可读，返回历史索引，不能据此确认最新状态")
+                                .put("notice", AppStrings.get(R.string.l10n_lit_6a008ffae5, "原始便签来源暂不可读，返回历史索引，不能据此确认最新状态"))
                                 .toString()
                         )
                     }
@@ -138,7 +141,7 @@ internal class AgentStructuredDeviceTools(
                                 .also {
                                     if (state == null)
                                         it.put("code", "STATE_UNAVAILABLE")
-                                            .put("message", "无法确认当前开关状态")
+                                            .put("message", AppStrings.get(R.string.l10n_lit_b9994ec5c3, "无法确认当前开关状态"))
                                 }
                                 .toString()
                         )
@@ -177,7 +180,7 @@ internal class AgentStructuredDeviceTools(
                     else -> null
                 }
         } catch (failure: PhoneOperationFailure) {
-            text(PhoneOperation.failure(failure.code, failure.message ?: "参数无效").toString())
+            text(PhoneOperation.failure(failure.code, failure.message ?: AppStrings.get(R.string.l10n_lit_55d34909a4, "参数无效")).toString())
         }
     }
 
@@ -189,12 +192,12 @@ internal class AgentStructuredDeviceTools(
                 JSONObject()
                     .put("ok", false)
                     .put("code", "ROOT_REQUIRED")
-                    .put("message", "系统记忆来源需要设备 Root 权限；仍可查询已授权的通知历史")
+                    .put("message", AppStrings.get(R.string.l10n_lit_a087d74c47, "系统记忆来源需要设备 Root 权限；仍可查询已授权的通知历史"))
             } else if (!colorOs()) {
                 JSONObject()
                     .put("ok", false)
                     .put("code", "DEVICE_UNSUPPORTED")
-                    .put("message", "此设备不支持系统记忆来源；仍可查询已授权的通知历史")
+                    .put("message", AppStrings.get(R.string.l10n_lit_386563cfe7, "此设备不支持系统记忆来源；仍可查询已授权的通知历史"))
             } else
                 runCatching {
                     JSONObject(colorOsMemoryTools.searchOrders(args).content)
@@ -239,7 +242,7 @@ internal class AgentStructuredDeviceTools(
                 JSONObject()
                     .put("ok", false)
                     .put("code", "NOTIFICATION_HISTORY_ACCESS_REQUIRED")
-                    .put("message", "授予通知使用权后可从新通知中识别订单状态")
+                    .put("message", AppStrings.get(R.string.l10n_lit_b3fc6ab220, "授予通知使用权后可从新通知中识别订单状态"))
             }
         return AgentModelClient.ToolResult(
             content =
@@ -348,11 +351,11 @@ internal class AgentStructuredDeviceTools(
             return JSONObject()
                 .put("ok", false)
                 .put("code", "DIRECT_CLOCK_ACTION_FAILED")
-                .put("message", "系统未确认直接创建，已打开时钟页面，请让用户完成确认")
+                .put("message", AppStrings.get(R.string.l10n_lit_827668ea9f, "系统未确认直接创建，已打开时钟页面，请让用户完成确认"))
                 .put("tool", tool)
                 .put("mode", "ui_fallback")
         }
-        return JSONObject(error("CLOCK_UNAVAILABLE", "没有可处理该请求的时钟应用"))
+        return JSONObject(error("CLOCK_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_0b69bc3d96, "没有可处理该请求的时钟应用")))
     }
 
     private fun deviceStatus(): String {
@@ -443,7 +446,7 @@ internal class AgentStructuredDeviceTools(
                 "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
                 "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
                 "stop" -> KeyEvent.KEYCODE_MEDIA_STOP
-                else -> return error("INVALID_ARGUMENT", "不支持的媒体动作")
+                else -> return error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_2b165e3f1a, "不支持的媒体动作"))
             }
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
@@ -459,7 +462,7 @@ internal class AgentStructuredDeviceTools(
         val namespace = args.getString("namespace").lowercase(Locale.ROOT)
         val key = args.getString("key")
         if (!DeviceToolContract.validSetting(namespace, key))
-            return error("INVALID_ARGUMENT", "设置命名空间或键格式无效")
+            return error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_bf7f322c34, "设置命名空间或键格式无效"))
         var publicReadFailure: String? = null
         val publicValue =
             try {
@@ -477,7 +480,7 @@ internal class AgentStructuredDeviceTools(
                 null
             }
         if (publicReadFailure != null && !rootAvailable()) {
-            return error(publicReadFailure, "系统不允许读取此设置，或设置服务暂不可用")
+            return error(publicReadFailure, AppStrings.get(R.string.l10n_lit_e54cfac9c2, "系统不允许读取此设置，或设置服务暂不可用"))
         }
         val rootValue =
             if (publicValue == null && rootAvailable())
@@ -486,11 +489,11 @@ internal class AgentStructuredDeviceTools(
                 )
             else null
         if (publicReadFailure != null && rootValue?.ok != true) {
-            return error(publicReadFailure, "系统不允许读取此设置，或设置服务暂不可用")
+            return error(publicReadFailure, AppStrings.get(R.string.l10n_lit_e54cfac9c2, "系统不允许读取此设置，或设置服务暂不可用"))
         }
         if (rootValue != null && !rootValue.ok) return rootError(rootValue)
         if (rootValue?.truncated == true)
-            return error("SETTING_VALUE_TRUNCATED", "设置值超过读取上限，无法返回完整值")
+            return error("SETTING_VALUE_TRUNCATED", AppStrings.get(R.string.l10n_lit_03a4c6f509, "设置值超过读取上限，无法返回完整值"))
         val value =
             publicValue
                 ?: rootValue
@@ -556,7 +559,7 @@ internal class AgentStructuredDeviceTools(
         val dataSizes = parseLongArrayLine(result.stdout, "App Data Sizes:")
         val cacheSizes = parseLongArrayLine(result.stdout, "Cache Sizes:")
         if (packages == null || appSizes == null || dataSizes == null || cacheSizes == null) {
-            return error("STORAGE_STATS_UNAVAILABLE", "系统未返回可解析的应用存储统计")
+            return error("STORAGE_STATS_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_046e515a2b, "系统未返回可解析的应用存储统计"))
         }
         val items =
             (0 until packages.length())
@@ -670,11 +673,11 @@ internal class AgentStructuredDeviceTools(
 
     private fun listenerNotifications(packageFilter: String, limit: Int): String {
         if (!AgentNotificationHistoryService.isEnabled(context)) {
-            return error("NOTIFICATION_ACCESS_REQUIRED", "请先在权限健康页授予 Eta 通知使用权")
+            return error("NOTIFICATION_ACCESS_REQUIRED", AppStrings.get(R.string.l10n_lit_3185f6122a, "请先在权限健康页授予 Eta 通知使用权"))
         }
         val notifications =
             AgentNotificationHistoryService.currentNotifications()
-                ?: return error("NOTIFICATION_LISTENER_UNAVAILABLE", "通知服务尚未连接，请稍后重试")
+                ?: return error("NOTIFICATION_LISTENER_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_cea696e9c7, "通知服务尚未连接，请稍后重试"))
         val items = JSONArray()
         notifications
             .asSequence()
@@ -759,7 +762,7 @@ internal class AgentStructuredDeviceTools(
                 result.timedOut -> "ROOT_COMMAND_TIMEOUT"
                 else -> "ROOT_COMMAND_FAILED"
             }
-        return error(code, "Root 系统接口执行失败（exit=${result.exitCode}）")
+        return error(code, AppStrings.get(R.string.l10n_lit_794334c91d, "Root 系统接口执行失败（exit=%1\$s）", (result.exitCode)))
     }
 
     private fun parseJsonArrayLine(source: String, prefix: String): JSONArray? =
@@ -791,7 +794,7 @@ internal class AgentStructuredDeviceTools(
             "thu" -> Calendar.THURSDAY
             "fri" -> Calendar.FRIDAY
             "sat" -> Calendar.SATURDAY
-            else -> throw IllegalArgumentException("不支持的重复日期")
+            else -> throw IllegalArgumentException(AppStrings.get(R.string.l10n_lit_bec51d87b8, "不支持的重复日期"))
         }
 
     private fun String.decodeXml(): String =
@@ -825,18 +828,18 @@ internal class AgentStructuredDeviceTools(
     private companion object {
         val ORDER_KEYWORDS =
             listOf(
-                "订单",
-                "外卖",
-                "取餐",
-                "配送",
-                "骑手",
-                "送达",
-                "商家",
-                "快递",
-                "车票",
-                "机票",
-                "酒店",
-                "电影票",
+                AppStrings.get(R.string.l10n_lit_81b3798beb, "订单"),
+                AppStrings.get(R.string.l10n_lit_79464d5384, "外卖"),
+                AppStrings.get(R.string.l10n_lit_7e47a68335, "取餐"),
+                AppStrings.get(R.string.l10n_lit_b6e8d4b718, "配送"),
+                AppStrings.get(R.string.l10n_lit_b2c6d552a1, "骑手"),
+                AppStrings.get(R.string.l10n_lit_c7b4d04e12, "送达"),
+                AppStrings.get(R.string.l10n_lit_86884eee9b, "商家"),
+                AppStrings.get(R.string.l10n_lit_e983216c68, "快递"),
+                AppStrings.get(R.string.l10n_lit_a4a0634554, "车票"),
+                AppStrings.get(R.string.l10n_lit_7cc726e20e, "机票"),
+                AppStrings.get(R.string.l10n_lit_f01540c8a6, "酒店"),
+                AppStrings.get(R.string.l10n_lit_96d70dc17c, "电影票"),
             )
         const val COLOROS_CLOCK_PACKAGE = "com.coloros.alarmclock"
         val NETWORK_BLOCK = Regex("<Network>.*?</Network>", setOf(RegexOption.DOT_MATCHES_ALL))

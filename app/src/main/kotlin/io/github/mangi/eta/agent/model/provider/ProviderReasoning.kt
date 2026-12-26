@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.data.model.ReasoningEffort
 import kotlin.math.max
 import org.json.JSONObject
@@ -145,7 +148,7 @@ internal object ProviderReasoning {
             return
         }
         require(effort != ReasoningEffort.MINIMAL) {
-            "Anthropic 不支持 Minimal thinking effort"
+            AppStrings.get(R.string.l10n_lit_1a2f0ba4cd, "Anthropic 不支持 Minimal thinking effort")
         }
         val compat = ProtocolCompat.anthropic(config)
         val thinking = when (compat.thinkingMode) {
@@ -255,16 +258,16 @@ internal object ProviderReasoning {
     }
 
     private fun unsupportedEffort(dialectLabel: String, effort: ReasoningEffort): Nothing =
-        throw IllegalArgumentException("$dialectLabel 不支持 ${effort.displayName} thinking effort")
+        throw IllegalArgumentException(AppStrings.get(R.string.l10n_lit_3494c86bdb, "%1\$s 不支持 %2\$s thinking effort", (dialectLabel), (effort.displayName)))
 
     private fun validatedEffort(config: AgentModelClient.ModelConfig): ReasoningEffort {
         val effort = config.effectiveReasoningEffort
         val capabilities = config.reasoningCapabilities ?: return effort
         require(effort in capabilities.selectableEfforts) {
-            "当前模型不支持 ${effort.displayName} thinking effort"
+            AppStrings.get(R.string.l10n_lit_7c074b457c, "当前模型不支持 %1\$s thinking effort", (effort.displayName))
         }
         require(!capabilities.mandatory || effort != ReasoningEffort.OFF) {
-            "当前模型强制启用思考，不能选择 Off"
+            AppStrings.get(R.string.l10n_lit_c128b6e11b, "当前模型强制启用思考，不能选择 Off")
         }
         return effort
     }

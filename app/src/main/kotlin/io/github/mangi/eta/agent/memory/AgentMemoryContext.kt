@@ -1,4 +1,7 @@
 package io.github.mangi.eta.agent.memory
+import io.github.mangi.eta.R
+
+import io.github.mangi.eta.core.AppStrings
 
 import io.github.mangi.eta.data.repository.AgentMemorySnapshot
 
@@ -65,7 +68,7 @@ internal object AgentMemoryContextBuilder {
     private fun extractCore(content: String): String {
         if (content.isEmpty()) return ""
         val lines = content.split('\n')
-        val start = lines.indexOfFirst { it.trim() == CORE_HEADING }
+        val start = lines.indexOfFirst { it.trim() in CORE_HEADINGS }
         if (start < 0) return ""
         val end = ((start + 1) until lines.size)
             .firstOrNull { index -> lines[index].startsWith("# ") }
@@ -74,7 +77,9 @@ internal object AgentMemoryContextBuilder {
     }
 
     private val HEADING = Regex("^#{1,2}\\s+.+$")
-    private const val CORE_HEADING = "# 核心记忆"
+    private val CORE_HEADING: String get() = AppStrings.get(R.string.l10n_lit_c261e2cc0d, "# 核心记忆")
+    private val CORE_HEADINGS: Set<String>
+        get() = setOf(CORE_HEADING, "# 核心记忆", "# 核心記憶", "# core memory")
     /** 窗口未知时用于按比例分配记忆、世界书等注入预算的保守基准，不参与压缩判定。 */
     const val DEFAULT_CONTEXT_WINDOW = 128_000
     private const val CONTEXT_WINDOW_DIVISOR = 16

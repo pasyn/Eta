@@ -1,5 +1,7 @@
 package io.github.mangi.eta.ui.state
 
+import io.github.mangi.eta.core.AppStrings
+
 import io.github.mangi.eta.agent.model.AgentContextSnapshot
 
 import android.content.Context
@@ -2490,7 +2492,7 @@ internal class AgentAppState(
             }
             if (withContext(Dispatchers.Main) { runStore.isStopRequested(runId) }) {
                 withContext(Dispatchers.Main) {
-                    applyRunResult(runId, AgentRuntimeWire.RunResult(runId, false, "", "已停止", operation = operation))
+                    applyRunResult(runId, AgentRuntimeWire.RunResult(runId, false, "", AppStrings.get(R.string.runtime_err_stopped, "已停止"), operation = operation))
                 }
                 return@launch
             }

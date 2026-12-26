@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.accessibility
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.os.SystemClock
 import io.github.mangi.eta.EtaApp
@@ -54,21 +57,21 @@ object AgentAccessibilityKeeper {
         if (!protectionAvailable() || !protectionEnabled()) {
             return AccessibilityEnableResult.failure(
                 code = "ACCESSIBILITY_UNAVAILABLE",
-                message = "Eta 无障碍服务未连接；请在系统设置中开启 Eta 无障碍服务",
+                message = AppStrings.get(R.string.l10n_lit_8ff3d6a46f, "Eta 无障碍服务未连接；请在系统设置中开启 Eta 无障碍服务"),
                 recoveryRequested = false,
             )
         }
         if (!requestRecovery()) {
             return AccessibilityEnableResult.failure(
                 code = "ACCESSIBILITY_PROTECTION_UNAVAILABLE",
-                message = "无障碍保护后端不可用；本次 GUI 操作未执行",
+                message = AppStrings.get(R.string.l10n_lit_320fb632fa, "无障碍保护后端不可用；本次 GUI 操作未执行"),
                 recoveryRequested = true,
             )
         }
         if (!awaitServiceBinding()) {
             return AccessibilityEnableResult.failure(
                 code = "ACCESSIBILITY_REPAIR_TIMEOUT",
-                message = "Eta 无障碍服务未在恢复时限内连接；本次 GUI 操作未执行",
+                message = AppStrings.get(R.string.l10n_lit_e5425b6225, "Eta 无障碍服务未在恢复时限内连接；本次 GUI 操作未执行"),
                 recoveryRequested = true,
             )
         }

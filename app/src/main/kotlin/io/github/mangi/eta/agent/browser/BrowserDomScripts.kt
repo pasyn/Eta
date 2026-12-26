@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.browser
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import org.json.JSONObject
 
 /**
@@ -298,7 +300,7 @@ internal object BrowserDomScripts {
             }
             if (tag === 'img') {
               var alt = cleanInline(node.getAttribute('alt'), 200);
-              if (alt) emit(state, '[图片：' + markdownEscape(alt) + ']');
+              if (alt) emit(state, ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_642a554908, "[图片："))} + markdownEscape(alt) + ']');
               return;
             }
             if (tag === 'ul' || tag === 'ol') {

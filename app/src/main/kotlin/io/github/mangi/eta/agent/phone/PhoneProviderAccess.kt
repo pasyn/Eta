@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.phone
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.AttributionSource
 import android.content.ContentProviderOperation
 import android.content.ContentProviderResult
@@ -93,17 +96,17 @@ internal class RootPhoneProviderAccess(private val userId: Int) : PhoneProviderA
                     userId,
                     token,
                     "Eta",
-                ) ?: PhoneOperation.error("PHONE_PROVIDER_UNAVAILABLE", "系统未提供该应用接口")
+                ) ?: PhoneOperation.error("PHONE_PROVIDER_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_33638d5b2a, "系统未提供该应用接口"))
             provider =
                 holder.javaClass.getField("provider").get(holder)
-                    ?: PhoneOperation.error("PHONE_PROVIDER_UNAVAILABLE", "应用接口尚不可用")
+                    ?: PhoneOperation.error("PHONE_PROVIDER_UNAVAILABLE", AppStrings.get(R.string.l10n_lit_6d950ff942, "应用接口尚不可用"))
         }
 
         fun operation(name: String, vararg args: Any?): Any? {
             val method =
                 providerType.methods.singleOrNull {
                     it.name == name && it.parameterCount == args.size
-                } ?: PhoneOperation.error("PHONE_PROTOCOL_UNSUPPORTED", "当前系统的原生接口协议不兼容")
+                } ?: PhoneOperation.error("PHONE_PROTOCOL_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_6db2583e21, "当前系统的原生接口协议不兼容"))
             return invoke(method, provider, *args)
         }
 
@@ -125,7 +128,7 @@ internal class RootPhoneProviderAccess(private val userId: Int) : PhoneProviderA
     }
 
     private fun authority(uri: Uri): String =
-        uri.authority?.substringAfter('@') ?: PhoneOperation.error("INVALID_ARGUMENT", "缺少应用接口")
+        uri.authority?.substringAfter('@') ?: PhoneOperation.error("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_6d73f995ff, "缺少应用接口"))
 
     private fun withoutUser(uri: Uri) = uri.buildUpon().authority(authority(uri)).build()
 

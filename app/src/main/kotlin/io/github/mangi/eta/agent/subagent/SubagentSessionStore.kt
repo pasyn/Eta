@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.subagent
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import io.github.mangi.eta.agent.model.AgentConversationCodec
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
@@ -472,7 +475,7 @@ internal object SubagentSessionStore {
         if (startIndex <= 0) return history
         val notice = AgentModelClient.ConversationMessage(
             role = "user",
-            content = "[Eta 子智能体历史裁剪提示：更早的 $startIndex 条消息已超出保留窗口并省略，以下为最近保留的完整对话轮次。]",
+            content = AppStrings.get(R.string.l10n_lit_23a2d32634, "[Eta 子智能体历史裁剪提示：更早的 %1\$s 条消息已超出保留窗口并省略，以下为最近保留的完整对话轮次。]", (startIndex)),
         )
         return buildList(history.size - startIndex + 1) {
             add(notice)

@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.runtime.ipc.AgentEvent
 import io.github.mangi.eta.agent.runtime.AgentRunController
 
@@ -52,7 +55,7 @@ internal class AgentModelRetry(
                     if (retryLimit == 0) throw classified
                     throw AgentModelFailure(
                         classified.code, false,
-                        "${classified.message} 已重试 $retryLimit 次仍未恢复，已保留此前完成的工具结果。",
+                        AppStrings.get(R.string.l10n_lit_6a7348999a, "%1\$s 已重试 %2\$s 次仍未恢复，已保留此前完成的工具结果。", (classified.message), (retryLimit)),
                         classified,
                     )
                 }

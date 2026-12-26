@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import java.io.InputStream
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -16,7 +19,7 @@ import org.json.JSONTokener
  * 持久层保持既有序列化字段兼容，运行期回放载荷、签名、瞬态屏幕文本与内联图片绝不写入持久记录。
  */
 internal object AgentConversationCodec {
-    const val IMAGE_OMITTED_TEXT = "[图片观察已在当前回合使用，未写入持久会话]"
+    val IMAGE_OMITTED_TEXT: String get() = AppStrings.get(R.string.l10n_lit_ada936602b, "[图片观察已在当前回合使用，未写入持久会话]")
 
     private val json = Json {
         ignoreUnknownKeys = true

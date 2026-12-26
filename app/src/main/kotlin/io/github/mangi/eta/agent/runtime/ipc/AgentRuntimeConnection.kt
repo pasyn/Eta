@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime.ipc
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
@@ -87,7 +90,7 @@ internal object AgentRuntimeConnection {
 
     fun acquire(context: Context, callLogger: AgentLogger): Lease? {
         check(Looper.myLooper() != Looper.getMainLooper()) {
-            "Agent Runtime 同步客户端不能在主线程调用"
+            AppStrings.get(R.string.l10n_lit_35631dbbf3, "Agent Runtime 同步客户端不能在主线程调用")
         }
 
         val shouldBind: Boolean

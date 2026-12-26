@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.core.AgentLogger
 import kotlin.concurrent.thread
 import io.github.mangi.eta.agent.terminal.linux.LinuxEnvironmentPaths
@@ -92,19 +95,19 @@ internal class UserTerminalController(
         synchronized(sessionLock) {
             pruneDeadSessionsLocked()
             if (sessions.size >= MAX_SESSIONS) {
-                return OpenResult.Failed("SESSION_LIMIT_REACHED", "会话数量已达上限")
+                return OpenResult.Failed("SESSION_LIMIT_REACHED", AppStrings.get(R.string.l10n_lit_45daacf086, "会话数量已达上限"))
             }
             if (selectedIdentity != "root" && selectedIdentity != "user") {
-                return OpenResult.Failed("INVALID_ARGUMENT", "identity 仅支持 root/user")
+                return OpenResult.Failed("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_678b7b1473, "identity 仅支持 root/user"))
             }
             if (environment.isLinux && selectedIdentity != "root" && LinuxEnvironmentPaths.backendOf(environmentRootfsPath) != LinuxExecutionBackend.PROOT) {
-                return OpenResult.Failed("LINUX_ENVIRONMENT_REQUIRES_ROOT", "Linux 工具环境仅支持 root identity")
+                return OpenResult.Failed("LINUX_ENVIRONMENT_REQUIRES_ROOT", AppStrings.get(R.string.l10n_lit_25b2c1f0fe, "Linux 工具环境仅支持 root identity"))
             }
-            if (selectedIdentity == "root" && !rootAvailable()) return OpenResult.Failed("ROOT_REQUIRED", "Root 授权不可用")
+            if (selectedIdentity == "root" && !rootAvailable()) return OpenResult.Failed("ROOT_REQUIRED", AppStrings.get(R.string.l10n_lit_c2315fc53a, "Root 授权不可用"))
             if (environment.isLinux &&
                 !LinuxEnvironmentPaths.rootfsReady(environmentRootfsPath)
             ) {
-                return OpenResult.Failed("LINUX_ENVIRONMENT_NOT_READY", "Linux 工具环境尚未安装")
+                return OpenResult.Failed("LINUX_ENVIRONMENT_NOT_READY", AppStrings.get(R.string.terminal_linux_not_ready, "Linux 工具环境尚未安装"))
             }
             val safeCwd = cwd?.takeIf { it.isNotBlank() } ?: if (environment.isLinux) LINUX_DEFAULT_CWD else TerminalRuntime.workspace(selectedIdentity)
             val process = processSupervisor.startShellProcess(
@@ -118,7 +121,7 @@ internal class UserTerminalController(
                 } else {
                     emptyList()
                 },
-            ) ?: return OpenResult.Failed("PROCESS_START_FAILED", "无法启动终端进程")
+            ) ?: return OpenResult.Failed("PROCESS_START_FAILED", AppStrings.get(R.string.l10n_lit_0d087ac48c, "无法启动终端进程"))
             val newSession = Session(
                 identity = selectedIdentity,
                 environment = environment,
@@ -142,7 +145,7 @@ internal class UserTerminalController(
             }
             if (!processSupervisor.transferActiveProcess(process) { sessions[sessionId] = newSession }) {
                 processSupervisor.terminateProcessTree(process)
-                return OpenResult.Failed("TERMINAL_CLOSED", "终端控制器已关闭")
+                return OpenResult.Failed("TERMINAL_CLOSED", AppStrings.get(R.string.l10n_lit_35b305a2f5, "终端控制器已关闭"))
             }
 
             val setup = buildString {
@@ -158,7 +161,7 @@ internal class UserTerminalController(
             if (setupResult.exitCode != 0 || setupResult.timedOut) {
                 closeSessionLocked(sessionId)
                 logger.warn("User terminal action=open outcome=failed environment=${environment.wireName}")
-                return OpenResult.Failed("SESSION_OPEN_FAILED", "终端会话初始化失败")
+                return OpenResult.Failed("SESSION_OPEN_FAILED", "Terminal session initialization failed")
             }
             newSession.cwd = setupResult.cwd ?: safeCwd
             newSession.stdout.clear()

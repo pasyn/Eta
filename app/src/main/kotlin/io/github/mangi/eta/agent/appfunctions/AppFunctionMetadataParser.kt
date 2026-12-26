@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.appfunctions
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -240,7 +243,7 @@ internal object AppFunctionMetadataParser {
                 functionId = functionId,
                 source = "shell",
                 errorCode = mappedCode,
-                errorMessage = sanitizeErrorMessage(combinedError.ifEmpty { "AppFunction 执行失败（exit=$exitCode）" }),
+                errorMessage = sanitizeErrorMessage(combinedError.ifEmpty { AppStrings.get(R.string.l10n_lit_96ab8789b7, "AppFunction 执行失败（exit=%1\$s）", (exitCode)) }),
             )
         }
 

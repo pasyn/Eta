@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.model.provider
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.data.model.GeminiEndpointMode
 import io.github.mangi.eta.data.model.ProviderTypes
 import io.github.mangi.eta.data.model.OpenAiEndpointMode
@@ -31,7 +34,7 @@ internal object ProviderClientFactory {
                 GeminiEndpointMode.GENERATE_CONTENT -> GeminiGenerateContentProvider
                 else -> GeminiInteractionsProvider
             }
-            else -> error("不支持的 Provider 协议类型：${config.providerType}")
+            else -> error(AppStrings.get(R.string.l10n_lit_ca835062dd, "不支持的 Provider 协议类型：%1\$s", (config.providerType)))
         }
     }
 }

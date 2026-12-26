@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
@@ -58,7 +61,7 @@ internal object TerminalExecutionProbe {
             .put("shell_provider", provider)
             .put("shell_executable", executable ?: JSONObject.NULL)
             .put("available_commands", JSONArray(entries.filter { it.startsWith("command=") }.map { it.substringAfter('=') }.filter { it in commands }))
-            .put("capability_scope", "当前 Shell 的命令解析结果；不表示具备服务访问权限，也不替代执行前授权检查")
+            .put("capability_scope", AppStrings.get(R.string.l10n_lit_5f24db6761, "当前 Shell 的命令解析结果；不表示具备服务访问权限，也不替代执行前授权检查"))
         return Output(
             text = text.take(start) + text.substring(endExclusive),
             runtime = runtime,

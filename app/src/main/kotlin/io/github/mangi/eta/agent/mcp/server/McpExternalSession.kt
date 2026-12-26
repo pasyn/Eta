@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.mcp.server
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.os.SystemClock
 import android.view.Display
@@ -102,7 +105,7 @@ internal class McpExternalSession(
     private fun beforeToolExecution(toolName: String): ToolExecutionDecision {
         // 确认通知在 SystemUI 中无法保护；等待确认期间冻结屏幕工具，防止外部 Agent 自己下拉通知点"允许"
         if (AgentToolRequirements.requiresGuiControl(toolName) && McpServerConfirmation.hasPending()) {
-            return ToolExecutionDecision.Reject("CONFIRMATION_PENDING", "手机主人正在确认一项敏感调用，确认结束前屏幕工具暂不可用；稍后重试")
+            return ToolExecutionDecision.Reject("CONFIRMATION_PENDING", AppStrings.get(R.string.l10n_lit_d50e16f98c, "手机主人正在确认一项敏感调用，确认结束前屏幕工具暂不可用；稍后重试"))
         }
         if (!AgentToolRequirements.requiresAccessibility(toolName)) return ToolExecutionDecision.Allow
         val accessibility = AgentAccessibilityKeeper.ensureEnabledForGuiOperation(appContext)

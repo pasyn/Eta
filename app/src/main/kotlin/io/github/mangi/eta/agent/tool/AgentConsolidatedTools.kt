@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.context.PersonalSearchTools
 import org.json.JSONArray
 import org.json.JSONObject
@@ -56,9 +59,9 @@ internal object AgentConsolidatedTools {
         ) : Resolution {
             val message: String
                 get() = if (provided.isEmpty()) {
-                    "缺少必填参数 $discriminator，可选值：${validSelectors.joinToString(", ")}"
+                    AppStrings.get(R.string.l10n_lit_069acaafd7, "缺少必填参数 %1\$s，可选值：%2\$s", (discriminator), (validSelectors.joinToString(", ")))
                 } else {
-                    "不支持的 $discriminator=\"$provided\"，可选值：${validSelectors.joinToString(", ")}"
+                    AppStrings.get(R.string.l10n_lit_86ff6e55c7, "不支持的 %1\$s=\"%2\$s\"，可选值：%3\$s", (discriminator), (provided), (validSelectors.joinToString(", ")))
                 }
         }
     }

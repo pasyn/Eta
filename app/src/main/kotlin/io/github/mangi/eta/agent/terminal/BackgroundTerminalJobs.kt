@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.terminal
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.core.AgentLogger
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -41,8 +44,8 @@ internal class BackgroundTerminalJobs(
         description: String,
         timeoutMs: Long,
     ): String {
-        if (closed) return failure("BACKGROUND_CLOSED", "后台命令宿主已关闭")
-        if (!lease()) return failure("BACKGROUND_START_NOT_ALLOWED", "系统未允许启动后台执行，请返回 Eta 后重试")
+        if (closed) return failure("BACKGROUND_CLOSED", AppStrings.get(R.string.l10n_lit_a4ab002dec, "后台命令宿主已关闭"))
+        if (!lease()) return failure("BACKGROUND_START_NOT_ALLOWED", AppStrings.get(R.string.l10n_lit_6de1b3397a, "系统未允许启动后台执行，请返回 Eta 后重试"))
         return when (val result = launcher.start(command, cwd, identity, environment,
             commandTask = true, description = description, timeoutMs = timeoutMs.coerceAtLeast(0))) {
             is DaemonStartResult.Failed -> {
@@ -65,7 +68,7 @@ internal class BackgroundTerminalJobs(
     fun read(id: String, maxBytes: Int = 16_000): String {
         refresh()
         val task = supervisor.findTask(id)?.takeIf { it.commandTask }
-            ?: return failure("JOB_NOT_FOUND", "未找到后台命令，请用 terminal_job 的 list 查看任务")
+            ?: return failure("JOB_NOT_FOUND", AppStrings.get(R.string.l10n_lit_208abe4b97, "未找到后台命令，请用 terminal_job 的 list 查看任务"))
         val logs = supervisor.readLogs(id, maxBytes)
         val result = taskJson(task).put("action", "read")
         if (!logs.ok) return result.put("ok", false).put("code", logs.code).put("message", logs.message).toString()
@@ -74,25 +77,25 @@ internal class BackgroundTerminalJobs(
 
     fun stop(id: String): String {
         val task = supervisor.findTask(id)?.takeIf { it.commandTask }
-            ?: return failure("JOB_NOT_FOUND", "未找到后台命令")
-        if (!supervisor.stopCommand(task.id)) return failure("JOB_STOP_FAILED", "无法停止后台命令，请检查当前身份授权")
+            ?: return failure("JOB_NOT_FOUND", AppStrings.get(R.string.l10n_lit_603ccbe92e, "未找到后台命令"))
+        if (!supervisor.stopCommand(task.id)) return failure("JOB_STOP_FAILED", AppStrings.get(R.string.l10n_lit_020617f363, "无法停止后台命令，请检查当前身份授权"))
         refresh()
         return taskJson(supervisor.findTask(id) ?: task).put("action", "stop").toString()
     }
 
     fun waitFor(id: String, timeoutMs: Long, isCancelled: () -> Boolean): String {
         resume()
-        if (supervisor.findTask(id)?.commandTask != true) return failure("JOB_NOT_FOUND", "未找到后台命令")
+        if (supervisor.findTask(id)?.commandTask != true) return failure("JOB_NOT_FOUND", AppStrings.get(R.string.l10n_lit_603ccbe92e, "未找到后台命令"))
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs.coerceIn(0, 60_000))
         waitLock.withLock {
             while (supervisor.findTask(id)?.completedAt == null) {
-                if (isCancelled()) return failure("CANCELLED", "已取消等待；后台命令仍保留，可单独停止")
+                if (isCancelled()) return failure("CANCELLED", AppStrings.get(R.string.l10n_lit_88fb8ef512, "已取消等待；后台命令仍保留，可单独停止"))
                 val remaining = deadline - System.nanoTime()
                 if (remaining <= 0) break
                 changed.awaitNanos(minOf(remaining, TimeUnit.MILLISECONDS.toNanos(200)))
             }
         }
-        val task = supervisor.findTask(id) ?: return failure("JOB_NOT_FOUND", "后台命令已清理")
+        val task = supervisor.findTask(id) ?: return failure("JOB_NOT_FOUND", AppStrings.get(R.string.l10n_lit_ac3080096d, "后台命令已清理"))
         return taskJson(task).put("action", "wait").put("wait_timed_out", task.completedAt == null).toString()
     }
 

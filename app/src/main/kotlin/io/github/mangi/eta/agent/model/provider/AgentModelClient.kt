@@ -186,8 +186,8 @@ internal object AgentModelClient {
         }.toMutableList()
         if (rewriteReply) {
             messages[messages.lastIndex] = AgentMessage.userText(
-                "请只改写下面这条角色回复，保持已有事实与实际工具结果，以当前角色设定改善表达。" +
-                    "这不是重新执行任务；不得调用任何工具、重读设备、更新记忆或编造缺失证据。只输出替代正文。\n" +
+                AppStrings.get(R.string.l10n_lit_42276a6c66, "请只改写下面这条角色回复，保持已有事实与实际工具结果，以当前角色设定改善表达。") +
+                    AppStrings.get(R.string.l10n_lit_c2ed52ce44, "这不是重新执行任务；不得调用任何工具、重读设备、更新记忆或编造缺失证据。只输出替代正文。\n") +
                     "<reply_to_rewrite>\n$prompt\n</reply_to_rewrite>",
             )
         } else if (!compactOnly) {
@@ -267,7 +267,7 @@ internal object AgentModelClient {
                 } else {
                     ToolResult(
                         JSONObject().put("ok", false).put("code", unavailable)
-                            .put("message", "该工具当前不可用（$unavailable），本次未执行").toString(),
+                            .put("message", AppStrings.get(R.string.l10n_lit_02540350bc, "该工具当前不可用（%1\$s），本次未执行", (unavailable))).toString(),
                     )
                 }
             },

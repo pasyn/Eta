@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.skill
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import android.content.Context
 import android.content.res.AssetManager
 import io.github.mangi.eta.data.db.EtaDatabase
@@ -128,10 +131,23 @@ private class BuiltinSkillAssetStore(
                 val arr = json.optJSONArray("skills") ?: return@runCatching emptyList()
                 (0 until arr.length()).mapNotNull { i ->
                     val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+                    val builtinId = obj.optString("id")
+                    val fallbackDescription = obj.optString("description")
+                    val localizedDescription = when (builtinId) {
+                        "skill-creator" -> AppStrings.get(
+                            R.string.l10n_lit_cfd6d9ef34,
+                            fallbackDescription,
+                        )
+                        "skill-installer" -> AppStrings.get(
+                            R.string.l10n_lit_d746d005f6,
+                            fallbackDescription,
+                        )
+                        else -> fallbackDescription
+                    }
                     BuiltinSkillAsset(
-                        id = obj.optString("id"),
+                        id = builtinId,
                         name = obj.optString("name"),
-                        description = obj.optString("description"),
+                        description = localizedDescription,
                         assetPath = obj.optString("assetPath"),
                         hasScripts = obj.optBoolean("hasScripts"),
                         hasReferences = obj.optBoolean("hasReferences"),
@@ -192,7 +208,7 @@ private class BuiltinSkillAssetStore(
 
     private fun syncBuiltinSkillFileIfChanged(builtin: BuiltinSkillAsset, targetDir: File) {
         val assetBytes = runCatching {
-            context.assets.open("${builtin.assetPath}/SKILL.md").use { it.readBytes() }
+            context.assets.open("${localizedAssetPath(builtin.assetPath)}/SKILL.md").use { it.readBytes() }
         }.getOrNull() ?: return
         val localFile = File(targetDir, "SKILL.md")
         val localBytes = runCatching { localFile.readBytes() }.getOrNull()
@@ -203,7 +219,7 @@ private class BuiltinSkillAssetStore(
 
     fun installBuiltin(skillId: String, registryStore: SkillRegistryStore) {
         val builtin = findBuiltin(skillId)
-            ?: throw IllegalArgumentException("未找到内置 skill：$skillId")
+            ?: throw IllegalArgumentException(AppStrings.get(R.string.l10n_lit_71d254d749, "未找到内置 skill：%1\$s", (skillId)))
         installBuiltinInternal(builtin)
         registryStore.set(
             skillId,
@@ -215,10 +231,20 @@ private class BuiltinSkillAssetStore(
         val targetDir = File(skillsRoot, builtin.id)
         if (Files.exists(targetDir.toPath(), LinkOption.NOFOLLOW_LINKS)) {
             if (!deleteSkillPathWithoutFollowingLinks(skillsRoot, targetDir)) {
-                error("无法安全清理内置 Skill 目录：${builtin.id}")
+                error(AppStrings.get(R.string.l10n_lit_0330244114, "无法安全清理内置 Skill 目录：%1\$s", (builtin.id)))
             }
         }
-        copyAssetRecursively(context.assets, builtin.assetPath, targetDir)
+        copyAssetRecursively(context.assets, localizedAssetPath(builtin.assetPath), targetDir)
+    }
+
+    private fun localizedAssetPath(assetPath: String): String {
+        val locales = context.resources.configuration.locales
+        val language = if (locales.isEmpty) "" else locales[0].language
+        if (language == "zh") return assetPath
+        val englishPath = assetPath.replaceFirst("builtin_skills/", "builtin_skills_en/")
+        if (englishPath == assetPath) return assetPath
+        val available = runCatching { context.assets.list(englishPath).orEmpty().isNotEmpty() }.getOrDefault(false)
+        return if (available) englishPath else assetPath
     }
 
     private fun copyAssetRecursively(assetManager: AssetManager, assetPath: String, target: File) {
@@ -303,7 +329,7 @@ class SkillIndexService(
         return withMutationLock {
             synchronized(indexLock) {
                 val entry = listSkillsForManagement().firstOrNull { it.id == skillId && it.installed }
-                    ?: throw IllegalArgumentException("未找到已安装 skill：$skillId")
+                    ?: throw IllegalArgumentException(AppStrings.get(R.string.l10n_lit_fedc6829db, "未找到已安装 skill：%1\$s", (skillId)))
                 registryStore.set(
                     entry.id,
                     SkillRegistryEntry(enabled = enabled, source = entry.source, installState = INSTALL_STATE_INSTALLED),
@@ -374,7 +400,7 @@ class SkillIndexService(
                     }.isSuccess
                     if (!rollbackComplete) {
                         throw SkillRecoveryRequiredException(
-                            "Skill 删除失败，且文件或 registry 尚未完整恢复",
+                            AppStrings.get(R.string.l10n_lit_682b4b095c, "Skill 删除失败，且文件或 registry 尚未完整恢复"),
                             error,
                         )
                     }
@@ -401,7 +427,7 @@ class SkillIndexService(
                 builtinStore.installBuiltin(skillId, registryStore)
                 invalidateIndexLocked()
                 findInstalledSkill(skillId)
-                    ?: throw IllegalStateException("安装内置 skill 后索引失败：$skillId")
+                    ?: throw IllegalStateException(AppStrings.get(R.string.l10n_lit_d856ec1741, "安装内置 skill 后索引失败：%1\$s", (skillId)))
             }
         }
     }
@@ -411,7 +437,7 @@ class SkillIndexService(
         withMutationLock {
             synchronized(indexLock) {
                 require(skillIds.none { builtinStore.findBuiltin(it) != null }) {
-                    "不能把内置 Skill 登记为用户 Skill"
+                    AppStrings.get(R.string.l10n_lit_ef22693c83, "不能把内置 Skill 登记为用户 Skill")
                 }
                 val registry = registryStore.readStrict()
                 skillIds.distinct().forEach { skillId ->
@@ -476,7 +502,7 @@ class SkillIndexService(
     private fun seedBuiltinSkillsLocked() {
         if (builtinsSeeded) return
         if (!skillsRoot.exists() && !skillsRoot.mkdirs()) {
-            error("无法创建 Skills 目录：${skillsRoot.absolutePath}")
+            error(AppStrings.get(R.string.l10n_lit_c52a8d8f58, "无法创建 Skills 目录：%1\$s", (skillsRoot.absolutePath)))
         }
         builtinStore.seedMissingBuiltins(registryStore)
         builtinsSeeded = true
@@ -662,9 +688,9 @@ object SkillCompatibilityChecker {
         }.lowercase()
         return when {
             raw.contains("apple-") || raw.contains("homekit") || raw.contains("healthkit") ->
-                SkillCompatibilityResult(available = false, reason = "不支持 Apple 专属运行时")
+                SkillCompatibilityResult(available = false, reason = AppStrings.get(R.string.l10n_lit_5bf835f94a, "不支持 Apple 专属运行时"))
             raw.contains("ios") && !raw.contains("android") ->
-                SkillCompatibilityResult(available = false, reason = "该 Skill 标注为 iOS 专属")
+                SkillCompatibilityResult(available = false, reason = AppStrings.get(R.string.l10n_lit_baf605627b, "该 Skill 标注为 iOS 专属"))
             else -> SkillCompatibilityResult(available = true)
         }
     }

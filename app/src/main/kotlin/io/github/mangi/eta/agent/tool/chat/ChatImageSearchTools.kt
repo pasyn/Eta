@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool.chat
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.device.BoundedRootCommandExecutor
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import java.util.Locale
@@ -22,7 +25,7 @@ internal class ChatImageSearchTools(private val root: BoundedRootCommandExecutor
             pathFilter =
                 "\\( -path '*/chatimg/*' -o -path '*/chatraw/*' -o -path '*/chatthumb/*' \\)",
             unavailableCode = "QQ_CHAT_IMAGES_UNAVAILABLE",
-            unavailableMessage = "QQ 聊天图片缓存暂时不可访问",
+            unavailableMessage = AppStrings.get(R.string.l10n_lit_27de921fb0, "QQ 聊天图片缓存暂时不可访问"),
             args = args,
             kind = ::qqImageKind,
         )
@@ -33,7 +36,7 @@ internal class ChatImageSearchTools(private val root: BoundedRootCommandExecutor
             directory = WECHAT_CHAT_IMAGES_DIRECTORY,
             pathFilter = "-path '*/image/*'",
             unavailableCode = "WECHAT_CHAT_IMAGES_UNAVAILABLE",
-            unavailableMessage = "微信聊天图片缓存暂时不可访问",
+            unavailableMessage = AppStrings.get(R.string.l10n_lit_d0fd42961a, "微信聊天图片缓存暂时不可访问"),
             args = args,
             kind = { "image" },
         )

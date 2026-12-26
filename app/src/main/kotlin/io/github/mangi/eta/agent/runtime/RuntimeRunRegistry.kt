@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.runtime
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import io.github.mangi.eta.agent.overlay.AgentOverlayState
 import java.util.concurrent.atomic.AtomicBoolean
@@ -145,7 +148,7 @@ internal class RuntimeRunRegistry(private val capacity: Int = MAX_ACTIVE_RUNS) {
         val conversationId = AgentConversationIdentity.fromHandoff(request.handoff, request.runId)
         runs[request.runId]?.let { existing ->
             return if (existing.conversationId == conversationId) Admission.Duplicate(existing)
-            else Admission.Rejected("RUN_ID_CONFLICT", "运行标识与已有会话不一致，请重新发起任务")
+            else Admission.Rejected("RUN_ID_CONFLICT", AppStrings.get(R.string.l10n_lit_a86c22b9de, "运行标识与已有会话不一致，请重新发起任务"))
         }
         val previous = runs.values.filter { it.conversationId == conversationId }
         val source = request.handoff?.source
@@ -153,10 +156,10 @@ internal class RuntimeRunRegistry(private val capacity: Int = MAX_ACTIVE_RUNS) {
             AgentExternalArchivePayload.from(request.handoff.payload) != null &&
             previous.all { it.request.handoff?.source == source }
         if (previous.isNotEmpty() && !replacesExternalRun) {
-            return Admission.Rejected("CONVERSATION_BUSY", "当前会话仍有任务在运行，请等待完成或停止后再试")
+            return Admission.Rejected("CONVERSATION_BUSY", AppStrings.get(R.string.l10n_lit_ac4aab2281, "当前会话仍有任务在运行，请等待完成或停止后再试"))
         }
         if (runs.size >= capacity) {
-            return Admission.Rejected("RUN_CAPACITY_REACHED", "同时运行的任务已达上限，请等待任务完成后再试")
+            return Admission.Rejected("RUN_CAPACITY_REACHED", AppStrings.get(R.string.l10n_lit_f86b7c3b95, "同时运行的任务已达上限，请等待任务完成后再试"))
         }
         val run = create()
         check(run.runId == request.runId && run.conversationId == conversationId)

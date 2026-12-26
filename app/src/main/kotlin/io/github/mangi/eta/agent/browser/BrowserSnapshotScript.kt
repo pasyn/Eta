@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.browser
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -216,7 +218,7 @@ internal object BrowserSnapshotScript {
             items.push(item);
           }
 
-          // 视口优先排序，确保屏幕内可点控件始终排在前面
+          // Sort viewport-first so tappable controls visible on screen always come first.
           items.sort(function(a, b) {
             if (a.in_viewport !== b.in_viewport) return a.in_viewport ? -1 : 1;
             if (Math.abs(a.y - b.y) > 12) return a.y - b.y;
@@ -324,7 +326,7 @@ internal object BrowserSnapshotScript {
             if (!el) return '';
             var direct = el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('title');
             if (direct) return clean(direct, 60);
-            if (isSensitive(el)) return '密码/验证码输入框';
+            if (isSensitive(el)) return ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_7be833213b, "密码/验证码输入框"))};
             return clean(el.textContent, 60);
           }
 
@@ -336,11 +338,11 @@ internal object BrowserSnapshotScript {
           if (REF) {
             var state = globalThis.__etaBrowserSnapshot;
             if (!state || (SNAP && state.snapshotId !== SNAP)) {
-              return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: '元素快照已过期，请先重新调用 snapshot' });
+              return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_f0ae1bf800, "元素快照已过期，请先重新调用 snapshot"))} });
             }
             var entry = state.elements && state.elements.get(REF);
             if (!entry || !entry.el || !entry.el.isConnected) {
-              return JSON.stringify({ ok: false, code: 'STALE_ELEMENT', message: '目标元素已从页面移除，请重新 snapshot' });
+              return JSON.stringify({ ok: false, code: 'STALE_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_817986eace, "目标元素已从页面移除，请重新 snapshot"))} });
             }
             target = entry.el;
             doc = entry.doc || document;
@@ -348,22 +350,22 @@ internal object BrowserSnapshotScript {
             oy = entry.oy || 0;
           } else if (SEL) {
             target = document.querySelector(SEL);
-            if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到匹配的网页元素' });
+            if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_7de2f577c9, "未找到匹配的网页元素"))} });
           } else if (CX !== null && CY !== null) {
             target = deepHit(document, CX, CY);
-            if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '指定坐标处没有网页元素' });
+            if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_7b3fb7353c, "指定坐标处没有网页元素"))} });
           }
 
-          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到目标网页元素' });
+          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_ae46ab1a31, "未找到目标网页元素"))} });
           if (target.disabled || target.getAttribute('aria-disabled') === 'true') {
-            return JSON.stringify({ ok: false, code: 'TARGET_DISABLED', message: '目标网页元素当前处于禁用状态' });
+            return JSON.stringify({ ok: false, code: 'TARGET_DISABLED', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_625b2af242, "目标网页元素当前处于禁用状态"))} });
           }
           if (REQUIRE_EDITABLE) {
             var tag = (target.tagName || '').toLowerCase();
             var isEditable = target.isContentEditable || tag === 'textarea' ||
               (tag === 'input' && ['hidden','file','button','submit','reset','image','checkbox','radio'].indexOf((target.type || 'text').toLowerCase()) < 0);
             if (!isEditable || target.readOnly) {
-              return JSON.stringify({ ok: false, code: 'TARGET_NOT_EDITABLE', message: '目标网页元素不可输入' });
+              return JSON.stringify({ ok: false, code: 'TARGET_NOT_EDITABLE', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_6f7582a7fe, "目标网页元素不可输入"))} });
             }
           }
 
@@ -406,8 +408,8 @@ internal object BrowserSnapshotScript {
               ok: false,
               code: 'TARGET_OCCLUDED',
               message: occluder
-                ? ('目标元素被 ' + describeNode(occluder) + ' 遮挡，请先关闭遮罩或滚动页面')
-                : '目标元素不在可见视口范围内',
+                ? (${JSONObject.quote(AppStrings.get(R.string.l10n_lit_2060eb44e8, "目标元素被 "))} + describeNode(occluder) + ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_8c54b1eac1, " 遮挡，请先关闭遮罩或滚动页面"))})
+                : ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_06bef13417, "目标元素不在可见视口范围内"))},
               occluder: occluder ? describeNode(occluder) : null
             });
           }
@@ -552,7 +554,7 @@ internal object BrowserSnapshotScript {
           var target = null;
           if (REF) {
             var st = globalThis.__etaBrowserSnapshot;
-            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: '元素快照已过期，请先重新 snapshot' });
+            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_09661f1bc2, "元素快照已过期，请先重新 snapshot"))} });
             var entry = st.elements && st.elements.get(REF);
             target = entry && entry.el && entry.el.isConnected ? entry.el : null;
           } else if (SEL) {
@@ -560,7 +562,7 @@ internal object BrowserSnapshotScript {
           } else if (CX !== null && CY !== null) {
             target = document.elementFromPoint(CX, CY);
           }
-          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到目标输入框' });
+          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_c29c62be77, "未找到目标输入框"))} });
           target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           target.focus({ preventScroll: true });
 
@@ -627,7 +629,7 @@ internal object BrowserSnapshotScript {
           var target = null;
           if (REF) {
             var st = globalThis.__etaBrowserSnapshot;
-            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: '元素快照已过期，请重新 snapshot' });
+            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_cf322e3b8d, "元素快照已过期，请重新 snapshot"))} });
             var entry = st.elements && st.elements.get(REF);
             target = entry && entry.el && entry.el.isConnected ? entry.el : null;
           } else if (SEL) {
@@ -635,7 +637,7 @@ internal object BrowserSnapshotScript {
           } else if (CX !== null && CY !== null) {
             target = document.elementFromPoint(CX, CY);
           }
-          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到目标元素' });
+          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_f10ef1df18, "未找到目标元素"))} });
           target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           var r = target.getBoundingClientRect();
           var px = r.left + r.width / 2;
@@ -681,14 +683,14 @@ internal object BrowserSnapshotScript {
           var SEL = $selLit;
           if (REF) {
             var st = globalThis.__etaBrowserSnapshot;
-            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: '元素快照已过期，请重新 snapshot' });
+            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_cf322e3b8d, "元素快照已过期，请重新 snapshot"))} });
             var entry = st.elements && st.elements.get(REF);
             target = entry && entry.el && entry.el.isConnected ? entry.el : null;
           } else if (SEL) {
             target = document.querySelector(SEL);
           }
-          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到下拉选择框' });
-          if (target.tagName !== 'SELECT') return JSON.stringify({ ok: false, code: 'UNSUPPORTED_ELEMENT', message: '目标不是 select 下拉框' });
+          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_c0e847700b, "未找到下拉选择框"))} });
+          if (target.tagName !== 'SELECT') return JSON.stringify({ ok: false, code: 'UNSUPPORTED_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_2dabeeb34a, "目标不是 select 下拉框"))} });
           var opts = Array.from(target.options || []);
           var wantVal = $valLit;
           var wantLbl = $lblLit;
@@ -697,15 +699,15 @@ internal object BrowserSnapshotScript {
           if (wantVal !== null) chosen = opts.find(function(o) { return o.value === wantVal; });
           else if (wantLbl !== null) chosen = opts.find(function(o) { return o.label === wantLbl || o.text === wantLbl; });
           else if (wantIdx !== null) chosen = target.options.item(wantIdx);
-          if (!chosen) return JSON.stringify({ ok: false, code: 'ELEMENT_NOT_FOUND', message: '未找到匹配的下拉选项' });
-          if (chosen.disabled) return JSON.stringify({ ok: false, code: 'TARGET_DISABLED', message: '目标选项处于禁用状态' });
+          if (!chosen) return JSON.stringify({ ok: false, code: 'ELEMENT_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_54befe105f, "未找到匹配的下拉选项"))} });
+          if (chosen.disabled) return JSON.stringify({ ok: false, code: 'TARGET_DISABLED', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_fa2e9edc61, "目标选项处于禁用状态"))} });
           target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           target.selectedIndex = chosen.index;
           target.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
           target.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
           var cur = target.options[target.selectedIndex];
           var kept = cur === chosen;
-          if (!kept) return JSON.stringify({ ok: false, code: 'SELECTION_REVERTED', message: '页面重置了所选下拉项' });
+          if (!kept) return JSON.stringify({ ok: false, code: 'SELECTION_REVERTED', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_e349962360, "页面重置了所选下拉项"))} });
           return JSON.stringify({
             ok: true,
             value: { selected_index: chosen.index, selected_value: chosen.value, selected_label: chosen.label || chosen.text }
@@ -727,22 +729,22 @@ internal object BrowserSnapshotScript {
           var SEL = $selLit;
           if (REF) {
             var st = globalThis.__etaBrowserSnapshot;
-            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: '元素快照已过期，请重新 snapshot' });
+            if (!st || (SNAP && st.snapshotId !== SNAP)) return JSON.stringify({ ok: false, code: 'STALE_SNAPSHOT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_cf322e3b8d, "元素快照已过期，请重新 snapshot"))} });
             var entry = st.elements && st.elements.get(REF);
             target = entry && entry.el && entry.el.isConnected ? entry.el : null;
           } else if (SEL) {
             target = document.querySelector(SEL);
           }
-          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: '未找到目标勾选控件' });
+          if (!target) return JSON.stringify({ ok: false, code: 'TARGET_NOT_FOUND', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_31a3831310, "未找到目标勾选控件"))} });
           var role = (target.getAttribute('role') || '').toLowerCase();
           var isNative = target.tagName === 'INPUT' && (target.type === 'checkbox' || target.type === 'radio');
           var isAria = role === 'checkbox' || role === 'radio' || role === 'switch';
-          if (!isNative && !isAria) return JSON.stringify({ ok: false, code: 'UNSUPPORTED_ELEMENT', message: '目标不是复选框、单选框或开关' });
+          if (!isNative && !isAria) return JSON.stringify({ ok: false, code: 'UNSUPPORTED_ELEMENT', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_90b737438f, "目标不是复选框、单选框或开关"))} });
           target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           var current = isNative ? Boolean(target.checked) : (target.getAttribute('aria-checked') === 'true');
           if (current !== $checked) target.click();
           var after = isNative ? Boolean(target.checked) : (target.getAttribute('aria-checked') === 'true');
-          if (after !== $checked) return JSON.stringify({ ok: false, code: 'STATE_UNCHANGED', message: '控件未能切换到预期勾选状态' });
+          if (after !== $checked) return JSON.stringify({ ok: false, code: 'STATE_UNCHANGED', message: ${JSONObject.quote(AppStrings.get(R.string.l10n_lit_6728d9b552, "控件未能切换到预期勾选状态"))} });
           return JSON.stringify({ ok: true, value: { checked: after } });
         })();
         """.trimIndent()

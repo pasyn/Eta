@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.tool
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import org.json.JSONArray
 import org.json.JSONObject
 import io.github.mangi.eta.agent.model.catalog.AgentTerminalToolCatalog
@@ -184,11 +187,11 @@ internal object AgentToolRequirements {
         val properties = function.getJSONObject("parameters").optJSONObject("properties")
         if (function.getString("name") in AgentFileToolCatalog.names + AgentTerminalToolCatalog.names) {
             properties?.optJSONObject("identity")?.put("enum", JSONArray().put("user"))
-                ?.put("description", "显式选择宿主身份；当前可用 user（Eta App UID）。省略时沿用本次运行的默认身份。")
+                ?.put("description", AppStrings.get(R.string.l10n_lit_bf96e7deb5, "显式选择宿主身份；当前可用 user（Eta App UID）。省略时沿用本次运行的默认身份。"))
         }
         when (function.getString("name")) {
             "read_image" -> properties?.getJSONObject("path")?.put("description",
-                "当前应用有权读取的绝对图片路径、file URI 或已授权的 content URI。")
+                AppStrings.get(R.string.l10n_lit_b093d589af, "当前应用有权读取的绝对图片路径、file URI 或已授权的 content URI。"))
             "press_key" -> properties?.getJSONObject("button")?.let { button ->
                 val values = button.getJSONArray("enum")
                 button.put("enum", JSONArray().also { allowed ->
@@ -197,10 +200,10 @@ internal object AgentToolRequirements {
                         if (!value.equals("PASTE", ignoreCase = true)) allowed.put(value)
                     }
                 })
-                button.put("description", "无障碍支持的系统按键；输入文本请使用 type_text。")
+                button.put("description", AppStrings.get(R.string.l10n_lit_d9a4014521, "无障碍支持的系统按键；输入文本请使用 type_text。"))
             }
             "search_personal_orders" -> function.put("description",
-                "从用户已授权保存的通知历史检索外卖、购物、快递、票券和出行订单。")
+                AppStrings.get(R.string.l10n_lit_d5e9dc80a4, "从用户已授权保存的通知历史检索外卖、购物、快递、票券和出行订单。"))
         }
     }
 }

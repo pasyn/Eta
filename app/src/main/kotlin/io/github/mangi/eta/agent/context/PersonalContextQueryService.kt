@@ -1,5 +1,8 @@
 package io.github.mangi.eta.agent.context
 
+import io.github.mangi.eta.core.AppStrings
+import io.github.mangi.eta.R
+
 import java.time.Instant
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,7 +17,7 @@ internal class PersonalContextQueryService(
         val request = try {
             PersonalContextRequest.parse(arguments)
         } catch (failure: PersonalContextArgumentException) {
-            return failure(failure.code, failure.message ?: "个人上下文参数无效")
+            return failure(failure.code, failure.message ?: AppStrings.get(R.string.l10n_lit_7dd2aedbf1, "个人上下文参数无效"))
         }
         val source = request.source
         if (source == null) {
@@ -229,17 +232,17 @@ internal class PersonalContextQueryService(
         .put("ok", false).put("tool", "personal_context").put("code", code).put("message", message)
 
     private fun errorMessage(code: String): String = when (code) {
-        "ROOT_REQUIRED", "ROOT_UNAVAILABLE" -> "个人上下文索引需要可用的 Root 授权"
-        "ROOT_EXECUTOR_CLOSED" -> "个人上下文查询已取消"
-        "DMP_ACCESS_DENIED" -> "系统未允许访问此个人上下文来源，请检查系统数据授权及应用隐藏或加密状态"
-        "DMP_RESOURCE_UNAVAILABLE" -> "当前系统未提供或未准备好此个人上下文来源"
-        "DMP_QUERY_TIMEOUT" -> "个人上下文查询超时，请缩小查询范围后重试"
-        "PERSONAL_CONTEXT_NOT_FOUND" -> "索引中未找到此记录；记录可能已移除或索引已变化"
-        "PERSONAL_CONTEXT_SCHEMA_UNSUPPORTED", "DMP_COLUMN_MISSING" -> "此系统版本的数据字段暂不兼容，未移除必要的保护条件"
-        "PERSONAL_CONTEXT_FIELD_UNAVAILABLE" -> "此系统版本缺少本次筛选、排序或汇总所需的字段"
-        "PERSONAL_CONTEXT_OUTPUT_LIMIT", "DMP_OUTPUT_LIMIT" -> "个人上下文结果超过读取预算，请缩小查询范围"
-        "DMP_BINARY_TEXT", "DMP_INVALID_UTF8", "DMP_OUTPUT_INVALID" -> "系统返回的数据格式无法完整读取，未将其当成空结果"
-        else -> "个人上下文数据源查询失败，未将其当成没有数据"
+        "ROOT_REQUIRED", "ROOT_UNAVAILABLE" -> AppStrings.get(R.string.l10n_lit_51d506bf26, "个人上下文索引需要可用的 Root 授权")
+        "ROOT_EXECUTOR_CLOSED" -> AppStrings.get(R.string.l10n_lit_e64f4324b8, "个人上下文查询已取消")
+        "DMP_ACCESS_DENIED" -> AppStrings.get(R.string.l10n_lit_386e83d65c, "系统未允许访问此个人上下文来源，请检查系统数据授权及应用隐藏或加密状态")
+        "DMP_RESOURCE_UNAVAILABLE" -> AppStrings.get(R.string.l10n_lit_af4487cbd9, "当前系统未提供或未准备好此个人上下文来源")
+        "DMP_QUERY_TIMEOUT" -> AppStrings.get(R.string.l10n_lit_d3a21a3495, "个人上下文查询超时，请缩小查询范围后重试")
+        "PERSONAL_CONTEXT_NOT_FOUND" -> AppStrings.get(R.string.l10n_lit_81b89c949a, "索引中未找到此记录；记录可能已移除或索引已变化")
+        "PERSONAL_CONTEXT_SCHEMA_UNSUPPORTED", "DMP_COLUMN_MISSING" -> AppStrings.get(R.string.l10n_lit_75e009f7e3, "此系统版本的数据字段暂不兼容，未移除必要的保护条件")
+        "PERSONAL_CONTEXT_FIELD_UNAVAILABLE" -> AppStrings.get(R.string.l10n_lit_55f07aecec, "此系统版本缺少本次筛选、排序或汇总所需的字段")
+        "PERSONAL_CONTEXT_OUTPUT_LIMIT", "DMP_OUTPUT_LIMIT" -> AppStrings.get(R.string.l10n_lit_a97da76787, "个人上下文结果超过读取预算，请缩小查询范围")
+        "DMP_BINARY_TEXT", "DMP_INVALID_UTF8", "DMP_OUTPUT_INVALID" -> AppStrings.get(R.string.l10n_lit_0dbeeb7db1, "系统返回的数据格式无法完整读取，未将其当成空结果")
+        else -> AppStrings.get(R.string.l10n_lit_291a1eb584, "个人上下文数据源查询失败，未将其当成没有数据")
     }
 
     private class QueryFailure(val code: String) : RuntimeException(code)

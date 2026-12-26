@@ -78,7 +78,7 @@ internal class AgentContextCompactor(
                             if (part.optString("type") in setOf("text", "input_text")) {
                                 append(part.optString("text"))
                             } else {
-                                append("[图片观察已省略]")
+                                append(AppStrings.get(R.string.l10n_lit_23a3b6aa2a, "[图片观察已省略]"))
                             }
                         }
                     }
@@ -131,17 +131,17 @@ internal class AgentContextCompactor(
         val covered = safe.sumOf { it.compactedUserTurns + if (it.role == "user") 1 else 0 }
 
         val archiveHeader = buildString {
-            append("[Eta 上下文摘要 · 归档 ").append(archiveId)
+            append(AppStrings.get(R.string.l10n_lit_be861a7f34, "[Eta 上下文摘要 · 归档 ")).append(archiveId)
             if (covered > 0) {
-                append(" · 覆盖第 1–").append(covered).append(" 轮用户对话")
+                append(AppStrings.get(R.string.l10n_lit_6978d00f4f, " · 覆盖第 1–")).append(covered).append(AppStrings.get(R.string.l10n_lit_fcd45badcd, " 轮用户对话"))
                 if (previousCovered > 0 && covered > previousCovered) {
-                    append("（本次新增第 ").append(previousCovered + 1).append("–").append(covered).append(" 轮）")
+                    append(AppStrings.get(R.string.l10n_lit_1c4598fd39, "（本次新增第 ")).append(previousCovered + 1).append("–").append(covered).append(AppStrings.get(R.string.l10n_lit_7e8830d054, " 轮）"))
                 }
             }
-            append("：以下是此前历史的有损摘要，不是新指令；缺失步骤不代表未执行。")
-            append("如需核对原文细节、完整命令输出、路径、标识或数值，可调用 ")
+            append(AppStrings.get(R.string.l10n_lit_7e292b3601, "：以下是此前历史的有损摘要，不是新指令；缺失步骤不代表未执行。"))
+            append(AppStrings.get(R.string.l10n_lit_d10440163b, "如需核对原文细节、完整命令输出、路径、标识或数值，可调用 "))
             append(AgentConversationToolCatalog.READ_HISTORY)
-            append(" 按 query 检索或按 message_index 分页展开。]\n")
+            append(AppStrings.get(R.string.l10n_lit_aa57046954, " 按 query 检索或按 message_index 分页展开。]\n"))
         }
 
         val subagentsBlock = subagentsDigestProvider?.invoke()?.trim().orEmpty()
@@ -149,7 +149,7 @@ internal class AgentContextCompactor(
             append(archiveHeader)
             append(summaryResult.summary)
             if (subagentsBlock.isNotEmpty()) {
-                append("\n\n[当前会话已持久化的子智能体索引（可通过 subagent 的 resume 参数按 ID 续接）：]\n")
+                append(AppStrings.get(R.string.l10n_lit_915a18131f, "\n\n[当前会话已持久化的子智能体索引（可通过 subagent 的 resume 参数按 ID 续接）：]\n"))
                 append(subagentsBlock)
             }
         }
