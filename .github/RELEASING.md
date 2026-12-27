@@ -53,6 +53,13 @@ Release 草稿。
 推送 `v*` 标签时，工作流还会创建一个只附带 Release APK 的 GitHub Release 草稿，
 说明预填自动生成的变更列表。草稿不会被应用内更新检查读到，发布始终由维护者手动完成。
 
+## Fork 版本号约定（pasyn/Eta）
+
+本 fork 跟随上游 release 重新 rebase。每次发版使用 `<上游版本>.<fork 序号>` 作为
+`versionName`，例如基于上游 `4.0.3` 的首个发布为 `4.0.3.1`，同基础上再次发布为
+`4.0.3.2`；上游发布新版本后重新 rebase，并从 `x.y.z.1` 重新计数。Git tag 仍为
+`v<versionName>`（如 `v4.0.3.1`），`versionCode` 仍按日期规则递增。
+
 正式发布前先更新根目录 `version.properties` 中的 `versionCode` 和 `versionName`
 （单独提交该文件不会触发 `main` 分支构建），然后创建与 `versionName` 对应的标签。
 `versionCode` 使用 `yyyyMMdd` 加两位当日序号，只能递增，否则已安装用户无法覆盖升级。
