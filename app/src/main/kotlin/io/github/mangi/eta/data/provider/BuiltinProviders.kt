@@ -87,7 +87,7 @@ internal object BuiltinProviders {
         ),
         OpenAiCompatibleProviderSetting(
             id = BAILIAN_ID,
-            name = "阿里百炼",
+            name = AppStrings.get(R.string.provider_i18n_builtin_bailian, "阿里百炼"),
             baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
             sourceType = ProviderSourceTypes.BAILIAN,
             isBuiltIn = true,
@@ -96,7 +96,7 @@ internal object BuiltinProviders {
         ),
         OpenAiCompatibleProviderSetting(
             id = VOLCENGINE_ID,
-            name = "火山方舟",
+            name = AppStrings.get(R.string.provider_i18n_builtin_volcengine, "火山方舟"),
             baseUrl = "https://ark.cn-beijing.volces.com/api/v3",
             sourceType = ProviderSourceTypes.VOLCENGINE,
             isBuiltIn = true,
@@ -106,7 +106,7 @@ internal object BuiltinProviders {
         ),
         OpenAiCompatibleProviderSetting(
             id = ZHIPU_ID,
-            name = "智谱 AI",
+            name = AppStrings.get(R.string.provider_i18n_builtin_zhipu, "智谱 AI"),
             baseUrl = "https://open.bigmodel.cn/api/v1",
             sourceType = ProviderSourceTypes.ZHIPU,
             isBuiltIn = true,
@@ -116,7 +116,7 @@ internal object BuiltinProviders {
         ),
         OpenAiCompatibleProviderSetting(
             id = HUNYUAN_ID,
-            name = "腾讯混元",
+            name = AppStrings.get(R.string.provider_i18n_builtin_hunyuan, "腾讯混元"),
             baseUrl = "https://tokenhub.tencentmaas.com/v1",
             sourceType = ProviderSourceTypes.HUNYUAN,
             isBuiltIn = true,
@@ -171,7 +171,7 @@ internal object BuiltinProviders {
         ),
         OpenAiCompatibleProviderSetting(
             id = SILICONFLOW_ID,
-            name = "硅基流动",
+            name = AppStrings.get(R.string.provider_i18n_builtin_siliconflow, "硅基流动"),
             baseUrl = "https://api.siliconflow.cn/v1",
             sourceType = ProviderSourceTypes.SILICONFLOW,
             isBuiltIn = true,

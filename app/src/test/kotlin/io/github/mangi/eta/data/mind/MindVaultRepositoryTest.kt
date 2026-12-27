@@ -53,7 +53,7 @@ class MindVaultRepositoryTest {
     fun threeVolumesEnforceCasConcurrencyAndTrustLevelWriteBoundaries() {
         val initialFocus = MindVaultRepository.snapshot(appContext, MindVolume.FOCUS)
         assertTrue(initialFocus.isDefaultSkeleton)
-        assertTrue(initialFocus.content.contains("## 正在跟进"))
+        assertTrue(initialFocus.content.contains("## ${MindMarkdownStructuredCodec.FOCUS_SECTION_ACTIVE}"))
 
         // 验证已落盘旧版黑话标题在读取快照时自动无感升级为直白标题，同时完整保留用户条目。
         val focusFile = File(File(appContext.filesDir, "mind"), "FOCUS.md").apply {
@@ -61,9 +61,9 @@ class MindVaultRepositoryTest {
             writeText("# 正在关注\n\n## 活跃课题\n- 核对签证预约\n\n## 搁置种子\n- 周末整理照片")
         }
         val migratedFocus = MindVaultRepository.snapshot(appContext, MindVolume.FOCUS)
-        assertTrue(migratedFocus.content.contains("## 正在跟进\n- 核对签证预约"))
-        assertTrue(migratedFocus.content.contains("## 待办想法\n- 周末整理照片"))
-        assertTrue(focusFile.readText().contains("## 待办想法"))
+        assertTrue(migratedFocus.content.contains("## ${MindMarkdownStructuredCodec.FOCUS_SECTION_ACTIVE}\n- 核对签证预约"))
+        assertTrue(migratedFocus.content.contains("## ${MindMarkdownStructuredCodec.FOCUS_SECTION_SEEDS}\n- 周末整理照片"))
+        assertTrue(focusFile.readText().contains("## ${MindMarkdownStructuredCodec.FOCUS_SECTION_SEEDS}"))
 
         // T3 不可信外部来源允许写入 FOCUS，但严禁写入 MEMORY 与 RAPPORT。
         val t3FocusWrite = MindVaultRepository.upsertSectionItem(

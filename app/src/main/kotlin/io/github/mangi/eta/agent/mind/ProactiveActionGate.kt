@@ -1,5 +1,6 @@
 package io.github.mangi.eta.agent.mind
 
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.mcp.McpCatalogTools
 import io.github.mangi.eta.agent.model.catalog.AgentFileToolCatalog
 import io.github.mangi.eta.agent.model.catalog.AgentMindToolCatalog
@@ -12,6 +13,7 @@ import io.github.mangi.eta.agent.tool.AgentConsolidatedTools
 import io.github.mangi.eta.agent.tool.AgentToolRequirements
 import io.github.mangi.eta.agent.web.WebHttpTransport
 import io.github.mangi.eta.agent.web.WebRequestException
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.mind.PendingActionProposal
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -138,19 +140,19 @@ internal class ProactiveActionGate(
     fun evaluate(toolCall: AgentModelClient.ToolCall): Decision {
         val rawName = toolCall.name.trim()
         if (rawName.isEmpty()) {
-            return Decision.Blocked("UNKNOWN_TOOL", "工具名称不能为空")
+            return Decision.Blocked("UNKNOWN_TOOL", AppStrings.get(R.string.l10n_lit_9554d46231, "工具名称不能为空"))
         }
         val rawArgs = runCatching {
             JSONObject(toolCall.argumentsJson.ifBlank { "{}" })
         }.getOrElse {
-            return Decision.Blocked("INVALID_ARGUMENT", "工具参数不是合法 JSON")
+            return Decision.Blocked("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_0d5c168fd6, "工具参数不是合法 JSON"))
         }
 
         // 1. 凭据失明红线：无论归并或底层名称，一律最高优先级硬拦截。
         if (rawName in CREDENTIAL_BLIND_TOOLS) {
             return Decision.Blocked(
                 code = CODE_CREDENTIAL_BLOCKED,
-                message = "后台主动心智严禁读取短信验证码、Wi-Fi 密码或凭据",
+                message = AppStrings.get(R.string.l10n_lit_4b16bcc5fa, "后台主动心智严禁读取短信验证码、Wi-Fi 密码或凭据"),
             )
         }
 
@@ -161,7 +163,7 @@ internal class ProactiveActionGate(
         ) {
             return Decision.Blocked(
                 code = CODE_RING2_BLOCKED,
-                message = "后台主动心智禁止调用外部 MCP 工具",
+                message = AppStrings.get(R.string.l10n_lit_f145ec4e85, "后台主动心智禁止调用外部 MCP 工具"),
             )
         }
         if (rawName in HARD_BLOCKED_TOP_TOOLS ||
@@ -171,7 +173,7 @@ internal class ProactiveActionGate(
         ) {
             return Decision.Blocked(
                 code = CODE_RING2_BLOCKED,
-                message = "工具 $rawName 在后台主动探索沙箱中被禁止执行",
+                message = AppStrings.get(R.string.l10n_lit_7daddf4c72, "工具 %1\$s 在后台主动探索沙箱中被禁止执行", rawName),
             )
         }
 
@@ -187,13 +189,13 @@ internal class ProactiveActionGate(
         if (effectiveName in CREDENTIAL_BLIND_TOOLS) {
             return Decision.Blocked(
                 code = CODE_CREDENTIAL_BLOCKED,
-                message = "后台主动心智严禁读取短信验证码、Wi-Fi 密码或凭据",
+                message = AppStrings.get(R.string.l10n_lit_4b16bcc5fa, "后台主动心智严禁读取短信验证码、Wi-Fi 密码或凭据"),
             )
         }
         if (effectiveName in HARD_BLOCKED_EFFECTIVE_TOOLS || effectiveName.startsWith("delete_")) {
             return Decision.Blocked(
                 code = CODE_RING2_BLOCKED,
-                message = "动作 $effectiveName 具有不可逆或设备控制副作用，后台主动心智禁止执行",
+                message = AppStrings.get(R.string.l10n_lit_aa50d85a1b, "动作 %1\$s 具有不可逆或设备控制副作用，后台主动心智禁止执行", effectiveName),
             )
         }
 
@@ -214,7 +216,7 @@ internal class ProactiveActionGate(
                 } else {
                     Decision.Blocked(
                         code = CODE_RING2_BLOCKED,
-                        message = "后台主动心智仅允许列出 AppFunctions，禁止自动执行外部应用函数",
+                        message = AppStrings.get(R.string.l10n_lit_aa40717950, "后台主动心智仅允许列出 AppFunctions，禁止自动执行外部应用函数"),
                     )
                 }
             }
@@ -246,7 +248,7 @@ internal class ProactiveActionGate(
                 } else {
                     Decision.Blocked(
                         code = CODE_RING2_BLOCKED,
-                        message = "工具 $rawName 未列入后台主动探索白名单",
+                        message = AppStrings.get(R.string.l10n_lit_be1995f8e9, "工具 %1\$s 未列入后台主动探索白名单", rawName),
                     )
                 }
             }
@@ -291,7 +293,7 @@ internal class ProactiveActionGate(
     ): Decision {
         val rawQuery = rawArgs.optString("query").trim()
         if (rawQuery.isEmpty()) {
-            return Decision.Blocked("INVALID_ARGUMENT", "web_search 缺少 query")
+            return Decision.Blocked("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_8eadf22e47, "web_search 缺少 query"))
         }
         val sanitizedQuery = if (isTainted) {
             sanitizeSearchQuery(rawQuery)
@@ -301,7 +303,7 @@ internal class ProactiveActionGate(
         if (sanitizedQuery.isEmpty()) {
             return Decision.Blocked(
                 code = CODE_EXFILTRATION_BLOCKED,
-                message = "查询词包含敏感个人标识或高熵令牌，已被防外泄门禁拦截",
+                message = AppStrings.get(R.string.l10n_lit_ddb0a7bbc2, "查询词包含敏感个人标识或高熵令牌，已被防外泄门禁拦截"),
             )
         }
         val nextArgs = JSONObject(rawArgs.toString()).put("query", sanitizedQuery)
@@ -332,19 +334,19 @@ internal class ProactiveActionGate(
         if (action in FORBIDDEN_BROWSER_ACTIONS) {
             return Decision.Blocked(
                 code = CODE_RING2_BLOCKED,
-                message = "后台主动探索浏览器处于只读隔离模式，禁止执行 $action 操作",
+                message = AppStrings.get(R.string.l10n_lit_a64bb99c5e, "后台主动探索浏览器处于只读隔离模式，禁止执行 %1\$s 操作", action),
             )
         }
         if (action !in ALLOWED_BROWSER_ACTIONS) {
             return Decision.Blocked(
                 code = CODE_RING2_BLOCKED,
-                message = "后台主动探索浏览器不支持动作：$action",
+                message = AppStrings.get(R.string.l10n_lit_8cf618b7a4, "后台主动探索浏览器不支持动作：%1\$s", action),
             )
         }
         if (action == "click" && isTainted) {
             return Decision.Blocked(
                 code = CODE_EXFILTRATION_BLOCKED,
-                message = "当前探索已接触本机私密上下文，防外泄门禁禁止在网页内执行点击跳转",
+                message = AppStrings.get(R.string.l10n_lit_2dfa64af13, "当前探索已接触本机私密上下文，防外泄门禁禁止在网页内执行点击跳转"),
             )
         }
         if (action == "navigate") {
@@ -356,12 +358,12 @@ internal class ProactiveActionGate(
 
     private fun checkOutboundUrlAllowed(rawUrl: String): Decision.Blocked? {
         if (rawUrl.isEmpty()) {
-            return Decision.Blocked("INVALID_ARGUMENT", "缺少目标 URL")
+            return Decision.Blocked("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_81cc882295, "缺少目标 URL"))
         }
         val normalized = normalizePublicHttpUrl(rawUrl)
             ?: return Decision.Blocked(
                 code = CODE_EXFILTRATION_BLOCKED,
-                message = "后台主动探索仅允许访问公开 HTTP/HTTPS 网页，已拦截非公开或内网地址",
+                message = AppStrings.get(R.string.l10n_lit_7a68bb47cc, "后台主动探索仅允许访问公开 HTTP/HTTPS 网页，已拦截非公开或内网地址"),
             )
         if (!isTainted) return null
         val allowed = normalized.exactKey in allowedUrlKeys
@@ -370,7 +372,7 @@ internal class ProactiveActionGate(
         } else {
             Decision.Blocked(
                 code = CODE_EXFILTRATION_BLOCKED,
-                message = "当前探索已接触本机私密上下文，防外泄门禁仅允许精确访问本轮 web_search 返回的候选网页或用户本人提供的链接",
+                message = AppStrings.get(R.string.l10n_lit_9e2ec3f01d, "当前探索已接触本机私密上下文，防外泄门禁仅允许精确访问本轮 web_search 返回的候选网页或用户本人提供的链接"),
             )
         }
     }
@@ -384,13 +386,13 @@ internal class ProactiveActionGate(
     ): Decision {
         if (rawName == "open_uri") {
             if (!isSafeOpenUri(rawArgs.optString("uri"))) {
-                return Decision.Blocked("INVALID_ARGUMENT", "open_uri 包含不安全或无效的链接协议")
+                return Decision.Blocked("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_50e9ac4ff0, "open_uri 包含不安全或无效的链接协议"))
             }
         }
         if (pendingProposalRef.get() != null) {
             return Decision.Blocked(
                 code = CODE_PROPOSAL_LIMIT_REACHED,
-                message = "单次主动探索仅允许挂起一项待用户确认的动作提案，请直接在回复中说明建议，勿重复调用",
+                message = AppStrings.get(R.string.l10n_lit_bb240f7bdb, "单次主动探索仅允许挂起一项待用户确认的动作提案，请直接在回复中说明建议，勿重复调用"),
             )
         }
         val nowMs = nowMsProvider()
@@ -409,7 +411,7 @@ internal class ProactiveActionGate(
         if (!pendingProposalRef.compareAndSet(null, proposal)) {
             return Decision.Blocked(
                 code = CODE_PROPOSAL_LIMIT_REACHED,
-                message = "单次主动探索仅允许挂起一项待用户确认的动作提案，请直接在回复中说明建议，勿重复调用",
+                message = AppStrings.get(R.string.l10n_lit_bb240f7bdb, "单次主动探索仅允许挂起一项待用户确认的动作提案，请直接在回复中说明建议，勿重复调用"),
             )
         }
         return Decision.QueuedForApproval(
@@ -427,7 +429,7 @@ internal class ProactiveActionGate(
                 .put("dispatch_id", dispatchId)
                 .put("proposal_id", proposal.id)
                 .put("title", proposal.title)
-                .put("message", "该动作已挂起为用户待确认提案，将在主动来信卡片中供用户一键批准执行，请直接在回复中说明建议，勿重复调用")
+                .put("message", AppStrings.get(R.string.l10n_lit_3e8c65e80e, "该动作已挂起为用户待确认提案，将在主动来信卡片中供用户一键批准执行，请直接在回复中说明建议，勿重复调用"))
                 .toString(),
         )
 
@@ -444,17 +446,17 @@ internal class ProactiveActionGate(
                 }
                 .take(40)
             val start = effectiveArgs.optString("start_time").trim().take(32)
-            val title = if (eventTitle.isNotEmpty()) "添加日程 · $eventTitle" else "添加日程"
+            val title = if (eventTitle.isNotEmpty()) AppStrings.get(R.string.l10n_lit_6da53ebb57, "添加日程 · %1\$s", eventTitle) else AppStrings.get(R.string.l10n_lit_bccfe76f69, "添加日程")
             title to listOfNotNull(eventTitle.takeIf(String::isNotEmpty), start.takeIf(String::isNotEmpty)).joinToString(" · ")
         }
         "update_calendar_event" -> {
             val eventTitle = effectiveArgs.optString("title").trim().take(40)
-            val title = if (eventTitle.isNotEmpty()) "更新日程 · $eventTitle" else "更新日程"
+            val title = if (eventTitle.isNotEmpty()) AppStrings.get(R.string.l10n_lit_f07029c42e, "更新日程 · %1\$s", eventTitle) else AppStrings.get(R.string.l10n_lit_6a055db73a, "更新日程")
             title to effectiveArgs.optString("start_time").trim().take(32)
         }
         "create_note" -> {
             val noteTitle = effectiveArgs.optString("title").trim().take(36)
-            val title = if (noteTitle.isNotEmpty()) "新建便签 · $noteTitle" else "新建便签"
+            val title = if (noteTitle.isNotEmpty()) AppStrings.get(R.string.l10n_lit_c603f07dcc, "新建便签 · %1\$s", noteTitle) else AppStrings.get(R.string.l10n_lit_ea0be319d7, "新建便签")
             title to effectiveArgs.optString("content").replace(WHITESPACE_REGEX, " ").trim().take(80)
         }
         "set_alarm", "update_alarm_time", "set_alarm_enabled" -> {
@@ -462,23 +464,23 @@ internal class ProactiveActionGate(
             val m = effectiveArgs.optInt("minute", -1)
             val timeLabel = if (h in 0..23 && m in 0..59) String.format(Locale.US, "%02d:%02d", h, m) else ""
             val label = effectiveArgs.optString("label").trim().take(24)
-            val title = listOfNotNull("设置闹钟", timeLabel.takeIf(String::isNotEmpty)).joinToString(" · ")
+            val title = listOfNotNull(AppStrings.get(R.string.l10n_lit_25ca3c26ac, "设置闹钟"), timeLabel.takeIf(String::isNotEmpty)).joinToString(" · ")
             title to label
         }
         "set_timer" -> {
             val sec = effectiveArgs.optInt("duration_seconds", 0)
             val label = effectiveArgs.optString("label").trim().take(24)
-            val title = if (sec >= 60) "设置计时器 · ${sec / 60} 分钟" else "设置计时器"
+            val title = if (sec >= 60) AppStrings.get(R.string.l10n_lit_ac4f0120f8, "设置计时器 · %1\$d 分钟", sec / 60) else AppStrings.get(R.string.l10n_lit_aee60c11d3, "设置计时器")
             title to label
         }
         else -> {
             if (rawName == "open_uri") {
                 val uri = rawArgs.optString("uri").trim()
                 val host = runCatching { URI(uri).host?.take(48) }.getOrNull().orEmpty()
-                val title = if (host.isNotEmpty()) "打开链接 · $host" else "交由外部应用打开"
+                val title = if (host.isNotEmpty()) AppStrings.get(R.string.l10n_lit_90c3aed06b, "打开链接 · %1\$s", host) else AppStrings.get(R.string.l10n_lit_c458ab5bfd, "交由外部应用打开")
                 title to uri.take(100)
             } else {
-                "执行建议动作" to rawName
+                AppStrings.get(R.string.l10n_lit_9073c33bde, "执行建议动作") to rawName
             }
         }
     }
@@ -530,7 +532,7 @@ internal class ProactiveActionGate(
                 if (isPrivateOrLocalHost(url.host)) {
                     throw WebRequestException(
                         CODE_EXFILTRATION_BLOCKED,
-                        "后台主动探索禁止访问或重定向至内网与本机地址",
+                        AppStrings.get(R.string.l10n_lit_bb7617df39, "后台主动探索禁止访问或重定向至内网与本机地址"),
                     )
                 }
             }
@@ -539,7 +541,7 @@ internal class ProactiveActionGate(
                 if (addresses.isEmpty() || addresses.any(::isRestrictedIpAddress)) {
                     throw WebRequestException(
                         CODE_EXFILTRATION_BLOCKED,
-                        "后台主动探索已拦截指向内网或保留网段的域名解析结果",
+                        AppStrings.get(R.string.l10n_lit_cccea06c4b, "后台主动探索已拦截指向内网或保留网段的域名解析结果"),
                     )
                 }
             }

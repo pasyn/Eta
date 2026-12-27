@@ -1,8 +1,10 @@
 package io.github.mangi.eta.agent.tool.chat
 
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.model.AgentConversationCodec
 import io.github.mangi.eta.agent.model.hasUnsupportedControlCharacter
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
+import io.github.mangi.eta.core.AppStrings
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -194,7 +196,7 @@ internal class ConversationHistoryTool(
                 .put("ok", false)
                 .put("error", ERROR_CONVERSATION_NOT_FOUND)
                 .put("conversation_id", conversationId)
-                .put("message", "未找到指定的历史会话，请确认会话 ID 是否正确或会话是否已被删除。")
+                .put("message", AppStrings.get(R.string.l10n_lit_7014486feb, "未找到指定的历史会话，请确认会话 ID 是否正确或会话是否已被删除。"))
                 .toString(),
         )
 

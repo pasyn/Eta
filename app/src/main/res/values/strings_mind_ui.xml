@@ -86,8 +86,8 @@
     <string name="mind_item_forget_title">Delete Item</string>
     <string name="mind_item_forget_summary">This also clears related reminders and avoids re-extracting it from past chats for 30 days.</string>
     <string name="mind_item_forgotten_notice">Deleted</string>
-    <string name="mind_raw_placeholder_focus"># 主动跟进&#10;&#10;## 正在跟进&#10;- Example: Follow up on expense approval by Friday&#10;&#10;## 近期动态&#10;&#10;## 待办想法</string>
-    <string name="mind_raw_placeholder_rapport"># 提醒偏好&#10;&#10;## 打扰时机&#10;- Reach out only for meaningful updates or schedule conflicts&#10;&#10;## 回复风格&#10;&#10;## 偏好记录</string>
+    <string name="mind_raw_placeholder_focus"># Follow-ups&#10;&#10;## Following Up&#10;- Example: Follow up on expense approval by Friday&#10;&#10;## Recent Updates&#10;&#10;## Ideas for Later</string>
+    <string name="mind_raw_placeholder_rapport"># Reminder Preferences&#10;&#10;## When to Reach Out&#10;- Reach out only for meaningful updates or schedule conflicts&#10;&#10;## Response Style&#10;&#10;## Preference Log</string>
 
     <!-- Raw Markdown & CAS Conflict -->
     <string name="mind_clear_volume_title">Clear %1$s</string>

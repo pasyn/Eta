@@ -1,7 +1,9 @@
 package io.github.mangi.eta.agent.memory
 import io.github.mangi.eta.R
+import io.github.mangi.eta.data.mind.MindMarkdownStructuredCodec
 
 import io.github.mangi.eta.core.AppStrings
+import java.util.Locale
 
 import io.github.mangi.eta.data.repository.AgentMemorySnapshot
 
@@ -68,7 +70,10 @@ internal object AgentMemoryContextBuilder {
     private fun extractCore(content: String): String {
         if (content.isEmpty()) return ""
         val lines = content.split('\n')
-        val start = lines.indexOfFirst { it.trim() in CORE_HEADINGS }
+        val start = lines.indexOfFirst { line ->
+            val heading = line.trim().lowercase(Locale.ROOT)
+            heading in CORE_HEADINGS || heading == "# ${MindMarkdownStructuredCodec.MEMORY_SECTION_CORE.lowercase(Locale.ROOT)}"
+        }
         if (start < 0) return ""
         val end = ((start + 1) until lines.size)
             .firstOrNull { index -> lines[index].startsWith("# ") }

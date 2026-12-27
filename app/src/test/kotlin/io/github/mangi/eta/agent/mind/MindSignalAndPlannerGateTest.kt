@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.mind
 
+import io.github.mangi.eta.R
+
 import android.content.Context
 import io.github.mangi.eta.agent.model.AgentAssistantBlock
 import io.github.mangi.eta.agent.model.AgentMessage
@@ -136,7 +138,7 @@ class MindSignalAndPlannerGateTest {
         assertEquals(3, single.count)
         assertTrue(single.summary.contains("MU5101"))
         assertTrue(single.summary.contains("19:40"))
-        assertTrue(single.summary.contains("另有 1 条同应用通知已折叠"))
+        assertTrue(single.summary.contains(RuntimeEnvironment.getApplication().getString(R.string.l10n_lit_6732ed6576, 1)))
         assertFalse(single.summary.contains("492817"))
     }
 

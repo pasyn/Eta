@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.ui.app.LocalAppearanceSettings
 import io.github.mangi.eta.ui.components.EtaMonospace
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
@@ -241,7 +243,10 @@ private fun SkillInvocationDetailSheet(
                         }
                         Text(
                             text = displaySkill.description.ifBlank {
-                                "本次发送已显式加载该技能，并在用户消息侧按安全预算展开执行。"
+                                AppStrings.get(
+                                    R.string.l10n_lit_127e7e19dc,
+                                    "本次发送已显式加载该技能，并在用户消息侧按安全预算展开执行。",
+                                )
                             },
                             style = MiuixTheme.textStyles.body2.copy(
                                 lineHeight = 20.sp,
@@ -257,8 +262,8 @@ private fun SkillInvocationDetailSheet(
 }
 
 private fun resolveSkillSourceLabel(source: String): String = when (source.trim().lowercase()) {
-    "builtin", "system" -> "来源 · 内置技能"
-    "project", "workspace" -> "来源 · 项目技能"
-    "user", "" -> "来源 · 已安装技能"
-    else -> "来源 · $source"
+    "builtin", "system" -> AppStrings.get(R.string.l10n_lit_680e2721ea, "来源 · 内置技能")
+    "project", "workspace" -> AppStrings.get(R.string.l10n_lit_2e04159bed, "来源 · 项目技能")
+    "user", "" -> AppStrings.get(R.string.l10n_lit_f122c2c596, "来源 · 已安装技能")
+    else -> AppStrings.get(R.string.l10n_lit_01fedb5dd2, "来源 · %1\$s", source)
 }

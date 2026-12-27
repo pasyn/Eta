@@ -1,5 +1,9 @@
 package io.github.mangi.eta.data.mind
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
+import java.util.Locale
+
 /**
  * 面向透明心智卷宗的纯函数 Markdown 结构化编解码器。
  *
@@ -7,56 +11,132 @@ package io.github.mangi.eta.data.mind
  * 支持按行号与原文校验删除/替换单条、向指定章节受控合入或原位取代条目，绝不破坏用户自定义章节与排版。
  */
 internal object MindMarkdownStructuredCodec {
-    const val MEMORY_SECTION_CORE = "核心记忆"
+    val MEMORY_SECTION_CORE: String
+        get() = AppStrings.get(R.string.mind_section_core_memory, "核心记忆")
 
-    const val FOCUS_DOCUMENT_TITLE = "主动跟进"
-    const val FOCUS_SECTION_ACTIVE = "正在跟进"
-    const val FOCUS_SECTION_CONTEXT = "近期动态"
-    const val FOCUS_SECTION_SEEDS = "待办想法"
+    val FOCUS_DOCUMENT_TITLE: String
+        get() = AppStrings.get(R.string.mind_tab_focus, "主动跟进")
+    val FOCUS_SECTION_ACTIVE: String
+        get() = AppStrings.get(R.string.mind_section_active, "正在跟进")
+    val FOCUS_SECTION_CONTEXT: String
+        get() = AppStrings.get(R.string.mind_section_recent, "近期动态")
+    val FOCUS_SECTION_SEEDS: String
+        get() = AppStrings.get(R.string.mind_section_seeds, "待办想法")
 
-    const val RAPPORT_DOCUMENT_TITLE = "提醒偏好"
-    const val RAPPORT_SECTION_BOUNDARIES = "打扰时机"
-    const val RAPPORT_SECTION_STYLE = "回复风格"
-    const val RAPPORT_SECTION_CALIBRATION = "偏好记录"
+    val RAPPORT_DOCUMENT_TITLE: String
+        get() = AppStrings.get(R.string.mind_tab_rapport, "提醒偏好")
+    val RAPPORT_SECTION_BOUNDARIES: String
+        get() = AppStrings.get(R.string.mind_section_boundaries, "打扰时机")
+    val RAPPORT_SECTION_STYLE: String
+        get() = AppStrings.get(R.string.mind_section_style, "回复风格")
+    val RAPPORT_SECTION_CALIBRATION: String
+        get() = AppStrings.get(R.string.mind_section_calibration, "偏好记录")
 
-    private val LEGACY_HEADING_ALIASES: Map<String, String> = mapOf(
-        "正在关注" to FOCUS_DOCUMENT_TITLE,
-        "活跃课题" to FOCUS_SECTION_ACTIVE,
-        "关注事项" to FOCUS_SECTION_ACTIVE,
-        "近期脉络" to FOCUS_SECTION_CONTEXT,
-        "搁置种子" to FOCUS_SECTION_SEEDS,
-        "搁置想法" to FOCUS_SECTION_SEEDS,
-        "相处分寸" to RAPPORT_DOCUMENT_TITLE,
-        "主动开口与静默边界" to RAPPORT_SECTION_BOUNDARIES,
-        "研究与汇报风格" to RAPPORT_SECTION_STYLE,
-        "近期反馈校准" to RAPPORT_SECTION_CALIBRATION,
+    private fun headingAliases(): Map<String, String> {
+        fun canonicalKey(raw: String): String = raw.lowercase(Locale.ROOT)
+        return buildMap {
+            fun add(target: String, vararg aliases: String) {
+                aliases.forEach { alias -> put(canonicalKey(alias), target) }
+            }
+            add(
+                MEMORY_SECTION_CORE,
+                "核心记忆", "核心記憶", "Core Memory",
+            )
+            add(
+                FOCUS_DOCUMENT_TITLE,
+                "主动跟进", "主動跟進", "正在关注", "正在關注", "Follow-ups", "Follow Ups",
+            )
+            add(
+                FOCUS_SECTION_ACTIVE,
+                "正在跟进", "正在跟進", "活跃课题", "活躍課題", "关注事项", "關注事項",
+                "Following Up",
+            )
+            add(
+                FOCUS_SECTION_CONTEXT,
+                "近期动态", "近期動態", "近期脉络", "近期脈絡", "Recent Updates",
+            )
+            add(
+                FOCUS_SECTION_SEEDS,
+                "待办想法", "待辦想法", "搁置种子", "擱置種子", "搁置想法", "擱置想法",
+                "Ideas for Later",
+            )
+            add(
+                RAPPORT_DOCUMENT_TITLE,
+                "提醒偏好", "相处分寸", "相處分寸", "Reminder Preferences", "Preferences",
+            )
+            add(
+                RAPPORT_SECTION_BOUNDARIES,
+                "打扰时机", "打擾時機", "主动开口与静默边界", "主動開口與靜默邊界",
+                "When to Reach Out",
+            )
+            add(
+                RAPPORT_SECTION_STYLE,
+                "回复风格", "回覆風格", "研究与汇报风格", "研究與匯報風格",
+                "Response Style",
+            )
+            add(
+                RAPPORT_SECTION_CALIBRATION,
+                "偏好记录", "偏好記錄", "近期反馈校准", "近期反饋校準",
+                "Preference Log",
+            )
+        }
+    }
+
+    private fun defaultRapportBullets(): List<String> = listOf(
+        "- " + AppStrings.get(R.string.l10n_lit_96c93fbf66, "有新进展、时间冲突或实用发现时再主动提醒，平时保持安静。"),
+        "- " + AppStrings.get(R.string.l10n_lit_beadac99e7, "夜间休息或忙碌时先放在首页卡片里，不发系统通知打扰。"),
+        "- " + AppStrings.get(R.string.l10n_lit_b00147e01c, "直接先说结论，区分已确认的事实和网上的参考信息，对比方案时附上依据。"),
     )
 
-    private val LEGACY_DEFAULT_RAPPORT_LINES: Map<String, String> = mapOf(
-        "- 仅在已核实存在实质新进展、现实冲突或高价值解法时主动开口；无增量变化保持静默。" to
-            "- 有新进展、时间冲突或实用发现时再主动提醒，平时保持安静。",
-        "- 夜间休息与高频专注时段优先将结论沉淀为首页留笺与研究简报，不发普通通知打断。" to
-            "- 夜间休息或忙碌时先放在首页卡片里，不发系统通知打扰。",
-        "- 结论前置，区分本机已核实事实与外部检索参考，涉及技术或方案对比时附具体依据。" to
-            "- 直接先说结论，区分已确认的事实和网上的参考信息，对比方案时附上依据。",
-    )
+    private fun legacyDefaultRapportLines(): Map<String, String> {
+        val current = defaultRapportBullets()
+        return buildMap {
+            fun add(index: Int, vararg known: String) {
+                known.forEach { line -> put(line.trim(), current[index]) }
+            }
+            add(
+                0,
+                "- 仅在已核实存在实质新进展、现实冲突或高价值解法时主动开口；无增量变化保持静默。",
+                "- 有新进展、时间冲突或实用发现时再主动提醒，平时保持安静。",
+                "- 有新進展、時間衝突或實用發現時再主動提醒，平時保持安靜。",
+                "- Reach out only for meaningful progress, schedule conflicts, or genuinely useful findings; stay quiet otherwise.",
+            )
+            add(
+                1,
+                "- 夜间休息与高频专注时段优先将结论沉淀为首页留笺与研究简报，不发普通通知打断。",
+                "- 夜间休息或忙碌时先放在首页卡片里，不发系统通知打扰。",
+                "- 夜間休息或忙碌時先放在首頁卡片裡，不發系統通知打擾。",
+                "- During rest hours or busy focus periods, save findings to the Home page and research notes instead of sending system notifications.",
+            )
+            add(
+                2,
+                "- 结论前置，区分本机已核实事实与外部检索参考，涉及技术或方案对比时附具体依据。",
+                "- 直接先说结论，区分已确认的事实和网上的参考信息，对比方案时附上依据。",
+                "- 直接先說結論，區分已確認的事實和網上的參考資訊，對比方案時附上依據。",
+                "- Lead with conclusions and separate verified on-device facts from external references; include concrete evidence for technical or option comparisons.",
+            )
+        }
+    }
 
     fun canonicalizeSectionTitle(raw: String): String {
         val normalized = normalizeHeadingTitle(raw)
-        return LEGACY_HEADING_ALIASES[normalized] ?: normalized
+        if (normalized.isEmpty()) return normalized
+        return headingAliases()[normalized.lowercase(Locale.ROOT)] ?: normalized
     }
 
-    val FOCUS_CANONICAL_SECTIONS: List<String> = listOf(
-        FOCUS_SECTION_ACTIVE,
-        FOCUS_SECTION_CONTEXT,
-        FOCUS_SECTION_SEEDS,
-    )
+    val FOCUS_CANONICAL_SECTIONS: List<String>
+        get() = listOf(
+            FOCUS_SECTION_ACTIVE,
+            FOCUS_SECTION_CONTEXT,
+            FOCUS_SECTION_SEEDS,
+        )
 
-    val RAPPORT_CANONICAL_SECTIONS: List<String> = listOf(
-        RAPPORT_SECTION_BOUNDARIES,
-        RAPPORT_SECTION_STYLE,
-        RAPPORT_SECTION_CALIBRATION,
-    )
+    val RAPPORT_CANONICAL_SECTIONS: List<String>
+        get() = listOf(
+            RAPPORT_SECTION_BOUNDARIES,
+            RAPPORT_SECTION_STYLE,
+            RAPPORT_SECTION_CALIBRATION,
+        )
 
     data class MindSectionItem(
         val sectionTitle: String,
@@ -144,14 +224,15 @@ internal object MindMarkdownStructuredCodec {
     }
 
     fun defaultRapportSkeleton(): String = buildString {
+        val bullets = defaultRapportBullets()
         appendLine("# $RAPPORT_DOCUMENT_TITLE")
         appendLine()
         appendLine("## $RAPPORT_SECTION_BOUNDARIES")
-        appendLine("- 有新进展、时间冲突或实用发现时再主动提醒，平时保持安静。")
-        appendLine("- 夜间休息或忙碌时先放在首页卡片里，不发系统通知打扰。")
+        appendLine(bullets[0])
+        appendLine(bullets[1])
         appendLine()
         appendLine("## $RAPPORT_SECTION_STYLE")
-        appendLine("- 直接先说结论，区分已确认的事实和网上的参考信息，对比方案时附上依据。")
+        appendLine(bullets[2])
         appendLine()
         append("## $RAPPORT_SECTION_CALIBRATION")
     }
@@ -163,6 +244,11 @@ internal object MindMarkdownStructuredCodec {
         if (volume == MindVolume.MEMORY || markdown.isEmpty()) return markdown
         val normalized = normalizeLineEndings(markdown)
         val lines = normalized.split('\n')
+        val legacyRapportDefaults = if (volume == MindVolume.RAPPORT) {
+            legacyDefaultRapportLines()
+        } else {
+            emptyMap()
+        }
         var fence: FenceState? = null
         var changed = false
         val migratedLines = lines.map { line ->
@@ -178,15 +264,16 @@ internal object MindMarkdownStructuredCodec {
             }
             val heading = parseHeading(line)
             if (heading != null) {
-                val mappedTitle = LEGACY_HEADING_ALIASES[heading.second]
-                if (mappedTitle != null && mappedTitle != heading.second) {
+                val mappedTitle = canonicalizeSectionTitle(heading.second)
+                if (mappedTitle != heading.second) {
                     changed = true
                     return@map "${"#".repeat(heading.first)} $mappedTitle"
                 }
             }
             if (volume == MindVolume.RAPPORT) {
-                val replacedBullet = LEGACY_DEFAULT_RAPPORT_LINES[line.trim()]
-                if (replacedBullet != null) {
+                val trimmedLine = line.trim()
+                val replacedBullet = legacyRapportDefaults[trimmedLine]
+                if (replacedBullet != null && replacedBullet != trimmedLine) {
                     changed = true
                     return@map replacedBullet
                 }
@@ -499,9 +586,9 @@ internal object MindMarkdownStructuredCodec {
         headingLevel: Int = 2,
         createSectionIfMissing: Boolean = true,
     ): SectionPatchResult {
-        require(headingLevel in 1..2) { "headingLevel 仅支持 1 或 2" }
+        require(headingLevel in 1..2) { AppStrings.get(R.string.l10n_lit_7b604e43a1, "headingLevel 仅支持 1 或 2") }
         val cleanTitle = normalizeHeadingTitle(sectionTitle)
-        require(cleanTitle.isNotEmpty()) { "sectionTitle 不能为空" }
+        require(cleanTitle.isNotEmpty()) { AppStrings.get(R.string.l10n_lit_58315c528e, "sectionTitle 不能为空") }
         val cleanItem = stripLeadingBullet(newItemText.trim())
         if (cleanItem.isEmpty()) {
             return SectionPatchResult(content = normalizeLineEndings(markdown), changed = false)
@@ -700,7 +787,7 @@ internal object MindMarkdownStructuredCodec {
         if (lines.isEmpty() || startLine < 1 || endLine < startLine || endLine > lines.size) {
             throw MindVaultException(
                 code = "MIND_RANGE_INVALID",
-                message = "心智文档行范围无效，请刷新后重试",
+                message = AppStrings.get(R.string.l10n_lit_b0dc7249d9, "心智文档行范围无效，请刷新后重试"),
             )
         }
     }
@@ -722,7 +809,7 @@ internal object MindMarkdownStructuredCodec {
         if (!matches) {
             throw MindVaultException(
                 code = "MIND_ITEM_MISMATCH",
-                message = "目标条目内容已发生变化，请刷新后重试",
+                message = AppStrings.get(R.string.l10n_lit_0ae841d4a5, "目标条目内容已发生变化，请刷新后重试"),
             )
         }
     }

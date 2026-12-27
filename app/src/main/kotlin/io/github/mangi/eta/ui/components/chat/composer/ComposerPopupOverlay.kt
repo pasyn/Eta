@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.ui.components.EtaMonospace
 import io.github.mangi.eta.ui.components.pane.rememberGlassShadowOutsets
 import io.github.mangi.eta.ui.components.rememberDrawPhasePulse
@@ -295,7 +297,7 @@ private fun ComposerSubpageHeader(
         ) {
             Icon(
                 painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward),
-                contentDescription = "返回",
+                contentDescription = AppStrings.get(R.string.l10n_lit_11d0241540, "返回"),
                 modifier = Modifier.size(16.dp),
                 tint = colors.onSurfaceVariantActions,
             )
@@ -344,7 +346,7 @@ private fun ComposerBreadcrumbBar(
         ) {
             Icon(
                 painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronBackward),
-                contentDescription = "返回上级",
+                contentDescription = AppStrings.get(R.string.l10n_lit_f31bbc6907, "返回上级"),
                 modifier = Modifier.size(15.dp),
                 tint = colors.onSurfaceVariantActions,
             )
@@ -661,7 +663,11 @@ private fun ComposerSuggestionRow(
                 ) {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward),
-                        contentDescription = if (item.kind == ComposerItemKind.MCP_SERVER) "查看工具" else "进入目录",
+                        contentDescription = if (item.kind == ComposerItemKind.MCP_SERVER) {
+                            AppStrings.get(R.string.l10n_lit_8b9645e758, "查看工具")
+                        } else {
+                            AppStrings.get(R.string.l10n_lit_03a071cf61, "进入目录")
+                        },
                         modifier = Modifier.size(14.dp),
                         tint = colors.onSurfaceVariantActions,
                     )
@@ -781,9 +787,9 @@ private fun ComposerSkeletonRows() {
 @Composable
 private fun ComposerEmptyHint(triggerKind: ComposerTriggerKind?) {
     val text = when (triggerKind) {
-        ComposerTriggerKind.SLASH -> "没有匹配的命令或技能"
-        ComposerTriggerKind.AT -> "没有匹配的上下文引用"
-        null -> "没有匹配结果"
+        ComposerTriggerKind.SLASH -> AppStrings.get(R.string.l10n_lit_5d42cbc356, "没有匹配的命令或技能")
+        ComposerTriggerKind.AT -> AppStrings.get(R.string.l10n_lit_2b05938378, "没有匹配的上下文引用")
+        null -> AppStrings.get(R.string.l10n_lit_a5c9672e0e, "没有匹配结果")
     }
     Box(
         modifier = Modifier

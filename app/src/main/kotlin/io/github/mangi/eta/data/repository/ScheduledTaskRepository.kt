@@ -43,7 +43,7 @@ internal object ScheduledTaskRepository {
 
     private fun database(context: Context? = null): EtaDatabase {
         val ctx = context?.applicationContext ?: appContext
-            ?: error("ScheduledTaskRepository 未初始化")
+            ?: error(AppStrings.get(R.string.l10n_lit_964419eb98, "ScheduledTaskRepository 未初始化"))
         return EtaDatabase.get(ctx)
     }
 

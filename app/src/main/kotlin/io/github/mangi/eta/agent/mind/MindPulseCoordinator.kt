@@ -225,32 +225,32 @@ object MindPulseCoordinator {
     suspend fun approvePendingAction(context: Context, dispatchId: String): Result<String> =
         withContext(Dispatchers.IO) {
             if (dispatchId.isBlank()) {
-                return@withContext Result.failure(IllegalArgumentException("来信标识不能为空"))
+                return@withContext Result.failure(IllegalArgumentException(AppStrings.get(R.string.l10n_lit_2dc159f55a, "来信标识不能为空")))
             }
             approveMutex.withLock {
                 val appContext = context.applicationContext
                 val dao = EtaDatabase.get(appContext).mindDao()
                 val entity = dao.getDispatch(dispatchId)
-                    ?: return@withLock Result.failure(IllegalStateException("未找到对应的主动来信"))
+                    ?: return@withLock Result.failure(IllegalStateException(AppStrings.get(R.string.l10n_lit_a2dc8369e6, "未找到对应的主动来信")))
                 val proposal = PendingActionProposal.decodeOrNull(entity.pendingActionJson)
-                    ?: return@withLock Result.failure(IllegalStateException("当前来信不包含待确认动作"))
+                    ?: return@withLock Result.failure(IllegalStateException(AppStrings.get(R.string.l10n_lit_063edc64c9, "当前来信不包含待确认动作")))
 
                 if (proposal.status == PendingActionProposal.STATUS_EXECUTED) {
-                    return@withLock Result.success("该动作已执行完成")
+                    return@withLock Result.success(AppStrings.get(R.string.l10n_lit_9487feb986, "该动作已执行完成"))
                 }
                 if (proposal.status != PendingActionProposal.STATUS_PENDING &&
                     proposal.status != PendingActionProposal.STATUS_FAILED
                 ) {
-                    return@withLock Result.failure(IllegalStateException("该动作提案已关闭，请在对话中重新发起"))
+                    return@withLock Result.failure(IllegalStateException(AppStrings.get(R.string.l10n_lit_4fb4fa2a1a, "该动作提案已关闭，请在对话中重新发起")))
                 }
                 val nowMs = System.currentTimeMillis()
                 if (proposal.expiresAtMs != null && nowMs > proposal.expiresAtMs) {
                     val expired = proposal.copy(status = PendingActionProposal.STATUS_EXPIRED)
                     dao.updatePendingActionJson(dispatchId, expired.encode(), nowMs)
-                    return@withLock Result.failure(IllegalStateException("该动作提案已过期，请在对话中重新发起"))
+                    return@withLock Result.failure(IllegalStateException(AppStrings.get(R.string.l10n_lit_09809921cc, "该动作提案已过期，请在对话中重新发起")))
                 }
                 if (!isAllowedRing1Proposal(proposal)) {
-                    return@withLock Result.failure(SecurityException("该动作不在允许一键批准的安全白名单内"))
+                    return@withLock Result.failure(SecurityException(AppStrings.get(R.string.l10n_lit_e138e489fd, "该动作不在允许一键批准的安全白名单内")))
                 }
 
                 val executionResult = executeApprovedProposal(appContext, proposal)
@@ -259,11 +259,11 @@ object MindPulseCoordinator {
                 if (succeeded) {
                     val executed = proposal.copy(status = PendingActionProposal.STATUS_EXECUTED)
                     dao.updatePendingActionJson(dispatchId, executed.encode(), nowMs)
-                    Result.success("已执行：${proposal.title}")
+                    Result.success(AppStrings.get(R.string.l10n_lit_a3f2f25b76, "已执行：%1\$s", proposal.title))
                 } else {
                     val failed = proposal.copy(status = PendingActionProposal.STATUS_FAILED)
                     dao.updatePendingActionJson(dispatchId, failed.encode(), nowMs)
-                    val message = json?.optString("message")?.takeIf { it.isNotBlank() } ?: "执行未成功"
+                    val message = json?.optString("message")?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.l10n_lit_0020d55929, "执行未成功")
                     Result.failure(IllegalStateException(message))
                 }
             }
@@ -427,7 +427,7 @@ object MindPulseCoordinator {
         title: String,
     ) {
         val cleanLabel = title.trim().ifBlank { topicKey }.take(36)
-        val ruleText = "对「$cleanLabel」（$topicKey）方向保持静默，非用户主动问及不再推送提醒。"
+        val ruleText = AppStrings.get(R.string.l10n_lit_9dcacee1ef, "对「%1\$s」（%2\$s）方向保持静默，非用户主动问及不再推送提醒。", cleanLabel, topicKey)
         runCatching {
             MindVaultRepository.upsertSectionItem(
                 context = appContext,

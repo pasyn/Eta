@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.web
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
@@ -52,7 +54,7 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
     private val activeCalls = ConcurrentHashMap.newKeySet<Call>()
 
     fun ensureActive() {
-        if (closed.get() || Thread.currentThread().isInterrupted) throw WebRequestException("WEB_CANCELLED", "网页请求已取消")
+        if (closed.get() || Thread.currentThread().isInterrupted) throw WebRequestException("WEB_CANCELLED", AppStrings.get(R.string.l10n_lit_17f95a2590, "网页请求已取消"))
     }
 
     fun get(rawUrl: String, maxBytes: Int = MAX_RESPONSE_BYTES): WebHttpResponse =
@@ -69,7 +71,7 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
         require(maxBytes in 1..MAX_RESPONSE_BYTES)
         val normalizedMethod = method.trim().uppercase(Locale.ROOT)
         if (normalizedMethod != "GET" && normalizedMethod != "POST") {
-            throw WebRequestException("INVALID_ARGUMENT", "仅支持 GET 或 POST 请求方式")
+            throw WebRequestException("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_f0093607c7, "仅支持 GET 或 POST 请求方式"))
         }
         val initial = validateUrl(rawUrl)
         var url = initial
@@ -80,9 +82,9 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
             ensureActive()
             threadOutboundGuard.get()?.validateUrl(url)
-            if (!visited.add("$currentMethod:${url}")) throw WebRequestException("WEB_REDIRECT_LOOP", "网页重定向形成循环")
+            if (!visited.add("$currentMethod:${url}")) throw WebRequestException("WEB_REDIRECT_LOOP", AppStrings.get(R.string.l10n_lit_9fcca28a79, "网页重定向形成循环"))
             val remaining = deadline - System.nanoTime()
-            if (remaining <= 0) throw WebRequestException("WEB_TIMEOUT", "网页请求超时")
+            if (remaining <= 0) throw WebRequestException("WEB_TIMEOUT", AppStrings.get(R.string.l10n_lit_f185a0bc12, "网页请求超时"))
             val sameOrigin = url.scheme == initial.scheme && url.host == initial.host && url.port == initial.port
             val requestBuilder = Request.Builder().url(url)
                 .header("User-Agent", DEFAULT_USER_AGENT)
@@ -110,11 +112,11 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
                 call.execute().use { response ->
                     ensureActive()
                     if (response.code in REDIRECT_STATUS) {
-                        if (redirectCount == MAX_REDIRECTS) throw WebRequestException("WEB_REDIRECT_LIMIT", "网页重定向次数超过限制")
+                        if (redirectCount == MAX_REDIRECTS) throw WebRequestException("WEB_REDIRECT_LIMIT", AppStrings.get(R.string.l10n_lit_9635ffe7d5, "网页重定向次数超过限制"))
                         val location = response.header("Location")
-                            ?: throw WebRequestException("WEB_REDIRECT_INVALID", "网页重定向缺少目标地址")
+                            ?: throw WebRequestException("WEB_REDIRECT_INVALID", AppStrings.get(R.string.l10n_lit_552f2d8d0f, "网页重定向缺少目标地址"))
                         val resolved = url.resolve(location)
-                            ?: throw WebRequestException("WEB_REDIRECT_INVALID", "网页重定向地址无效")
+                            ?: throw WebRequestException("WEB_REDIRECT_INVALID", AppStrings.get(R.string.l10n_lit_0f71d4681f, "网页重定向地址无效"))
                         url = validateUrl(resolved.toString())
                         if (response.code in setOf(301, 302, 303) && currentMethod == "POST") {
                             currentMethod = "GET"
@@ -150,18 +152,18 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
                 throw failure
             } catch (_: InterruptedIOException) {
                 ensureActive()
-                throw WebRequestException("WEB_TIMEOUT", "网页连接或读取超时")
+                throw WebRequestException("WEB_TIMEOUT", AppStrings.get(R.string.l10n_lit_38d64f0583, "网页连接或读取超时"))
             } catch (_: ProtocolException) {
                 ensureActive()
-                throw WebRequestException("WEB_PROTOCOL_ERROR", "服务器返回了无法处理的 HTTP 响应")
+                throw WebRequestException("WEB_PROTOCOL_ERROR", AppStrings.get(R.string.l10n_lit_67fad96d3c, "服务器返回了无法处理的 HTTP 响应"))
             } catch (_: IOException) {
                 ensureActive()
-                throw WebRequestException("WEB_NETWORK_ERROR", "无法完成网页请求，请检查网络、证书及相关网络授权")
+                throw WebRequestException("WEB_NETWORK_ERROR", AppStrings.get(R.string.l10n_lit_918f27b0e6, "无法完成网页请求，请检查网络、证书及相关网络授权"))
             } finally {
                 activeCalls -= call
             }
         }
-        throw WebRequestException("WEB_REDIRECT_LIMIT", "网页重定向次数超过限制")
+        throw WebRequestException("WEB_REDIRECT_LIMIT", AppStrings.get(R.string.l10n_lit_9635ffe7d5, "网页重定向次数超过限制"))
     }
 
     override fun close() {
@@ -200,14 +202,14 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
 
         fun validateUrl(raw: String): HttpUrl {
             if (raw.isBlank() || raw.length > 8192 || raw.any { it.isISOControl() }) {
-                throw WebRequestException("INVALID_URL", "网址为空、过长或包含无效字符")
+                throw WebRequestException("INVALID_URL", AppStrings.get(R.string.l10n_lit_1da29baada, "网址为空、过长或包含无效字符"))
             }
-            val url = raw.toHttpUrlOrNull() ?: throw WebRequestException("INVALID_URL", "只支持完整的 HTTP(S) 网址")
+            val url = raw.toHttpUrlOrNull() ?: throw WebRequestException("INVALID_URL", AppStrings.get(R.string.l10n_lit_6b1fa116e8, "只支持完整的 HTTP(S) 网址"))
             if (url.username.isNotEmpty() || url.password.isNotEmpty()) {
-                throw WebRequestException("URL_CREDENTIALS_UNSUPPORTED", "此工具不接受包含用户名或密码的网址")
+                throw WebRequestException("URL_CREDENTIALS_UNSUPPORTED", AppStrings.get(R.string.l10n_lit_3267df2ac4, "此工具不接受包含用户名或密码的网址"))
             }
             return url.newBuilder().fragment(null).build().also {
-                if (it.toString().length > 8192) throw WebRequestException("INVALID_URL", "编码后的网址超过长度限制")
+                if (it.toString().length > 8192) throw WebRequestException("INVALID_URL", AppStrings.get(R.string.l10n_lit_0a1fbc9957, "编码后的网址超过长度限制"))
             }
         }
 
@@ -216,7 +218,7 @@ internal class WebHttpTransport(baseClient: OkHttpClient) : Closeable {
                 name.any { it.isISOControl() || it == ':' || it.isWhitespace() } ||
                 value.any { it == '\r' || it == '\n' || it == '\u0000' }
             ) {
-                throw WebRequestException("INVALID_ARGUMENT", "请求头名称或值包含无效字符")
+                throw WebRequestException("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_3d38604130, "请求头名称或值包含无效字符"))
             }
         }
 

@@ -304,13 +304,13 @@ internal object MindDeepResearchRunner {
             .atZone(ZoneId.systemDefault())
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm (EEEE) VV", Locale.CHINA))
         return buildString {
-            appendLine("[后台自主深研任务 · 用户尚未开口，你将作为深思熟虑的个人幕僚先开口汇报]")
-            appendLine("当前时间：$nowStr")
-            appendLine("课题标识：${candidate.topicKey}")
-            appendLine("课题标题：${candidate.title}")
-            appendLine("触发缘起：${candidate.originSummary}")
+            appendLine(AppStrings.get(R.string.l10n_lit_bcc5e88891, "[后台自主深研任务 · 用户尚未开口，你将作为深思熟虑的个人幕僚先开口汇报]"))
+            appendLine(AppStrings.get(R.string.l10n_lit_61d01be751, "当前时间：%1\$s", nowStr))
+            appendLine(AppStrings.get(R.string.l10n_lit_1597ad850d, "课题标识：%1\$s", candidate.topicKey))
+            appendLine(AppStrings.get(R.string.l10n_lit_c187c84907, "课题标题：%1\$s", candidate.title))
+            appendLine(AppStrings.get(R.string.l10n_lit_0f17002629, "触发缘起：%1\$s", candidate.originSummary))
             appendLine()
-            appendLine("核实目标：")
+            appendLine(AppStrings.get(R.string.l10n_lit_d10c36f0d3, "核实目标："))
             appendLine(candidate.question)
             appendLine()
             if (rapportExcerpt.isNotBlank()) {
@@ -319,12 +319,12 @@ internal object MindDeepResearchRunner {
                 appendLine("</user_rapport_preferences>")
                 appendLine()
             }
-            appendLine("执行与先开口规范：")
-            appendLine("1. 优先并行调用只读工具（web_search / fetch_url / 日历 / 个人检索 / mind_read）交叉核实事实，不猜测、不编造。")
-            appendLine("2. 若查证包含多条资料、对比分析或参考链接，先调用 mind_write_brief(slug=\"${candidate.topicKey}\", ...) 沉淀完整 Markdown 研究简报，再在开场白中给出精炼结论。")
-            appendLine("3. 若需帮用户创建日程、便签或闹钟，直接调用对应工具一次，系统会自动挂起为待用户一键批准的提案卡片。")
-            appendLine("4. 若核实后发现并无实质新进展、误报或无需打扰用户，请只输出 $SILENT_SKIP_MARKER，不要凑字数寒暄。")
-            appendLine("5. 确有价值时，直接以自然、克制、真诚的第一人称幕僚口吻向用户先开口（2~4 个简短自然段，结论前置，省去“你好/打扰了”等套话）。")
+            appendLine(AppStrings.get(R.string.l10n_lit_a4580ba06f, "执行与先开口规范："))
+            appendLine(AppStrings.get(R.string.l10n_lit_594a4c2323, "1. 优先并行调用只读工具（web_search / fetch_url / 日历 / 个人检索 / mind_read）交叉核实事实，不猜测、不编造。"))
+            appendLine(AppStrings.get(R.string.l10n_lit_a0ec43efd8, "2. 若查证包含多条资料、对比分析或参考链接，先调用 mind_write_brief(slug=\"%1\$s\", ...) 沉淀完整 Markdown 研究简报，再在开场白中给出精炼结论。", candidate.topicKey))
+            appendLine(AppStrings.get(R.string.l10n_lit_586c2ed724, "3. 若需帮用户创建日程、便签或闹钟，直接调用对应工具一次，系统会自动挂起为待用户一键批准的提案卡片。"))
+            appendLine(AppStrings.get(R.string.l10n_lit_49e5e10740, "4. 若核实后发现并无实质新进展、误报或无需打扰用户，请只输出 %1\$s，不要凑字数寒暄。", SILENT_SKIP_MARKER))
+            appendLine(AppStrings.get(R.string.l10n_lit_4d851346f6, "5. 确有价值时，直接以自然、克制、真诚的第一人称幕僚口吻向用户先开口（2~4 个简短自然段，结论前置，省去“你好/打扰了”等套话）。"))
         }
     }
 

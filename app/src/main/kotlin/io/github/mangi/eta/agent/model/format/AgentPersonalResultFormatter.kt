@@ -303,29 +303,29 @@ internal object AgentPersonalResultFormatter {
     }
 
     private fun formatMemoryWritePreview(toolName: String, args: JSONObject): String? {
-        val targetTag = if (toolName.startsWith("character_")) "剧情记忆" else "MEMORY.md"
+        val targetTag = if (toolName.startsWith("character_")) AppStrings.get(R.string.character_memory_title, "剧情记忆") else "MEMORY.md"
         val mode = args.optString("mode").trim().lowercase(Locale.ROOT)
         if (mode == "clear") {
-            return "[$targetTag]\n- 清空全部记忆内容"
+            return AppStrings.get(R.string.l10n_lit_e64ec3dcd2, "[%1\$s]\n- 清空全部记忆内容", targetTag)
         }
         val content = args.optString("content").trim()
         if (mode == "append") {
             if (content.isEmpty()) return null
             val body = prefixPreviewLines(content, "+ ")
-            return "[$targetTag · 追加]\n$body"
+            return AppStrings.get(R.string.l10n_lit_bdda46af4a, "[%1\$s · 追加]\n%2\$s", targetTag, body)
         }
         val startLine = args.optInt("start_line", -1)
         val endLine = args.optInt("end_line", -1)
         val rangeLabel = if (startLine > 0 && endLine >= startLine) {
-            "第 $startLine..$endLine 行"
+            AppStrings.get(R.string.l10n_lit_2d1eeee73e, "第 %1\$d..%2\$d 行", startLine, endLine)
         } else {
-            "局部更新"
+            AppStrings.get(R.string.l10n_lit_b53bf8c703, "局部更新")
         }
         return if (content.isEmpty()) {
-            "[$targetTag · $rangeLabel]\n- 删除${rangeLabel}原有记录"
+            AppStrings.get(R.string.l10n_lit_fbeab5760b, "[%1\$s · %2\$s]\n- 删除%2\$s原有记录", targetTag, rangeLabel)
         } else {
             val body = prefixPreviewLines(content, "+ ")
-            "[$targetTag · $rangeLabel]\n- 替换${rangeLabel}原有记录\n$body"
+            AppStrings.get(R.string.l10n_lit_15a4a2d090, "[%1\$s · %2\$s]\n- 替换%2\$s原有记录\n%3\$s", targetTag, rangeLabel, body)
         }
     }
 
@@ -344,7 +344,7 @@ internal object AgentPersonalResultFormatter {
             if (header.isNotEmpty()) append("[").append(header).append("]")
             if (query != null) {
                 if (isNotEmpty()) append("\n")
-                append("检索词：").append(boundPreviewText(query, maxLines = 2, maxChars = 160))
+                append(AppStrings.get(R.string.l10n_lit_c2d537ae80, "检索词：")).append(boundPreviewText(query, maxLines = 2, maxChars = 160))
             }
         }
     }
@@ -388,7 +388,7 @@ internal object AgentPersonalResultFormatter {
     ) {
         val action = rawAction.trim().lowercase(Locale.ROOT)
         if (action == "clear") {
-            sink += "- 清空章节条目"
+            sink += AppStrings.get(R.string.l10n_lit_14250dc30f, "- 清空章节条目")
             return
         }
         val removedTexts = collectEntryStrings(
@@ -400,7 +400,7 @@ internal object AgentPersonalResultFormatter {
         if (removedTexts.isNotEmpty()) {
             removedTexts.forEach { text -> sink += prefixEachLine(text, "- ") }
         } else if (lineNo != null && action in setOf("remove", "delete", "replace")) {
-            sink += "- 第 $lineNo 行原有条目"
+            sink += AppStrings.get(R.string.l10n_lit_2a722bfe8d, "- 第 %1\$d 行原有条目", lineNo)
         }
 
         val addedTexts = if (action in setOf("remove", "delete")) {
@@ -430,7 +430,7 @@ internal object AgentPersonalResultFormatter {
         return buildString {
             append(header)
             if (summary != null) {
-                append("\n摘要：").append(boundPreviewText(summary, maxLines = 4, maxChars = 320))
+                append(AppStrings.get(R.string.l10n_lit_36751779be, "\n摘要：")).append(boundPreviewText(summary, maxLines = 4, maxChars = 320))
             }
             if (body != null) {
                 append("\n").append(boundPreviewText(body, maxLines = 12, maxChars = 1_000))
@@ -446,12 +446,12 @@ internal object AgentPersonalResultFormatter {
         )
         if (targets.isEmpty()) return null
         return buildString {
-            append("[删除关联记录]")
+            append(AppStrings.get(R.string.l10n_lit_07cc084376, "[删除关联记录]"))
             targets.take(6).forEach { target ->
                 append("\n- ").append(boundPreviewText(target, maxLines = 2, maxChars = 160))
             }
             if (targets.size > 6) append("\n…")
-            append("\n- 同步关闭关联提醒并在 30 天内不再重复提取")
+            append(AppStrings.get(R.string.l10n_lit_8d45e8e368, "\n- 同步关闭关联提醒并在 30 天内不再重复提取"))
         }
     }
 

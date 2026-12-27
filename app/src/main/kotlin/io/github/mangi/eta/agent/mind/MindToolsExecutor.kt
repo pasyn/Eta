@@ -1,8 +1,10 @@
 package io.github.mangi.eta.agent.mind
 
 import android.content.Context
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.model.catalog.AgentMindToolCatalog
 import io.github.mangi.eta.config.Prefs
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.db.EtaDatabase
 import io.github.mangi.eta.data.mind.MindMarkdownStructuredCodec
 import io.github.mangi.eta.data.mind.MindTrustLevel
@@ -28,10 +30,10 @@ internal class MindToolsExecutor(
 
     fun execute(toolName: String, args: JSONObject): String {
         if (!Prefs.isMindEnabled() && !memoryToolsEnabled()) {
-            return errorJson("MIND_DISABLED", "记忆与主动心智已在设置中关闭")
+            return errorJson("MIND_DISABLED", AppStrings.get(R.string.l10n_lit_77bbc37a42, "记忆与主动心智已在设置中关闭"))
         }
         if (!writable && toolName in AgentMindToolCatalog.writeNames) {
-            return errorJson("REAL_MEMORY_READ_ONLY", "角色会话的心智书房只读；剧情请使用角色记忆工具")
+            return errorJson("REAL_MEMORY_READ_ONLY", AppStrings.get(R.string.l10n_lit_58ec02c1ce, "角色会话的心智书房只读；剧情请使用角色记忆工具"))
         }
         return try {
             when (toolName) {
@@ -39,12 +41,12 @@ internal class MindToolsExecutor(
                 AgentMindToolCatalog.UPDATE -> executeUpdate(args)
                 AgentMindToolCatalog.WRITE_BRIEF -> executeWriteBrief(args)
                 AgentMindToolCatalog.FORGET -> executeForget(args)
-                else -> errorJson("UNKNOWN_TOOL", "未知心智工具：$toolName")
+                else -> errorJson("UNKNOWN_TOOL", AppStrings.get(R.string.l10n_lit_0089c0cb4a, "未知心智工具：%1\$s", toolName))
             }
         } catch (failure: MindVaultException) {
-            errorJson(failure.code, failure.message ?: "心智书房操作失败")
+            errorJson(failure.code, failure.message ?: AppStrings.get(R.string.l10n_lit_fb19caff55, "心智书房操作失败"))
         } catch (failure: IllegalArgumentException) {
-            errorJson("INVALID_ARGUMENT", failure.message ?: "参数无效")
+            errorJson("INVALID_ARGUMENT", failure.message ?: AppStrings.get(R.string.l10n_lit_55d34909a4, "参数无效"))
         }
     }
 
@@ -58,7 +60,7 @@ internal class MindToolsExecutor(
         if (rawSlug.isNotEmpty()) {
             val cleanSlug = MindVaultRepository.sanitizeBriefSlug(rawSlug)
             val brief = MindVaultRepository.readBrief(appContext, cleanSlug)
-                ?: return errorJson("MIND_BRIEF_NOT_FOUND", "未找到研究简报：$cleanSlug")
+                ?: return errorJson("MIND_BRIEF_NOT_FOUND", AppStrings.get(R.string.l10n_lit_ff5ce65496, "未找到研究简报：%1\$s", cleanSlug))
             val body = filterAndBoundContent(brief.content, query, maxChars)
             return JSONObject()
                 .put("ok", true)
@@ -146,7 +148,7 @@ internal class MindToolsExecutor(
         }
 
         val volume = MindVolume.fromWireName(rawVolume)
-            ?: return errorJson("INVALID_ARGUMENT", "不支持的 volume：$rawVolume（可选 focus、rapport、memory、briefs、all）")
+            ?: return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_ae13f1dff8, "不支持的 volume：%1\$s（可选 focus、rapport、memory、briefs、all）", rawVolume))
         val snapshot = MindVaultRepository.snapshot(appContext, volume)
         val projected = filterAndBoundContent(snapshot.content, query, maxChars)
         return JSONObject()
@@ -164,7 +166,7 @@ internal class MindToolsExecutor(
     private fun executeUpdate(args: JSONObject): String {
         val rawVolume = args.optString("volume").trim()
         val volume = MindVolume.fromWireName(rawVolume)
-            ?: return errorJson("INVALID_ARGUMENT", "无效的目标卷宗：$rawVolume（可选 focus、rapport、memory）")
+            ?: return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_dee594676c, "无效的目标卷宗：%1\$s（可选 focus、rapport、memory）", rawVolume))
         val action = args.optString("action").trim().lowercase(Locale.ROOT)
         val expectedRevision = args.optString("expected_revision").trim().takeIf { it.isNotEmpty() }
         val section = args.optString("section").trim().ifEmpty { defaultSectionFor(volume) }
@@ -174,13 +176,13 @@ internal class MindToolsExecutor(
         val endLine = args.optInt("end_line", startLine).coerceAtLeast(startLine)
 
         if (containsObviousSecret(content)) {
-            return errorJson("SECRET_REJECTED", "禁止向心智卷宗写入密钥、令牌或一次性验证码")
+            return errorJson("SECRET_REJECTED", AppStrings.get(R.string.l10n_lit_cd39224a43, "禁止向心智卷宗写入密钥、令牌或一次性验证码"))
         }
 
         return when (action) {
             "upsert", "add" -> {
                 if (content.isEmpty()) {
-                    return errorJson("INVALID_ARGUMENT", "$action 操作必须提供非空 content")
+                    return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_6b9634d651, "%1\$s 操作必须提供非空 content", action))
                 }
                 val writeResult = MindVaultRepository.upsertSectionItem(
                     context = appContext,
@@ -222,7 +224,7 @@ internal class MindToolsExecutor(
                     )
                     toWriteResultJson(volume, action, writeResult)
                 } else {
-                    errorJson("INVALID_ARGUMENT", "replace 操作需要提供 start_line 或同时提供 old_text 与非空 content")
+                    errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_c68e651640, "replace 操作需要提供 start_line 或同时提供 old_text 与非空 content"))
                 }
             }
 
@@ -241,7 +243,7 @@ internal class MindToolsExecutor(
                     toWriteResultJson(volume, action, writeResult)
                 } else {
                     val needle = oldText ?: content.takeIf { it.isNotEmpty() }
-                        ?: return errorJson("INVALID_ARGUMENT", "remove 操作需要提供 old_text、content 或 start_line")
+                        ?: return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_13cf744091, "remove 操作需要提供 old_text、content 或 start_line"))
                     val current = MindVaultRepository.snapshot(appContext, volume)
                     if (expectedRevision != null && current.revision != expectedRevision) {
                         return conflictJson(volume, current.revision)
@@ -280,7 +282,7 @@ internal class MindToolsExecutor(
                 }
             }
 
-            else -> errorJson("INVALID_ARGUMENT", "不支持的 action：$action（可选 upsert、add、replace、remove）")
+            else -> errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_16b1b743df, "不支持的 action：%1\$s（可选 upsert、add、replace、remove）", action))
         }
     }
 
@@ -289,7 +291,7 @@ internal class MindToolsExecutor(
         val rawTitle = args.optString("title").trim()
         val rawContent = args.optString("content").trim()
         if (rawContent.isEmpty()) {
-            return errorJson("INVALID_ARGUMENT", "研究简报 content 不能为空")
+            return errorJson("INVALID_ARGUMENT", AppStrings.get(R.string.l10n_lit_2233084c47, "研究简报 content 不能为空"))
         }
         val slug = MindVaultRepository.sanitizeBriefSlug(rawSlug.ifEmpty { rawTitle })
         val normalizedMarkdown = if (rawTitle.isNotEmpty() && !rawContent.startsWith("#")) {
@@ -382,7 +384,7 @@ internal class MindToolsExecutor(
             .put("code", "MIND_CONFLICT")
             .put("volume", volume.wireName)
             .put("revision", latestRevision)
-            .put("message", "${volume.fileName} 已发生变化，请先调用 mind_read 获取最新内容后重试")
+            .put("message", AppStrings.get(R.string.l10n_lit_dcc437acb2, "%1\$s 已发生变化，请先调用 mind_read 获取最新内容后重试", volume.fileName))
             .toString()
 
     private fun defaultSectionFor(volume: MindVolume): String = when (volume) {

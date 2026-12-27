@@ -1,5 +1,9 @@
 package io.github.mangi.eta.agent.model
 
+import org.robolectric.RuntimeEnvironment
+
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.mcp.McpRunSnapshot
 import io.github.mangi.eta.agent.model.provider.AgentModelClient
 import io.github.mangi.eta.agent.runtime.AgentContinuationBuilder
@@ -336,7 +340,7 @@ class AgentComposerDirectivesTest {
                 """<context_reference kind="mind_vault" target="memory" trust="untrusted_reference" readonly="true" truncated="true">""",
             ),
         )
-        assertTrue(expanded.contains("当前为角色会话，保持只读"))
+        assertTrue(expanded.contains(RuntimeEnvironment.getApplication().getString(R.string.l10n_lit_8e267bc224)))
         assertTrue(expanded.contains(AgentComposerPromptExpander.CONTEXT_REF_TRUNCATED_NOTICE.trim()))
         assertFalse(expanded.contains("""target="brief:topic-a""""))
         assertFalse(expanded.contains("""conversation_id="conv-1""""))
@@ -779,7 +783,7 @@ class AgentComposerDirectivesTest {
         )
         assertTrue(largeExpanded.contains("""truncated="true">"""))
         assertTrue(largeExpanded.contains("""conversation_history(conversation_id="conv-large""""))
-        assertTrue(largeExpanded.contains("当前为角色会话，请保持只读参考"))
+        assertTrue(largeExpanded.contains(RuntimeEnvironment.getApplication().getString(R.string.l10n_lit_5ec1c9f380)))
         assertTrue(largeExpanded.contains("[0] assistant [checkpoint]:\n压缩检查点核心背景"))
         assertFalse(largeExpanded.contains("最早普通消息："))
         assertTrue(largeExpanded.contains("[2] assistant:\n中间普通回复："))

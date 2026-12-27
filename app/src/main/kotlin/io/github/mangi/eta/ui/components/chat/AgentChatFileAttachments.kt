@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.model.AgentFileReference
 import io.github.mangi.eta.agent.model.AgentFileReferenceKind
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.ui.model.PendingFileReferenceUi
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
@@ -350,7 +351,7 @@ internal fun AgentAttachmentPickerButton(
                     Spacer(modifier = Modifier.height(10.dp))
                     if (onTriggerReference != null) {
                         GlassPopupItem(
-                            text = "引用上下文 (@)",
+                            text = AppStrings.get(R.string.l10n_lit_451d230a09, "引用上下文 (@)"),
                             icon = referenceIcon,
                             onClick = {
                                 showPopup = false
@@ -361,7 +362,7 @@ internal fun AgentAttachmentPickerButton(
                     }
                     if (onTriggerCommand != null) {
                         GlassPopupItem(
-                            text = "快捷命令 (/)",
+                            text = AppStrings.get(R.string.l10n_lit_a9d14b3e29, "快捷命令 (/)"),
                             icon = commandIcon,
                             onClick = {
                                 showPopup = false

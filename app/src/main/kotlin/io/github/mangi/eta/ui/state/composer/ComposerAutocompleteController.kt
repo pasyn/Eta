@@ -1,5 +1,7 @@
 package io.github.mangi.eta.ui.state.composer
 
+import io.github.mangi.eta.R
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.ui.model.ComposerBreadcrumb
 import io.github.mangi.eta.ui.model.ComposerCallbacks
 import io.github.mangi.eta.ui.model.ComposerDismissedHit
@@ -267,7 +269,7 @@ internal class ComposerAutocompleteController(
                     useMonospace = true,
                     deletePolicy = ComposerTokenDeletePolicy.ARMED_TWO_STEP,
                     payload = payload,
-                    argumentHint = "输入任务说明，或直接发送",
+                    argumentHint = AppStrings.get(R.string.l10n_lit_7faf7ff639, "输入任务说明，或直接发送"),
                 )
             }
 
@@ -307,7 +309,11 @@ internal class ComposerAutocompleteController(
 
             is ComposerItemPayload.MindVaultRef -> {
                 val isBrief = payload.volume == "brief" && !payload.slug.isNullOrBlank()
-                val displayText = if (isBrief) "@简报:${payload.displayLabel}" else "@${payload.displayLabel}"
+                val displayText = if (isBrief) {
+                    AppStrings.get(R.string.l10n_lit_3c959b3096, "@简报:%1\$s", payload.displayLabel)
+                } else {
+                    "@${payload.displayLabel}"
+                }
                 insertInlineTokenForHit(
                     hit = activeHit,
                     displayText = displayText,

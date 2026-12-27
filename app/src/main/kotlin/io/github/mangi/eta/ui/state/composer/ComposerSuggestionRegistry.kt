@@ -1,12 +1,14 @@
 package io.github.mangi.eta.ui.state.composer
 
 import android.content.Context
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.project.ProjectWorkingDirResolver
 import io.github.mangi.eta.agent.skill.SkillCompatibilityChecker
 import io.github.mangi.eta.agent.skill.SkillIndexEntry
 import io.github.mangi.eta.agent.skill.SkillRuntime
 import io.github.mangi.eta.agent.terminal.TerminalExecutionContext
 import io.github.mangi.eta.agent.terminal.TerminalPrivateStorage
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.data.db.EtaDatabase
 import io.github.mangi.eta.data.mind.MindBriefSummary
 import io.github.mangi.eta.data.mind.MindVaultRepository
@@ -205,14 +207,14 @@ internal class ComposerSuggestionRegistry(
                     ?: resolved?.androidCwd?.takeIf { File(it).isDirectory }
                 if (!projectHostPath.isNullOrBlank()) {
                     return ComposerWorkspaceRoot(
-                        label = project.name.ifBlank { "项目目录" },
+                        label = project.name.ifBlank { AppStrings.get(R.string.l10n_lit_6e6f05f816, "项目目录") },
                         rootPath = projectHostPath,
                     )
                 }
             }
             val defaultWorkspace = TerminalPrivateStorage.workspace(appContext.filesDir).canonicalFile
             return ComposerWorkspaceRoot(
-                label = "工作区",
+                label = AppStrings.get(R.string.l10n_lit_a1ff8da47d, "工作区"),
                 rootPath = defaultWorkspace.absolutePath,
             )
         }
@@ -262,7 +264,8 @@ internal class ComposerSuggestionRegistry(
 internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
     override val id: String = "builtin_commands"
     override val trigger: ComposerTriggerKind = ComposerTriggerKind.SLASH
-    override val groupTitle: String = "常用指令"
+    override val groupTitle: String
+        get() = AppStrings.get(R.string.l10n_lit_dda8350292, "常用指令")
     override val order: Int = 0
     override val isAsyncIo: Boolean = false
 
@@ -291,7 +294,7 @@ internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
                     CommandSpec(
                         id = ComposerBuiltinCommandIds.STOP,
                         title = "/stop",
-                        subtitle = "立即停止当前回复",
+                        subtitle = AppStrings.get(R.string.l10n_lit_8137e6a85f, "立即停止当前回复"),
                         icon = ComposerItemIcon.STOP,
                         kind = ComposerItemKind.COMMAND_IMMEDIATE,
                         aliases = listOf("停止", "取消", "中断", "stop"),
@@ -303,7 +306,11 @@ internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
                 CommandSpec(
                     id = ComposerBuiltinCommandIds.COMPACT,
                     title = "/compact",
-                    subtitle = if (context.canCompactContext) "摘要压缩当前上下文" else "当前暂无可压缩的历史",
+                    subtitle = if (context.canCompactContext) {
+                        AppStrings.get(R.string.l10n_lit_3f14b23319, "摘要压缩当前上下文")
+                    } else {
+                        AppStrings.get(R.string.l10n_lit_26d169fb48, "当前暂无可压缩的历史")
+                    },
                     icon = ComposerItemIcon.COMPACT,
                     kind = ComposerItemKind.COMMAND_IMMEDIATE,
                     aliases = listOf("压缩", "总结", "整理上下文", "compact"),
@@ -315,7 +322,7 @@ internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
                 CommandSpec(
                     id = ComposerBuiltinCommandIds.TERMINAL,
                     title = "/terminal",
-                    subtitle = "打开内置终端",
+                    subtitle = AppStrings.get(R.string.l10n_lit_3d91c50a4e, "打开内置终端"),
                     icon = ComposerItemIcon.TERMINAL,
                     kind = ComposerItemKind.COMMAND_IMMEDIATE,
                     aliases = listOf("终端", "控制台", "shell", "terminal"),
@@ -326,7 +333,7 @@ internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
                 CommandSpec(
                     id = ComposerBuiltinCommandIds.BROWSER,
                     title = "/browser",
-                    subtitle = "打开内置浏览器",
+                    subtitle = AppStrings.get(R.string.l10n_lit_4419c25d71, "打开内置浏览器"),
                     icon = ComposerItemIcon.BROWSER,
                     kind = ComposerItemKind.COMMAND_IMMEDIATE,
                     aliases = listOf("浏览器", "网页", "browser"),
@@ -338,7 +345,7 @@ internal class BuiltinSlashCommandProvider : ComposerSuggestionProvider {
                     CommandSpec(
                         id = ComposerBuiltinCommandIds.EXPORT,
                         title = "/export",
-                        subtitle = "导出当前对话为 Markdown",
+                        subtitle = AppStrings.get(R.string.l10n_lit_9cfffc3fd0, "导出当前对话为 Markdown"),
                         icon = ComposerItemIcon.EXPORT,
                         kind = ComposerItemKind.COMMAND_IMMEDIATE,
                         aliases = listOf("导出", "markdown", "export"),
@@ -382,7 +389,8 @@ internal class SkillSlashCommandProvider(
 ) : ComposerSuggestionProvider {
     override val id: String = "skills"
     override val trigger: ComposerTriggerKind = ComposerTriggerKind.SLASH
-    override val groupTitle: String = "技能"
+    override val groupTitle: String
+        get() = AppStrings.get(R.string.l10n_lit_53da139b6a, "技能")
     override val order: Int = 1
     override val isAsyncIo: Boolean = true
 
@@ -421,7 +429,11 @@ internal class SkillSlashCommandProvider(
                     icon = ComposerItemIcon.SKILL,
                     title = displayTitle,
                     subtitle = desc,
-                    sourceTag = if (skill.source == "builtin") "内置" else "技能",
+                    sourceTag = if (skill.source == "builtin") {
+                        AppStrings.get(R.string.l10n_lit_09ceea7644, "内置")
+                    } else {
+                        AppStrings.get(R.string.l10n_lit_53da139b6a, "技能")
+                    },
                     useMonospaceTitle = true,
                     matchRanges = shiftedRanges,
                     selected = "skill:${skill.id}" in context.activeInlineTokenKeys,
@@ -532,8 +544,13 @@ private fun suggestMcpServers(
             aliases = aliases,
         ) ?: return@mapNotNull null
 
-        val previewTools = activeTools.take(3).joinToString("、") { it.name }
-        val subtitle = "${activeTools.size} 个工具 · $previewTools"
+        val previewTools = activeTools.take(3).joinToString(AppStrings.get(R.string.l10n_list_separator, "、")) { it.name }
+        val subtitle = AppStrings.get(
+            R.string.l10n_lit_6087ead596,
+            "%1\$d 个工具 · %2\$s",
+            activeTools.size,
+            previewTools,
+        )
         val tokenKey = "mcp:${server.id}:"
         ScoredComposerSuggestion(
             item = ComposerSuggestionItem(
@@ -568,7 +585,8 @@ internal class WorkspaceFileReferenceProvider(
 ) : ComposerSuggestionProvider {
     override val id: String = "workspace_files"
     override val trigger: ComposerTriggerKind = ComposerTriggerKind.AT
-    override val groupTitle: String = "工作区文件"
+    override val groupTitle: String
+        get() = AppStrings.get(R.string.l10n_lit_9af6ab8e7e, "工作区文件")
     override val order: Int = 0
     override val isAsyncIo: Boolean = true
 
@@ -699,7 +717,8 @@ internal class MindVaultReferenceProvider(
 ) : ComposerSuggestionProvider {
     override val id: String = "mind_vault"
     override val trigger: ComposerTriggerKind = ComposerTriggerKind.AT
-    override val groupTitle: String = "记忆与简报"
+    override val groupTitle: String
+        get() = AppStrings.get(R.string.l10n_lit_7908ac18ee, "记忆与简报")
     override val order: Int = 3
     override val isAsyncIo: Boolean = true
 
@@ -710,18 +729,42 @@ internal class MindVaultReferenceProvider(
         if (!context.drillDirectoryPath.isNullOrBlank()) return emptyList()
 
         val volumes = listOf(
-            Triple("memory", "长期记忆", listOf("memory", "mem", "记忆", "长期记忆")),
-            Triple("focus", "正在跟进", listOf("focus", "关注", "跟进", "近期动态", "待办")),
-            Triple("rapport", "提醒偏好", listOf("rapport", "偏好", "风格", "提醒偏好")),
+            Triple(
+                "memory",
+                AppStrings.get(R.string.l10n_lit_2e42f7fd74, "长期记忆"),
+                listOf("memory", "mem", "记忆", "长期记忆"),
+            ),
+            Triple(
+                "focus",
+                AppStrings.get(R.string.l10n_lit_7fcdea0d37, "正在跟进"),
+                listOf("focus", "关注", "跟进", "近期动态", "待办"),
+            ),
+            Triple(
+                "rapport",
+                AppStrings.get(R.string.l10n_lit_783a7d7348, "提醒偏好"),
+                listOf("rapport", "偏好", "风格", "提醒偏好"),
+            ),
         )
         val volumeResults = volumes.mapNotNull { (volume, label, aliases) ->
             val match = ComposerFuzzyMatcher.match(query = query, title = label, aliases = aliases)
                 ?: return@mapNotNull null
             val key = "mind:$volume:"
             val (icon, kind, subtitle) = when (volume) {
-                "memory" -> Triple(ComposerItemIcon.MEMORY, ComposerItemKind.MIND_MEMORY, "引用 MEMORY.md 长期画像")
-                "focus" -> Triple(ComposerItemIcon.FOCUS, ComposerItemKind.MIND_FOCUS, "引用 FOCUS.md 正在跟进事项")
-                else -> Triple(ComposerItemIcon.RAPPORT, ComposerItemKind.MIND_RAPPORT, "引用 RAPPORT.md 沟通与提醒偏好")
+                "memory" -> Triple(
+                    ComposerItemIcon.MEMORY,
+                    ComposerItemKind.MIND_MEMORY,
+                    AppStrings.get(R.string.l10n_lit_4cacf91e26, "引用 MEMORY.md 长期画像"),
+                )
+                "focus" -> Triple(
+                    ComposerItemIcon.FOCUS,
+                    ComposerItemKind.MIND_FOCUS,
+                    AppStrings.get(R.string.l10n_lit_953c153d5c, "引用 FOCUS.md 正在跟进事项"),
+                )
+                else -> Triple(
+                    ComposerItemIcon.RAPPORT,
+                    ComposerItemKind.MIND_RAPPORT,
+                    AppStrings.get(R.string.l10n_lit_2c76f705e6, "引用 RAPPORT.md 沟通与提醒偏好"),
+                )
             }
             ScoredComposerSuggestion(
                 item = ComposerSuggestionItem(
@@ -757,7 +800,7 @@ internal class MindVaultReferenceProvider(
                     icon = ComposerItemIcon.BRIEF,
                     title = brief.title.ifBlank { brief.slug },
                     subtitle = brief.summary.takeIf { it.isNotBlank() },
-                    sourceTag = "简报",
+                    sourceTag = AppStrings.get(R.string.l10n_lit_c62f90fd66, "简报"),
                     matchRanges = match.titleRanges,
                     selected = key in context.activeInlineTokenKeys,
                     payload = ComposerItemPayload.MindVaultRef(
@@ -783,7 +826,8 @@ internal class ConversationReferenceProvider(
 ) : ComposerSuggestionProvider {
     override val id: String = "conversations"
     override val trigger: ComposerTriggerKind = ComposerTriggerKind.AT
-    override val groupTitle: String = "近期会话"
+    override val groupTitle: String
+        get() = AppStrings.get(R.string.l10n_lit_9c087b5d61, "近期会话")
     override val order: Int = 1
     override val isAsyncIo: Boolean = true
 
@@ -887,7 +931,8 @@ internal class ConversationReferenceProvider(
                         icon = ComposerItemIcon.CHAT,
                         title = displayTitle,
                         subtitle = "ID: ${abbreviateConversationId(dbHit.id)}",
-                        sourceTag = dbHit.timeLabel.takeIf { it.isNotBlank() } ?: "历史会话",
+                        sourceTag = dbHit.timeLabel.takeIf { it.isNotBlank() }
+                            ?: AppStrings.get(R.string.l10n_lit_60e77b3dfb, "历史会话"),
                         matchRanges = emptyList(),
                         selected = key in context.activeInlineTokenKeys,
                         payload = ComposerItemPayload.ConversationRef(

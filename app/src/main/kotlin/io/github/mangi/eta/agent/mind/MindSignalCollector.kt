@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.provider.CalendarContract
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.device.AgentNotificationHistoryService
 import io.github.mangi.eta.agent.device.BoundedRootCommandExecutor
 import io.github.mangi.eta.agent.device.CalendarPermissions
@@ -17,6 +18,7 @@ import io.github.mangi.eta.agent.tool.AgentToolCapabilities
 import io.github.mangi.eta.agent.tool.personal.AgentColorOsMemoryTools
 import io.github.mangi.eta.config.Prefs
 import io.github.mangi.eta.core.AndroidAgentLogger
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.core.safeLogType
 import io.github.mangi.eta.data.datastore.SettingsDataStore
 import io.github.mangi.eta.data.db.ConversationMessageEntity
@@ -253,7 +255,7 @@ internal object MindSignalCollector {
             if (slice.hasUserUtterance && slice.renderedTranscript.isNotBlank()) {
                 val sourceRef = "conversation:${meta.id}"
                 if (!isSuppressedBySet(activeTombstones, slice.renderedTranscript, sourceRef)) {
-                    val titlePrefix = meta.title.trim().takeIf { it.isNotEmpty() }?.let { "《$it》\n" }.orEmpty()
+                    val titlePrefix = meta.title.trim().takeIf { it.isNotEmpty() }?.let { AppStrings.get(R.string.l10n_lit_d63895d562, "《%1\$s》\n", it) }.orEmpty()
                     signalsSink += MindSignalItem(
                         id = nextId(),
                         sourceKind = MindIngestWatermarkEntity.KIND_CONVERSATION,
@@ -336,13 +338,13 @@ internal object MindSignalCollector {
                     if (clean.isNotEmpty()) {
                         hasUser = true
                         extractPublicUrls(msg.content).forEach(userUrls::add)
-                        lines += "用户：${clean.take(MAX_UTTERANCE_CHARS)}"
+                        lines += AppStrings.get(R.string.l10n_lit_0fc10332d9, "用户：%1\$s", clean.take(MAX_UTTERANCE_CHARS))
                     }
                 }
                 "assistant" -> {
                     val clean = msg.content.replace(WHITESPACE_REGEX, " ").trim()
                     if (clean.isNotEmpty()) {
-                        lines += "Eta：${clean.take(MAX_UTTERANCE_CHARS)}"
+                        lines += AppStrings.get(R.string.l10n_lit_ae0906479e, "Eta：%1\$s", clean.take(MAX_UTTERANCE_CHARS))
                     }
                 }
                 "tool" -> {
@@ -354,7 +356,7 @@ internal object MindSignalCollector {
                         ?.take(120)
                         .orEmpty()
                     if (toolName.isNotEmpty() && oneLineOutcome.isNotEmpty()) {
-                        lines += "[工具 $toolName: $oneLineOutcome]"
+                        lines += AppStrings.get(R.string.l10n_lit_27da0b16fc, "[工具 %1\$s: %2\$s]", toolName, oneLineOutcome)
                     }
                 }
             }
@@ -415,9 +417,9 @@ internal object MindSignalCollector {
             if (userText.isEmpty()) continue
             val reply = archived.result.content.replace(WHITESPACE_REGEX, " ").trim()
             val combined = buildString {
-                append("语音提问：").append(userText.take(MAX_UTTERANCE_CHARS))
+                append(AppStrings.get(R.string.l10n_lit_bb25bf6e67, "语音提问：")).append(userText.take(MAX_UTTERANCE_CHARS))
                 if (reply.isNotEmpty()) {
-                    append("\nEta：").append(reply.take(MAX_UTTERANCE_CHARS))
+                    append(AppStrings.get(R.string.l10n_lit_b16dbbfb25, "\nEta：")).append(reply.take(MAX_UTTERANCE_CHARS))
                 }
             }
             val sourceRef = "voice:${archived.result.runId}"
@@ -592,7 +594,7 @@ internal object MindSignalCollector {
         return buckets.takeLast(18).map { bucket ->
             val preview = bucket.distinctLines.joinToString(" | ")
             val extra = (bucket.count - bucket.distinctLines.size).coerceAtLeast(0)
-            val suffix = if (extra > 0) "（另有 $extra 条同应用通知已折叠）" else ""
+            val suffix = if (extra > 0) AppStrings.get(R.string.l10n_lit_6732ed6576, "（另有 %1\$d 条同应用通知已折叠）", extra) else ""
             FoldedNotificationSignal(
                 packageName = bucket.packageName,
                 latestPostedAtMs = bucket.latestAtMs,
@@ -655,7 +657,7 @@ internal object MindSignalCollector {
                     val location = cursor.getString(4)?.replace(WHITESPACE_REGEX, " ")?.trim().orEmpty()
                     val allDay = cursor.getInt(5) == 1
                     val timeLabel = if (allDay) {
-                        Instant.ofEpochMilli(beginMs).atZone(zone).toLocalDate().toString() + " 全天"
+                        Instant.ofEpochMilli(beginMs).atZone(zone).toLocalDate().toString() + AppStrings.get(R.string.l10n_lit_94792627f5, " 全天")
                     } else {
                         Instant.ofEpochMilli(beginMs).atZone(zone).format(fmt)
                     }
@@ -685,7 +687,7 @@ internal object MindSignalCollector {
             sourceRef = WATERMARK_CALENDAR_WINDOW,
             trustLevel = MindTrustLevel.T2_OS_STRUCTURED,
             timestampMs = nowMs,
-            summary = "未来 72 小时日程：\n" + eventLines.joinToString("\n") { "- $it" },
+            summary = AppStrings.get(R.string.l10n_lit_46362aca55, "未来 72 小时日程：\n") + eventLines.joinToString("\n") { "- $it" },
         )
         watermarksSink += MindIngestWatermarkEntity(
             sourceKey = WATERMARK_CALENDAR_WINDOW,
@@ -733,7 +735,7 @@ internal object MindSignalCollector {
             val summary = item.optString("summary", item.optString("content"))
                 .replace(WHITESPACE_REGEX, " ")
                 .trim()
-            val text = listOf(title, summary).filter { it.isNotEmpty() }.joinToString("：").take(160)
+            val text = listOf(title, summary).filter { it.isNotEmpty() }.joinToString(AppStrings.get(R.string.l10n_lit_570462fe35, "：")).take(160)
             if (text.isNotEmpty() && !isSuppressedBySet(activeTombstones, text, WATERMARK_COLOROS_MEMORY)) {
                 lines += text
             }
@@ -750,7 +752,7 @@ internal object MindSignalCollector {
             sourceRef = WATERMARK_COLOROS_MEMORY,
             trustLevel = MindTrustLevel.T2_OS_STRUCTURED,
             timestampMs = nowMs,
-            summary = "近期系统收藏记忆：\n" + lines.joinToString("\n") { "- $it" },
+            summary = AppStrings.get(R.string.l10n_lit_b5ea670ebd, "近期系统收藏记忆：\n") + lines.joinToString("\n") { "- $it" },
         )
         watermarksSink += MindIngestWatermarkEntity(
             sourceKey = WATERMARK_COLOROS_MEMORY,

@@ -1,5 +1,6 @@
 package io.github.mangi.eta.ui.state.composer
 
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.model.AgentComposerDirectives
 import io.github.mangi.eta.agent.model.AgentComposerDirectivesCodec
 import io.github.mangi.eta.agent.model.AgentComposerMessageCodec
@@ -9,6 +10,7 @@ import io.github.mangi.eta.agent.model.AgentFileReference
 import io.github.mangi.eta.agent.model.AgentFileReferenceKind
 import io.github.mangi.eta.agent.model.AgentMindVaultTarget
 import io.github.mangi.eta.agent.model.AgentParsedUserMessage
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.ui.model.ComposerInlineToken
 import io.github.mangi.eta.ui.model.ComposerItemPayload
 import io.github.mangi.eta.ui.model.ComposerTokenDeletePolicy
@@ -191,7 +193,7 @@ internal object ComposerSubmissionResolver {
                     description = skill.description,
                     source = skill.source,
                 ),
-                argumentHint = "输入任务说明，或直接发送",
+                argumentHint = AppStrings.get(R.string.l10n_lit_7faf7ff639, "输入任务说明，或直接发送"),
             )
             sb.append(' ')
         }
@@ -236,7 +238,7 @@ internal object ComposerSubmissionResolver {
                     description = skill.description,
                     source = skill.source,
                 ),
-                argumentHint = "输入任务说明，或直接发送",
+                argumentHint = AppStrings.get(R.string.l10n_lit_7faf7ff639, "输入任务说明，或直接发送"),
             )
             sb.append(' ')
         }
@@ -345,30 +347,54 @@ internal object ComposerSubmissionResolver {
             )
         }
         is AgentContextReference.MindVault -> when (val target = ref.target) {
-            AgentMindVaultTarget.Memory -> RestoredContextTokenSpec(
-                primaryLabel = "@长期记忆",
-                candidateLabels = listOf("@长期记忆", "@memory"),
-                deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
-                payload = ComposerItemPayload.MindVaultRef("memory", null, "长期记忆"),
-            )
-            AgentMindVaultTarget.Focus -> RestoredContextTokenSpec(
-                primaryLabel = "@正在跟进",
-                candidateLabels = listOf("@正在跟进", "@focus"),
-                deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
-                payload = ComposerItemPayload.MindVaultRef("focus", null, "正在跟进"),
-            )
-            AgentMindVaultTarget.Rapport -> RestoredContextTokenSpec(
-                primaryLabel = "@提醒偏好",
-                candidateLabels = listOf("@提醒偏好", "@rapport"),
-                deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
-                payload = ComposerItemPayload.MindVaultRef("rapport", null, "提醒偏好"),
-            )
-            is AgentMindVaultTarget.Brief -> RestoredContextTokenSpec(
-                primaryLabel = "@简报:${target.slug}",
-                candidateLabels = listOf("@简报:${target.slug}", "@brief:${target.slug}"),
-                deletePolicy = ComposerTokenDeletePolicy.ARMED_TWO_STEP,
-                payload = ComposerItemPayload.MindVaultRef("brief", target.slug, target.slug),
-            )
+            AgentMindVaultTarget.Memory -> {
+                val primaryLabel = AppStrings.get(R.string.l10n_lit_29cb87b781, "@长期记忆")
+                RestoredContextTokenSpec(
+                    primaryLabel = primaryLabel,
+                    candidateLabels = listOf(primaryLabel, "@长期记忆", "@memory").distinct(),
+                    deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
+                    payload = ComposerItemPayload.MindVaultRef(
+                        "memory",
+                        null,
+                        AppStrings.get(R.string.l10n_lit_2e42f7fd74, "长期记忆"),
+                    ),
+                )
+            }
+            AgentMindVaultTarget.Focus -> {
+                val primaryLabel = AppStrings.get(R.string.l10n_lit_01c8f8fc0b, "@正在跟进")
+                RestoredContextTokenSpec(
+                    primaryLabel = primaryLabel,
+                    candidateLabels = listOf(primaryLabel, "@正在跟进", "@focus").distinct(),
+                    deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
+                    payload = ComposerItemPayload.MindVaultRef(
+                        "focus",
+                        null,
+                        AppStrings.get(R.string.l10n_lit_7fcdea0d37, "正在跟进"),
+                    ),
+                )
+            }
+            AgentMindVaultTarget.Rapport -> {
+                val primaryLabel = AppStrings.get(R.string.l10n_lit_2c77e5c220, "@提醒偏好")
+                RestoredContextTokenSpec(
+                    primaryLabel = primaryLabel,
+                    candidateLabels = listOf(primaryLabel, "@提醒偏好", "@rapport").distinct(),
+                    deletePolicy = ComposerTokenDeletePolicy.ATOMIC_ONE_STEP,
+                    payload = ComposerItemPayload.MindVaultRef(
+                        "rapport",
+                        null,
+                        AppStrings.get(R.string.l10n_lit_783a7d7348, "提醒偏好"),
+                    ),
+                )
+            }
+            is AgentMindVaultTarget.Brief -> {
+                val primaryLabel = AppStrings.get(R.string.l10n_lit_3c959b3096, "@简报:%1\$s", target.slug)
+                RestoredContextTokenSpec(
+                    primaryLabel = primaryLabel,
+                    candidateLabels = listOf(primaryLabel, "@简报:${target.slug}", "@brief:${target.slug}").distinct(),
+                    deletePolicy = ComposerTokenDeletePolicy.ARMED_TWO_STEP,
+                    payload = ComposerItemPayload.MindVaultRef("brief", target.slug, target.slug),
+                )
+            }
         }
         is AgentContextReference.ConversationSummary -> {
             val cleanTitle = ref.title.replace(Regex("\\s+"), " ").trim().take(24).ifBlank { ref.conversationId }

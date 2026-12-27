@@ -2,8 +2,10 @@ package io.github.mangi.eta.data.mind
 
 import android.content.Context
 import android.util.AtomicFile
+import io.github.mangi.eta.R
 import io.github.mangi.eta.agent.terminal.TerminalPrivateStorage
 import io.github.mangi.eta.core.AndroidAgentLogger
+import io.github.mangi.eta.core.AppStrings
 import io.github.mangi.eta.core.safeLogType
 import io.github.mangi.eta.data.db.EtaDatabase
 import io.github.mangi.eta.data.db.MindSuppressionTombstoneEntity
@@ -269,14 +271,14 @@ internal object MindVaultRepository {
             return@synchronized MindWriteResult.Conflict(current)
         }
         val contentFile = resolveHistoryContentFileLocked(appContext, volume, snapshotId)
-            ?: throw MindVaultException("MIND_HISTORY_NOT_FOUND", "未找到指定的历史快照版本")
+            ?: throw MindVaultException("MIND_HISTORY_NOT_FOUND", AppStrings.get(R.string.l10n_lit_9015de1c1d, "未找到指定的历史快照版本"))
         if (!contentFile.isFile) {
-            throw MindVaultException("MIND_HISTORY_NOT_FOUND", "指定的历史快照已不存在")
+            throw MindVaultException("MIND_HISTORY_NOT_FOUND", AppStrings.get(R.string.l10n_lit_949ac0a4e2, "指定的历史快照已不存在"))
         }
         val restoredText = try {
             AtomicFile(contentFile).openRead().use { it.readBytes().toString(Charsets.UTF_8) }
         } catch (failure: IOException) {
-            throw MindVaultException("MIND_HISTORY_READ_FAILED", "无法读取历史快照版本", failure)
+            throw MindVaultException("MIND_HISTORY_READ_FAILED", AppStrings.get(R.string.l10n_lit_9b45049df4, "无法读取历史快照版本"), failure)
         }
         commitVolumeLocked(
             appContext = appContext,
@@ -323,7 +325,7 @@ internal object MindVaultRepository {
         if (bytes.size > MAX_BRIEF_BYTES) {
             throw MindVaultException(
                 code = "MIND_BRIEF_TOO_LARGE",
-                message = "单篇研究简报不能超过 ${MAX_BRIEF_BYTES / 1024} KiB",
+                message = AppStrings.get(R.string.l10n_lit_6fefde3ef2, "单篇研究简报不能超过 %1\$d KiB", MAX_BRIEF_BYTES / 1024),
             )
         }
         if (expectedRevision != null) {
@@ -335,7 +337,7 @@ internal object MindVaultRepository {
             if (existingRevision != expectedRevision) {
                 throw MindVaultException(
                     code = "MIND_BRIEF_CONFLICT",
-                    message = "研究简报已发生变化，请重新读取后再更新",
+                    message = AppStrings.get(R.string.l10n_lit_85f4c18205, "研究简报已发生变化，请重新读取后再更新"),
                 )
             }
         }
@@ -451,38 +453,38 @@ internal object MindVaultRepository {
     fun exportBriefToWorkspace(context: Context, slug: String): File = synchronized(vaultLock) {
         val appContext = context.applicationContext
         val brief = readBrief(appContext, slug)
-            ?: throw MindVaultException("MIND_BRIEF_NOT_FOUND", "要导出的研究简报不存在")
+            ?: throw MindVaultException("MIND_BRIEF_NOT_FOUND", AppStrings.get(R.string.l10n_lit_439557a32e, "要导出的研究简报不存在"))
         val workspaceRoot = TerminalPrivateStorage.workspace(appContext.filesDir).canonicalFile
         val targetDir = File(workspaceRoot, WORKSPACE_BRIEFS_DIR_NAME)
         if (Files.exists(targetDir.toPath(), LinkOption.NOFOLLOW_LINKS) &&
             Files.isSymbolicLink(targetDir.toPath())
         ) {
-            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", "工作区简报目录不能为符号链接")
+            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_d92511e654, "工作区简报目录不能为符号链接"))
         }
         if (!targetDir.exists() && !targetDir.mkdirs() && !targetDir.isDirectory) {
-            throw MindVaultException("MIND_WORKSPACE_WRITE_FAILED", "无法创建工作区简报目录")
+            throw MindVaultException("MIND_WORKSPACE_WRITE_FAILED", AppStrings.get(R.string.l10n_lit_c19418a88c, "无法创建工作区简报目录"))
         }
         val canonicalDir = targetDir.canonicalFile
         if (!canonicalDir.toPath().startsWith(workspaceRoot.toPath())) {
-            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", "工作区简报目录路径越界")
+            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_c669e25589, "工作区简报目录路径越界"))
         }
         val destination = File(canonicalDir, "$slug.md")
         if (Files.exists(destination.toPath(), LinkOption.NOFOLLOW_LINKS) &&
             Files.isSymbolicLink(destination.toPath())
         ) {
-            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", "目标文件不能为符号链接")
+            throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_01b9c25254, "目标文件不能为符号链接"))
         }
         val tempPath = try {
             Files.createTempFile(canonicalDir.toPath(), ".${slug}_", ".tmp")
         } catch (failure: IOException) {
-            throw MindVaultException("MIND_WORKSPACE_EXPORT_FAILED", "无法创建工作区临时导出文件", failure)
+            throw MindVaultException("MIND_WORKSPACE_EXPORT_FAILED", AppStrings.get(R.string.l10n_lit_ac55c79edc, "无法创建工作区临时导出文件"), failure)
         }
         try {
             Files.write(tempPath, brief.content.toByteArray(Charsets.UTF_8))
             if (Files.exists(destination.toPath(), LinkOption.NOFOLLOW_LINKS) &&
                 Files.isSymbolicLink(destination.toPath())
             ) {
-                throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", "目标文件不能为符号链接")
+                throw MindVaultException("MIND_WORKSPACE_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_01b9c25254, "目标文件不能为符号链接"))
             }
             Files.move(
                 tempPath,
@@ -492,7 +494,7 @@ internal object MindVaultRepository {
             destination.canonicalFile
         } catch (failure: IOException) {
             runCatching { Files.deleteIfExists(tempPath) }
-            throw MindVaultException("MIND_WORKSPACE_EXPORT_FAILED", "导出研究简报到工作区失败", failure)
+            throw MindVaultException("MIND_WORKSPACE_EXPORT_FAILED", AppStrings.get(R.string.l10n_lit_a2c0b86dd2, "导出研究简报到工作区失败"), failure)
         } catch (failure: Throwable) {
             runCatching { Files.deleteIfExists(tempPath) }
             throw failure
@@ -562,7 +564,7 @@ internal object MindVaultRepository {
         val cleanBrief = briefSlug?.trim()?.takeIf { it.isNotEmpty() }
         val cleanRefs = sourceRefs.map { it.trim() }.filter { it.isNotEmpty() }
         if (needle.isEmpty() && cleanTopic == null && cleanBrief == null && cleanRefs.isEmpty()) {
-            throw MindVaultException("MIND_FORGET_EMPTY_TARGET", "请提供要遗忘的内容或主题标识")
+            throw MindVaultException("MIND_FORGET_EMPTY_TARGET", AppStrings.get(R.string.l10n_lit_2965b23320, "请提供要遗忘的内容或主题标识"))
         }
 
         val strippedNeedle = MindMarkdownStructuredCodec.stripItemDecorations(needle)
@@ -694,7 +696,7 @@ internal object MindVaultRepository {
         if (!trustLevel.canWrite(volume)) {
             throw MindVaultException(
                 code = "MIND_TRUST_DENIED",
-                message = "来源信任等级（${trustLevel.wireValue}）无权修改 ${volume.fileName}",
+                message = AppStrings.get(R.string.l10n_lit_87fddbb381, "来源信任等级（%1\$s）无权修改 %2\$s", trustLevel.wireValue, volume.fileName),
             )
         }
     }
@@ -705,7 +707,7 @@ internal object MindVaultRepository {
             val mem = try {
                 AgentMemoryRepository.snapshot()
             } catch (failure: AgentMemoryException) {
-                throw MindVaultException(failure.code, failure.message ?: "无法读取记忆文件", failure)
+                throw MindVaultException(failure.code, failure.message ?: AppStrings.get(R.string.l10n_lit_d726ed8883, "无法读取记忆文件"), failure)
             }
             val memoryFile = File(File(appContext.filesDir, "memory"), MindVolume.MEMORY.fileName)
             return MindVolumeSnapshot(
@@ -736,12 +738,12 @@ internal object MindVaultRepository {
         val bytes = try {
             AtomicFile(file).openRead().use { it.readBytes() }
         } catch (failure: IOException) {
-            throw MindVaultException("MIND_READ_FAILED", "无法读取 ${volume.fileName}", failure)
+            throw MindVaultException("MIND_READ_FAILED", AppStrings.get(R.string.l10n_lit_149115f113, "无法读取 %1\$s", volume.fileName), failure)
         }
         if (bytes.size > volume.maxBytes) {
             throw MindVaultException(
                 "MIND_VOLUME_TOO_LARGE",
-                "${volume.fileName} 超过 ${volume.maxBytes / 1024} KiB 安全上限",
+                AppStrings.get(R.string.l10n_lit_8e0d0a20db, "%1\$s 超过 %2\$d KiB 安全上限", volume.fileName, volume.maxBytes / 1024),
             )
         }
         val rawContent = bytes.toString(Charsets.UTF_8)
@@ -787,7 +789,7 @@ internal object MindVaultRepository {
         if (newBytes.size > volume.maxBytes) {
             throw MindVaultException(
                 code = "MIND_VOLUME_TOO_LARGE",
-                message = "${volume.fileName} 不能超过 ${volume.maxBytes / 1024} KiB",
+                message = AppStrings.get(R.string.l10n_lit_f463053d34, "%1\$s 不能超过 %2\$d KiB", volume.fileName, volume.maxBytes / 1024),
             )
         }
 
@@ -797,7 +799,7 @@ internal object MindVaultRepository {
             val memResult = try {
                 AgentMemoryRepository.replaceAllIfRevision(effectiveContent, rev)
             } catch (failure: AgentMemoryException) {
-                throw MindVaultException(failure.code, failure.message ?: "无法保存记忆文件", failure)
+                throw MindVaultException(failure.code, failure.message ?: AppStrings.get(R.string.l10n_lit_884021e0e6, "无法保存记忆文件"), failure)
             }
             return when (memResult) {
                 is AgentMemoryWriteResult.Conflict -> MindWriteResult.Conflict(
@@ -985,17 +987,17 @@ internal object MindVaultRepository {
         File(File(mindRootDir(appContext), HISTORY_DIR_NAME), volume.wireName)
 
     private fun volumeFileLocked(appContext: Context, volume: MindVolume): File {
-        require(volume != MindVolume.MEMORY) { "MEMORY 卷委托 AgentMemoryRepository 存储" }
+        require(volume != MindVolume.MEMORY) { AppStrings.get(R.string.l10n_lit_9bc48b1f13, "MEMORY 卷委托 AgentMemoryRepository 存储") }
         val canonicalRoot = ensureSafeMindRootLocked(appContext)
         val file = File(canonicalRoot, volume.fileName)
         if (Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS) &&
             Files.isSymbolicLink(file.toPath())
         ) {
-            throw MindVaultException("MIND_UNSAFE_PATH", "${volume.fileName} 不能为符号链接")
+            throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_81bfe51b99, "%1\$s 不能为符号链接", volume.fileName))
         }
         val canonicalFile = file.canonicalFile
         if (!canonicalFile.toPath().startsWith(canonicalRoot.toPath())) {
-            throw MindVaultException("MIND_UNSAFE_PATH", "${volume.fileName} 路径越界")
+            throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_1274597de5, "%1\$s 路径越界", volume.fileName))
         }
         return canonicalFile
     }
@@ -1014,7 +1016,7 @@ internal object MindVaultRepository {
         if (!isValidBriefSlug(slug)) {
             throw MindVaultException(
                 code = "MIND_INVALID_BRIEF_SLUG",
-                message = "研究简报标识格式无效（仅支持小写字母、数字、下划线与短横线，最长 64 字符）",
+                message = AppStrings.get(R.string.l10n_lit_a9c2f772d8, "研究简报标识格式无效（仅支持小写字母、数字、下划线与短横线，最长 64 字符）"),
             )
         }
         ensureSafeMindRootLocked(appContext)
@@ -1025,11 +1027,11 @@ internal object MindVaultRepository {
         if (Files.exists(candidate.toPath(), LinkOption.NOFOLLOW_LINKS) &&
             Files.isSymbolicLink(candidate.toPath())
         ) {
-            throw MindVaultException("MIND_UNSAFE_PATH", "简报文件不能为符号链接")
+            throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_85d395c418, "简报文件不能为符号链接"))
         }
         val canonicalTarget = candidate.canonicalFile
         if (!canonicalTarget.toPath().startsWith(canonicalDir.toPath())) {
-            throw MindVaultException("MIND_UNSAFE_PATH", "简报文件路径越界")
+            throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_eae789c047, "简报文件路径越界"))
         }
         return canonicalTarget
     }
@@ -1044,35 +1046,35 @@ internal object MindVaultRepository {
         if (Files.exists(dir.toPath(), LinkOption.NOFOLLOW_LINKS) &&
             Files.isSymbolicLink(dir.toPath())
         ) {
-            throw MindVaultException("MIND_UNSAFE_PATH", "心智存储目录不能为符号链接")
+            throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_5b6515ab73, "心智存储目录不能为符号链接"))
         }
         if (!dir.exists() && !dir.mkdirs() && !dir.isDirectory) {
-            throw MindVaultException("MIND_DIR_CREATE_FAILED", "无法创建心智存储目录")
+            throw MindVaultException("MIND_DIR_CREATE_FAILED", AppStrings.get(R.string.l10n_lit_5e3d790e6d, "无法创建心智存储目录"))
         }
         if (appContext != null) {
             val canonicalFilesRoot = appContext.filesDir.canonicalFile.toPath()
             if (!dir.canonicalFile.toPath().startsWith(canonicalFilesRoot)) {
-                throw MindVaultException("MIND_UNSAFE_PATH", "心智存储目录路径越界")
+                throw MindVaultException("MIND_UNSAFE_PATH", AppStrings.get(R.string.l10n_lit_649ae0b038, "心智存储目录路径越界"))
             }
         }
     }
 
     private fun writeAtomicBytes(target: File, bytes: ByteArray) {
         val parent = target.parentFile
-            ?: throw MindVaultException("MIND_WRITE_FAILED", "缺少父目录")
+            ?: throw MindVaultException("MIND_WRITE_FAILED", AppStrings.get(R.string.l10n_lit_34bbe8d15c, "缺少父目录"))
         ensureSafeDirectory(parent)
         val atomic = AtomicFile(target)
         val stream = try {
             atomic.startWrite()
         } catch (failure: IOException) {
-            throw MindVaultException("MIND_WRITE_FAILED", "无法开始写入心智文件", failure)
+            throw MindVaultException("MIND_WRITE_FAILED", AppStrings.get(R.string.l10n_lit_c8cd31c6ca, "无法开始写入心智文件"), failure)
         }
         try {
             stream.write(bytes)
             atomic.finishWrite(stream)
         } catch (failure: Throwable) {
             atomic.failWrite(stream)
-            throw MindVaultException("MIND_WRITE_FAILED", "无法保存心智文件", failure)
+            throw MindVaultException("MIND_WRITE_FAILED", AppStrings.get(R.string.l10n_lit_f0fbd9c133, "无法保存心智文件"), failure)
         }
     }
 
