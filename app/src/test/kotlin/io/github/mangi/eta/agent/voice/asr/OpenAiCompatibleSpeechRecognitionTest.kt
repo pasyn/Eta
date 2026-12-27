@@ -105,4 +105,16 @@ class OpenAiCompatibleSpeechRecognitionTest {
         )
         assertEquals("mimo-v3-asr", mimoBody.getString("model"))
     }
+    @Test fun localHttpGatewayRequestUsesConfiguredCleartextUrl() {
+        val request = openAiCompatibleAsrRequest(
+            OpenAiCompatibleAsrConfig(
+                baseUrl = "http://127.0.0.1:8000/v1/",
+                model = "whisper-local",
+            ),
+            "local-key",
+            pcmToWav(byteArrayOf(0, 1)),
+        )
+        assertEquals("http://127.0.0.1:8000/v1/audio/transcriptions", request.url.toString())
+    }
+
 }

@@ -149,4 +149,17 @@ class OpenAiCompatibleSpeechSynthesisTest {
     private fun body(request: Request): JSONObject = JSONObject(
         Buffer().also { request.body!!.writeTo(it) }.readUtf8(),
     )
+    @Test fun localHttpGatewayRequestUsesConfiguredCleartextUrl() {
+        val request = openAiCompatibleTtsRequest(
+            OpenAiCompatibleTtsConfig(
+                baseUrl = "http://192.168.1.25:8880/v1/",
+                model = "local-tts",
+                voice = "alloy",
+            ),
+            "local-key",
+            "hello",
+        )
+        assertEquals("http://192.168.1.25:8880/v1/audio/speech", request.url.toString())
+    }
+
 }

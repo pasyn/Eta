@@ -9,6 +9,8 @@ import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.data.provider.SpeechModelCatalog
 import io.github.mangi.eta.data.repository.SpeechCredentialsUnavailable
 import java.io.IOException
+import java.net.InetAddress
+import java.util.Locale
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal enum class SpeechErrorCode {
@@ -205,13 +207,40 @@ internal fun validateSpeechSettings(
 
 internal fun speechBaseUrl(value: String): String {
     val url = value.trim().toHttpUrlOrNull()
-    if (url == null || !url.isHttps || url.username.isNotEmpty() || url.password.isNotEmpty() ||
+    val allowedScheme = url != null &&
+        (url.isHttps || (url.scheme == "http" && isLocalOrPrivateSpeechHost(url.host)))
+    if (url == null || !allowedScheme || url.username.isNotEmpty() || url.password.isNotEmpty() ||
         url.query != null || url.fragment != null
     ) throw SpeechFailure(
         SpeechErrorCode.CONFIGURATION,
-        AppStrings.get(R.string.voice_i18n_config_base_url_invalid, "服务地址须为不含认证信息和查询参数的 HTTPS 地址"),
+        AppStrings.get(
+            R.string.voice_i18n_config_base_url_invalid,
+            "服务地址须为不含认证信息和查询参数的 HTTPS 地址（仅本机或局域网地址可使用 HTTP）",
+        ),
     )
     return url.toString().trimEnd('/')
+}
+
+/** 将语音 HTTP(S) 基址转换为对应的 WebSocket 地址；本机/私网明文 HTTP 使用 ws://。 */
+internal fun speechWebSocketUrl(url: String): String = when {
+    url.startsWith("https://", ignoreCase = true) -> "wss://" + url.drop(8)
+    url.startsWith("http://", ignoreCase = true) -> "ws://" + url.drop(7)
+    else -> url
+}
+
+/** 公网仍强制 HTTPS；仅本机、局域网与保留内网地址允许明文 HTTP 访问本地语音服务。 */
+private fun isLocalOrPrivateSpeechHost(host: String): Boolean {
+    val normalized = host.trim().lowercase(Locale.ROOT).removeSurrounding("[", "]")
+    if (normalized == "localhost" || normalized.endsWith(".localhost") || normalized.endsWith(".local")) return true
+    val address = runCatching { InetAddress.getByName(normalized) }.getOrNull() ?: return false
+    if (address.isLoopbackAddress || address.isSiteLocalAddress || address.isLinkLocalAddress) return true
+    val bytes = address.address
+    if (bytes.size == 4) {
+        val first = bytes[0].toInt() and 0xff
+        val second = bytes[1].toInt() and 0xff
+        return first == 100 && second in 64..127 // RFC 6598 CGNAT / Tailscale
+    }
+    return bytes.size == 16 && (bytes[0].toInt() and 0xfe) == 0xfc // fc00::/7 unique-local IPv6
 }
 
 private const val MAX_STYLE_LENGTH = 500

@@ -8,6 +8,12 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import io.github.mangi.eta.data.model.AsrProvider
+import io.github.mangi.eta.data.model.OpenAiCompatibleAsrConfig
+import io.github.mangi.eta.data.model.OpenAiCompatibleTtsConfig
+import io.github.mangi.eta.data.model.SpeechCredentials
+import io.github.mangi.eta.data.model.SpeechSettings
+import io.github.mangi.eta.data.model.TtsProvider
 import io.github.mangi.eta.agent.voice.asr.DoubaoAsrCodec
 import io.github.mangi.eta.agent.voice.asr.QwenTranscript
 import io.github.mangi.eta.agent.voice.asr.fileTranscript
@@ -126,4 +132,45 @@ class SpeechProtocolTest {
         }
         assertEquals(SpeechErrorCode.AUDIO, error.code)
     }
+    @Test fun speechWebSocketUrlMapsCleartextLocalHttpToWsAndPreservesWss() {
+        assertEquals("ws://127.0.0.1:8000/api-ws/v1/realtime", speechWebSocketUrl("http://127.0.0.1:8000/api-ws/v1/realtime"))
+        assertEquals("wss://api.openai.com/v1/realtime", speechWebSocketUrl("https://api.openai.com/v1/realtime"))
+    }
+
+    @Test fun speechBaseUrlAllowsHttpOnlyForLocalOrPrivateHosts() {
+        assertEquals("http://localhost:8000/v1", speechBaseUrl("http://localhost:8000/v1/"))
+        assertEquals("http://127.0.0.1:8000/v1", speechBaseUrl("http://127.0.0.1:8000/v1/"))
+        assertEquals("http://192.168.1.25:8000/v1", speechBaseUrl("http://192.168.1.25:8000/v1/"))
+        assertEquals("http://10.0.2.2:8000/v1", speechBaseUrl("http://10.0.2.2:8000/v1/"))
+        assertEquals("http://[::1]:8000/v1", speechBaseUrl("http://[::1]:8000/v1/"))
+        assertEquals("https://api.openai.com/v1", speechBaseUrl("https://api.openai.com/v1/"))
+        for (url in listOf(
+            "http://example.invalid/v1",
+            "http://8.8.8.8/v1",
+            "https://key@127.0.0.1/v1",
+            "http://127.0.0.1/v1?key=secret",
+            "http://127.0.0.1/v1#fragment",
+        )) {
+            val error = assertThrows(SpeechFailure::class.java) { speechBaseUrl(url) }
+            assertEquals(SpeechErrorCode.CONFIGURATION, error.code)
+        }
+    }
+
+    @Test fun localOpenAiSpeechEndpointsValidateAndPublicHttpIsRejected() {
+        val asrSettings = SpeechSettings(
+            asr = AsrProvider.OPENAI_COMPATIBLE,
+            openaiAsr = OpenAiCompatibleAsrConfig(baseUrl = "http://192.168.1.25:8000/v1"),
+        )
+        validateSpeechSettings(asrSettings, SpeechCredentials(openaiAsr = "local-key"), synthesis = false)
+        val ttsSettings = SpeechSettings(
+            tts = TtsProvider.OPENAI_COMPATIBLE,
+            openaiTts = OpenAiCompatibleTtsConfig(baseUrl = "http://127.0.0.1:8880/v1"),
+        )
+        validateSpeechSettings(ttsSettings, SpeechCredentials(openaiTts = "local-key"), synthesis = true)
+        val publicHttp = asrSettings.copy(openaiAsr = OpenAiCompatibleAsrConfig(baseUrl = "http://8.8.8.8/v1"))
+        assertEquals(SpeechErrorCode.CONFIGURATION, assertThrows(SpeechFailure::class.java) {
+            validateSpeechSettings(publicHttp, SpeechCredentials(openaiAsr = "remote-key"), synthesis = false)
+        }.code)
+    }
+
 }
