@@ -198,7 +198,7 @@ private fun extractDescription(raw: Any?): String = when (raw) {
     is String -> raw.trim().take(MAX_DESCRIPTION_CHARS)
     is JSONArray -> (0 until raw.length())
         .mapNotNull { raw.optString(it).trim().ifEmpty { null } }
-        .joinToString("；")
+        .joinToString(AppStrings.get(R.string.l10n_clause_separator, "；"))
         .take(MAX_DESCRIPTION_CHARS)
     else -> ""
 }

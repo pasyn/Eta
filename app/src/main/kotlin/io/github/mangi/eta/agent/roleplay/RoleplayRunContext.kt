@@ -102,7 +102,7 @@ internal data class RoleplayRunContext(
             AppStrings.get(R.string.l10n_lit_492e0da986, "性格") to card.personality,
             AppStrings.get(R.string.l10n_lit_625b392c7b, "场景") to card.scenario,
             AppStrings.get(R.string.l10n_lit_be6dd51fc5, "对话示例（示例，不是实际发生的会话）") to card.exampleMessages,
-        ).forEach { (label, content) -> if (content.isNotBlank()) appendLine("$label：\n${expand(content)}") }
+        ).forEach { (label, content) -> if (content.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_roleplay_label_block, "%1\$s：\n%2\$s", label, expand(content))) }
         appendLine(AppStrings.get(R.string.l10n_lit_60beae4f6c, "用户在剧情中的身份：%1\$s", (userName)))
         if (userDescription.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_lit_6964499b7b, "用户人设：\n%1\$s", (userDescription)))
         if (after.isNotBlank()) appendLine(AppStrings.get(R.string.l10n_lit_35cc9bf285, "补充世界设定：\n%1\$s", (expand(after))))

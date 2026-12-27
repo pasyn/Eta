@@ -357,7 +357,7 @@
     <string name="l10n_lit_33e14a0672">old_text cannot be empty; use write_file to create a file</string>
     <string name="l10n_lit_33e81e05e2">The directory changed during enumeration; please retry</string>
     <string name="l10n_lit_3401ed05a1">LLM</string>
-    <string name="l10n_lit_344ec5f28e">」 provided tools</string>
+    <string name="l10n_lit_344ec5f28e">\" provided tools</string>
     <string name="l10n_lit_345b174311">Pagination start offset, default 0.</string>
     <string name="l10n_lit_3494c86bdb">%1$s does not support %2$s thinking effort</string>
     <string name="l10n_lit_34c096cd79">Whether to show a foreground progress notification and status bar capsule while the task runs; default false (run silently in the background, sending a result notification only after completion per delivery_mode).</string>
@@ -1461,7 +1461,7 @@
     <string name="l10n_lit_d4407e44f9">Command to execute for start, using the Shell syntax supported by the actual environment.</string>
     <string name="l10n_lit_d4441be47d">The scroll action may have been submitted, but the system did not return a result within the time limit; observe again first to avoid duplicate scrolling</string>
     <string name="l10n_lit_d46156b042">Invalid Skill recovery log format</string>
-    <string name="l10n_lit_d46d7a4f88">(Loaded in catalog mode, containing: %1$s). Before calling, first search by keyword or server name, then pass the returned tool name to %2$s to execute.</string>
+    <string name="l10n_lit_d46d7a4f88"> (Loaded in catalog mode, containing: %1$s). Before calling, first search by keyword or server name, then pass the returned tool name to %2$s to execute.</string>
     <string name="l10n_lit_d481cabc60">(with slight dark circles under her eyes, she waves her phone at you) Last night the bot in the training group kept firing alerts at midnight — the loss suddenly spiked,</string>
     <string name="l10n_lit_d48ca10069">Character memory operation failed</string>
     <string name="l10n_lit_d4c84d6f2f">She reviews non-converging experiments seriously instead of complaining. She usually speaks in an organized way and is easy to get along with; when tired she openly says she is sleepy.</string>
@@ -1747,4 +1747,13 @@
     <string name="l10n_lit_fff2822bd0">Target toggle state for set_enabled</string>
     <string name="l10n_lit_fff2c54673">Settings namespace when action=setting</string>
     <string name="l10n_lit_fff3823ebd">Character extensions format is invalid</string>
+    <string name="l10n_list_separator">, </string>
+    <string name="l10n_clause_separator">; </string>
+    <string name="l10n_sentence_end">.</string>
+    <string name="l10n_mcp_server_entry_prefix">%1$s (</string>
+    <string name="l10n_mcp_sentence_separator">. </string>
+    <string name="l10n_prompt_root_label">- Root: %1$s</string>
+    <string name="l10n_roleplay_label_block">%1$s:\n%2$s</string>
+    <string name="l10n_context_label_line">%1$s: %2$s\n</string>
+    <string name="l10n_archive_tag"> (%1$s)</string>
 </resources>

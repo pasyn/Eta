@@ -1,5 +1,7 @@
 package io.github.mangi.eta.agent.subagent
 
+import io.github.mangi.eta.R
+
 import android.content.Context
 import io.github.mangi.eta.agent.memory.AgentMemoryContext
 import io.github.mangi.eta.agent.model.AgentLoop
@@ -567,9 +569,12 @@ class SubagentTest {
                     onEvent: (ProviderEvent) -> Unit,
                 ): ProviderResponse {
                     maxStepsRequests += request
-                    val isWrapUpTurn = (request.messages.lastOrNull() as? AgentMessage.User)
+                    val lastUserText = (request.messages.lastOrNull() as? AgentMessage.User)
                         ?.plainText()
-                        ?.contains("下一轮严禁再调用任何工具") == true
+                        .orEmpty()
+                    val appContext = RuntimeEnvironment.getApplication()
+                    val isWrapUpTurn = lastUserText.contains(appContext.getString(R.string.l10n_lit_5cf8614987)) ||
+                        lastUserText.contains(appContext.getString(R.string.l10n_lit_280d07a7c1))
                     return if (!isWrapUpTurn) {
                         ProviderResponse(
                             assistantMessage = AgentMessage.assistant(
@@ -650,9 +655,12 @@ class SubagentTest {
                     runController: AgentRunController,
                     onEvent: (ProviderEvent) -> Unit,
                 ): ProviderResponse {
-                    val isWrapUpTurn = (request.messages.lastOrNull() as? AgentMessage.User)
+                    val lastUserText = (request.messages.lastOrNull() as? AgentMessage.User)
                         ?.plainText()
-                        ?.contains("下一轮严禁再调用任何工具") == true
+                        .orEmpty()
+                    val appContext = RuntimeEnvironment.getApplication()
+                    val isWrapUpTurn = lastUserText.contains(appContext.getString(R.string.l10n_lit_5cf8614987)) ||
+                        lastUserText.contains(appContext.getString(R.string.l10n_lit_280d07a7c1))
                     return if (!isWrapUpTurn) {
                         ProviderResponse(
                             assistantMessage = AgentMessage.assistant(
@@ -1135,7 +1143,10 @@ class SubagentTest {
         val bounded = SubagentSessionStore.boundHistoryWithNotice(messages)
         assertTrue(bounded.size <= 97)
         assertEquals("user", bounded.first().role)
-        assertTrue(bounded.first().content.contains("历史裁剪提示"))
+        val trimMarkerPrefix = RuntimeEnvironment.getApplication()
+            .getString(R.string.l10n_lit_23a2d32634, 1)
+            .substringBefore("1")
+        assertTrue(bounded.first().content.contains(trimMarkerPrefix))
         assertEquals("a-60", bounded.last().content)
     }
 

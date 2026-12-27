@@ -1747,4 +1747,13 @@
     <string name="l10n_lit_fff2822bd0">set_enabled 目标开关状态</string>
     <string name="l10n_lit_fff2c54673">action=setting 时的设置命名空间</string>
     <string name="l10n_lit_fff3823ebd">角色扩展格式无效</string>
+    <string name="l10n_list_separator">、</string>
+    <string name="l10n_clause_separator">；</string>
+    <string name="l10n_sentence_end">。</string>
+    <string name="l10n_mcp_server_entry_prefix">%1$s（</string>
+    <string name="l10n_mcp_sentence_separator">。 </string>
+    <string name="l10n_prompt_root_label">- Root：%1$s</string>
+    <string name="l10n_roleplay_label_block">%1$s：\n%2$s</string>
+    <string name="l10n_context_label_line">%1$s：%2$s\n</string>
+    <string name="l10n_archive_tag">（%1$s）</string>
 </resources>
