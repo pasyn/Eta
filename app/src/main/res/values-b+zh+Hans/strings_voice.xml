@@ -31,6 +31,7 @@
     <string name="voice_i18n_mic_permission_required">请允许 Eta 使用麦克风</string>
     <string name="voice_i18n_service_timeout">语音服务响应超时，请重试</string>
     <string name="voice_i18n_network_unavailable">无法连接语音服务，请检查网络</string>
+    <string name="voice_i18n_network_unavailable_detail">无法连接语音服务 %1$s（%2$s），请检查网络</string>
     <string name="voice_i18n_service_unreadable_data">语音服务返回了无法处理的数据</string>
     <string name="voice_i18n_http_response_too_large">语音服务响应过大</string>
     <string name="voice_i18n_http_auth_failed">语音服务认证失败，请检查凭据和服务权限</string>

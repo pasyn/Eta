@@ -1,6 +1,7 @@
 package io.github.mangi.eta.agent.voice.audio
 
 import java.net.ServerSocket
+import java.net.ConnectException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
@@ -46,5 +47,17 @@ class SpeechHttpTest {
         assertEquals(SpeechErrorCode.AUTHENTICATION, assertThrows(SpeechFailure::class.java) { SpeechHttp.checkStatus(401) }.code)
         assertEquals(SpeechErrorCode.RATE_LIMITED, assertThrows(SpeechFailure::class.java) { SpeechHttp.checkStatus(429) }.code)
         assertEquals(SpeechErrorCode.SERVER, assertThrows(SpeechFailure::class.java) { SpeechHttp.checkStatus(503) }.code)
+    }
+
+    @Test fun networkFailureIncludesTargetAndReason() {
+        val request = Request.Builder()
+            .url("http://192.168.1.163:8001/v1/audio/speech")
+            .build()
+        val failure = SpeechHttp.speechNetworkFailure(request, ConnectException("refused"))
+        assertTrue(failure is SpeechFailure)
+        failure as SpeechFailure
+        assertEquals(SpeechErrorCode.NETWORK, failure.code)
+        assertTrue(failure.userMessage.contains("192.168.1.163:8001"))
+        assertTrue(failure.userMessage.contains("ConnectException"))
     }
 }

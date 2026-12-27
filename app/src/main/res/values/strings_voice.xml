@@ -31,6 +31,7 @@
     <string name="voice_i18n_mic_permission_required">Please allow Eta to use the microphone</string>
     <string name="voice_i18n_service_timeout">Speech service timed out. Please try again.</string>
     <string name="voice_i18n_network_unavailable">Unable to connect to the speech service. Check your network.</string>
+    <string name="voice_i18n_network_unavailable_detail">Unable to connect to the speech service at %1$s (%2$s). Check your network.</string>
     <string name="voice_i18n_service_unreadable_data">The speech service returned unreadable data</string>
     <string name="voice_i18n_http_response_too_large">Speech service response is too large</string>
     <string name="voice_i18n_http_auth_failed">Speech service authentication failed. Check your credentials and permissions.</string>

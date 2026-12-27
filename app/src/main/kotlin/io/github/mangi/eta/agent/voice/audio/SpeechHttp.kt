@@ -45,7 +45,9 @@ internal object SpeechHttp {
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                if (continuation.isActive) continuation.resumeWithException(e)
+                if (continuation.isActive) {
+                    continuation.resumeWithException(speechNetworkFailure(request, e))
+                }
             }
 
             override fun onResponse(call: Call, response: Response) {
@@ -61,10 +63,33 @@ internal object SpeechHttp {
                     }
                     if (continuation.isActive) continuation.resume(result)
                 } catch (error: Exception) {
-                    if (continuation.isActive) continuation.resumeWithException(error)
+                    if (continuation.isActive) {
+                        continuation.resumeWithException(speechNetworkFailure(request, error))
+                    }
                 }
             }
         })
+    }
+
+    internal fun speechNetworkFailure(request: Request, error: Throwable): Throwable {
+        if (error !is IOException || error is SpeechFailure) return error
+        val target = "${request.url.host}:${request.url.port}"
+        val reason = buildString {
+            append(error.javaClass.simpleName.ifBlank { "IOException" })
+            error.message?.takeIf { it.isNotBlank() }?.let {
+                append(": ")
+                append(it.take(160))
+            }
+        }
+        return SpeechFailure(
+            SpeechErrorCode.NETWORK,
+            AppStrings.get(
+                R.string.voice_i18n_network_unavailable_detail,
+                "无法连接语音服务 %1\$s（%2\$s），请检查网络",
+                target,
+                reason,
+            ),
+        )
     }
 
     /** 仅截取有限长度的错误响应供结构化错误码解析使用，严禁将返回文本原样写入日志或提示。 */

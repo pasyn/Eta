@@ -31,6 +31,7 @@
     <string name="voice_i18n_mic_permission_required">請允許 Eta 使用麥克風</string>
     <string name="voice_i18n_service_timeout">語音服務回應逾時，請重試</string>
     <string name="voice_i18n_network_unavailable">無法連線語音服務，請檢查網路</string>
+    <string name="voice_i18n_network_unavailable_detail">無法連接語音服務 %1$s（%2$s），請檢查網路</string>
     <string name="voice_i18n_service_unreadable_data">語音服務傳回了無法處理的資料</string>
     <string name="voice_i18n_http_response_too_large">語音服務回應過大</string>
     <string name="voice_i18n_http_auth_failed">語音服務驗證失敗，請檢查憑據與服務權限</string>
