@@ -140,7 +140,7 @@ internal data class AgentToolCapabilities(
         if (name != AppFunctionsTool.TOOL_NAME || providers.isNullOrEmpty()) return
         val preview = buildString {
             providers.take(MAX_DESCRIPTION_APP_FUNCTION_PROVIDERS).forEachIndexed { index, pkg ->
-                if (index > 0) append("、")
+                if (index > 0) append(AppStrings.get(R.string.l10n_list_separator, "、"))
                 append(pkg)
             }
             if (providers.size > MAX_DESCRIPTION_APP_FUNCTION_PROVIDERS) {

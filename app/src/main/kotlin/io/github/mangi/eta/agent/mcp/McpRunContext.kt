@@ -56,7 +56,7 @@ internal class McpRunSnapshot(
             val description = buildString {
                 append(AppStrings.get(R.string.l10n_lit_78eb6a3524, "MCP 服务器「")).append(tool.server.name).append(AppStrings.get(R.string.l10n_lit_344ec5f28e, "」提供的工具"))
                 tool.definition.description.trim().takeIf { it.isNotBlank() }?.let {
-                    append("。 ").append(it)
+                    append(AppStrings.get(R.string.l10n_mcp_sentence_separator, "。 ")).append(it)
                 }
             }
             destination.put(

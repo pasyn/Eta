@@ -40,9 +40,9 @@ internal object McpCatalogTools {
         val summaries = snapshot.serverSummaries()
         val serverPreview = buildString {
             summaries.take(MAX_DESCRIPTION_SERVERS).forEachIndexed { index, (name, count) ->
-                if (index > 0) append("、")
+                if (index > 0) append(AppStrings.get(R.string.l10n_list_separator, "、"))
                 val safeName = name.replace(Regex("[\\r\\n]+"), " ").trim().take(40)
-                append(safeName).append("（").append(count).append(AppStrings.get(R.string.l10n_lit_cd628eba05, " 个）"))
+                append(AppStrings.get(R.string.l10n_mcp_server_entry_prefix, "%1\$s（", safeName)).append(count).append(AppStrings.get(R.string.l10n_lit_cd628eba05, " 个）"))
             }
             if (summaries.size > MAX_DESCRIPTION_SERVERS) {
                 append(AppStrings.get(R.string.l10n_lit_b2a70c6855, " 等 ")).append(summaries.size).append(AppStrings.get(R.string.l10n_lit_7fcc39f1ab, " 台服务器"))

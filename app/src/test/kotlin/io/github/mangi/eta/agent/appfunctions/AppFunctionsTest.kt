@@ -1,5 +1,9 @@
 package io.github.mangi.eta.agent.appfunctions
 
+import org.robolectric.RuntimeEnvironment
+
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.device.BoundedRootCommandExecutor
 import io.github.mangi.eta.agent.memory.AgentMemoryContext
 import io.github.mangi.eta.agent.model.AgentPromptBuilder
@@ -517,7 +521,8 @@ class AppFunctionsTest {
             .getString("description")
         assertTrue(manyDesc.contains("com.example.app8"))
         assertFalse(manyDesc.contains("com.example.app9"))
-        assertTrue(manyDesc.contains("等 10 个应用"))
+        val appCountSuffix = RuntimeEnvironment.getApplication().getString(R.string.l10n_lit_b4d21007f7)
+        assertTrue(manyDesc.contains("10$appCountSuffix"))
     }
 
     @Test

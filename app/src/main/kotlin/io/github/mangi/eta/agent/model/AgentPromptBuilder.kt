@@ -276,7 +276,9 @@ internal object AgentPromptBuilder {
                     if (hasOpenUri) add(AppStrings.get(R.string.l10n_lit_ea30e701f5, "仅交外部 App 打开 → open_uri"))
                 }
                 if (webParts.isNotEmpty()) {
-                    appendLine("${step++}. ${webParts.joinToString("；")}。")
+                    val clauseSeparator = AppStrings.get(R.string.l10n_clause_separator, "；")
+                    val sentenceEnd = AppStrings.get(R.string.l10n_sentence_end, "。")
+                    appendLine("${step++}. ${webParts.joinToString(clauseSeparator)}$sentenceEnd")
                 }
             }
             if (hasTerminalTools) {
@@ -319,7 +321,7 @@ internal object AgentPromptBuilder {
         appendLine(AppStrings.get(R.string.l10n_lit_7040d44b44, "- 双环境分工：android（默认）仅用于宿主系统命令（pm/am/cmd/dumpsys/settings/getprop/wm/logcat）；代码开发、Git、Python/Node、jq/rg/curl/sqlite3、依赖安装、编译、APK 分析（当前 apktool 不支持回编译）或操作 /workspace、/root 等 Linux 路径，终端与文件工具均显式传 environment=\"linux\"（ready=false 时提示用户在设置中安装，勿退回 android）。"))
         appendLine(AppStrings.get(R.string.l10n_lit_78e20de19a, "- 共享目录：Linux 的 /workspace、/workspace/mounts/<name>、/storage/emulated/0 与 Android 对应目录为 bind mount 同一文件夹，两端互通，禁止重复复制搬运。"))
         appendLine(AppStrings.get(R.string.l10n_lit_50fd64c893, "- 工具分工：文件读写编辑与搜索优先用文件工具而非 Shell 拼命令；单次命令用 terminal，回复后继续运行用 terminal_job，跨任务服务用 terminal_daemon，查看本地图片用 read_image。"))
-        appendLine("- Root：${rootInstructions(rootAvailable)}")
+        appendLine(AppStrings.get(R.string.l10n_prompt_root_label, "- Root：%1\$s", rootInstructions(rootAvailable)))
         if (executionContext != null) {
             appendLine()
             appendLine(executionContext.description(rootAvailable))

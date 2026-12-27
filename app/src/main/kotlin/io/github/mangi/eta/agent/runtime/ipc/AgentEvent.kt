@@ -37,7 +37,7 @@ internal sealed interface AgentEvent {
         val displayMessage: String get() = when (phase) {
             PHASE_STARTED -> RUNNING_DETAIL
             PHASE_COMPLETED -> {
-                val archiveTag = archiveId.takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
+                val archiveTag = archiveId.takeIf { it.isNotBlank() }?.let { AppStrings.get(R.string.l10n_archive_tag, "（%1\$s）", it) }.orEmpty()
                 AppStrings.get(R.string.l10n_lit_ce6b15eba2, "上下文已压缩%1\$s，用量将在下一次模型响应后更新。", (archiveTag))
             }
             else -> errorDetail.takeIf(String::isNotBlank) ?: AppStrings.get(R.string.l10n_lit_dbf0b4c055, "上下文压缩失败，原始上下文已保留。")

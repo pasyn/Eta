@@ -1,5 +1,7 @@
 package io.github.mangi.eta.data.repository
 
+import io.github.mangi.eta.R
+
 import io.github.mangi.eta.agent.roleplay.CharacterCardCodec
 import io.github.mangi.eta.agent.roleplay.UserPersona
 import io.github.mangi.eta.data.db.ConversationEntity
@@ -58,8 +60,9 @@ class CharacterRepositoryTest {
 
     @Test
     fun defaultCharacterSeedsOnlyIntoEmptyLibraryAndNeverResurrects() = runBlocking {
+        val defaultName = context.getString(R.string.l10n_lit_7fd75cfe62)
         CharacterRepository.ensureDefaultCharacter()
-        assertEquals(listOf("小满"), CharacterRepository.list().map { it.card.name })
+        assertEquals(listOf(defaultName), CharacterRepository.list().map { it.card.name })
         CharacterRepository.ensureDefaultCharacter()
         assertEquals(1, CharacterRepository.list().size)
         CharacterRepository.delete(CharacterRepository.list().single().id)
@@ -67,7 +70,7 @@ class CharacterRepositoryTest {
         assertEquals(emptyList<String>(), CharacterRepository.list().map { it.id })
         // 用户主动恢复时不受播种标记限制。
         CharacterRepository.createDefaultCharacter()
-        assertEquals(listOf("小满"), CharacterRepository.list().map { it.card.name })
+        assertEquals(listOf(defaultName), CharacterRepository.list().map { it.card.name })
     }
 
     @Test

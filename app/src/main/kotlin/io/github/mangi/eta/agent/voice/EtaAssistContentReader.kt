@@ -103,7 +103,7 @@ internal object EtaAssistContentReader {
         val full: Boolean get() = text.length >= MAX_CHARS
         fun line(label: String, value: String?, limit: Int = 600) {
             if (value.isNullOrBlank() || full) return
-            val line = "$label：${JSONObject.quote(value.take(limit))}\n"
+            val line = AppStrings.get(R.string.l10n_context_label_line, "%1\$s：%2\$s\n", label, JSONObject.quote(value.take(limit)))
             val remaining = MAX_CHARS - text.length
             text.append(line.take(remaining))
         }
