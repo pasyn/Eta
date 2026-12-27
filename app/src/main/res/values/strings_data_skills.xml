@@ -187,4 +187,11 @@
   <string name="update_err_github_release_http">GitHub Release request failed (HTTP %1$d)</string>
   <string name="update_err_github_release_invalid_json">GitHub Release response is not valid JSON</string>
   <string name="update_err_github_release_missing_fields">GitHub Release response is missing tag_name/html_url</string>
+  <string name="update_err_github_release_missing_apk">GitHub Release does not include an APK asset</string>
+  <string name="update_err_github_release_insecure_apk">GitHub Release APK URL must use HTTPS</string>
+  <string name="update_err_download_http">Update download failed (HTTP %1$d)</string>
+  <string name="update_err_download_incomplete">Downloaded update is incomplete</string>
+  <string name="update_err_download_write">Unable to save the downloaded update</string>
+  <string name="update_err_apk_invalid">Downloaded file is not a valid Eta update APK</string>
+  <string name="update_err_install_open_failed">Could not open the package installer</string>
 </resources>

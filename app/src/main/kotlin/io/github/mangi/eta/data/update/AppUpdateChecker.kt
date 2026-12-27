@@ -12,6 +12,8 @@ import org.json.JSONObject
 internal data class AppLatestRelease(
     val version: String,
     val url: String,
+    val apkUrl: String,
+    val apkSize: Long = -1L,
 )
 
 /**
@@ -49,18 +51,60 @@ internal object AppUpdateChecker {
                         it,
                     )
                 }
-            val tag = json.optString("tag_name").trim()
-            val url = json.optString("html_url").trim()
-            if (tag.isEmpty() || url.isEmpty()) {
-                throw IOException(
-                    AppStrings.get(
-                        R.string.update_err_github_release_missing_fields,
-                        "GitHub Release 响应缺少 tag_name/html_url",
-                    ),
+            return parseLatestRelease(json)
+        }
+    }
+
+    internal fun parseLatestRelease(json: JSONObject): AppLatestRelease {
+        val tag = json.optString("tag_name").trim()
+        val url = json.optString("html_url").trim()
+        if (tag.isEmpty() || url.isEmpty()) {
+            throw IOException(
+                AppStrings.get(
+                    R.string.update_err_github_release_missing_fields,
+                    "GitHub Release 响应缺少 tag_name/html_url",
+                ),
+            )
+        }
+        val version = tag.removePrefix("v")
+        val assets = json.optJSONArray("assets")
+        val apkAssets = mutableListOf<ApkAsset>()
+        if (assets != null) {
+            for (index in 0 until assets.length()) {
+                val asset = assets.optJSONObject(index) ?: continue
+                val name = asset.optString("name").trim()
+                val downloadUrl = asset.optString("browser_download_url").trim()
+                if (!name.endsWith(".apk", ignoreCase = true) || downloadUrl.isEmpty()) continue
+                apkAssets += ApkAsset(
+                    name = name,
+                    downloadUrl = downloadUrl,
+                    size = asset.optLong("size", -1L),
                 )
             }
-            return AppLatestRelease(version = tag.removePrefix("v"), url = url)
         }
+        val expectedName = "Eta-v$version.apk"
+        val apkAsset = apkAssets.firstOrNull { it.name.equals(expectedName, ignoreCase = true) }
+            ?: apkAssets.firstOrNull()
+            ?: throw IOException(
+                AppStrings.get(
+                    R.string.update_err_github_release_missing_apk,
+                    "GitHub Release 不包含 APK 资源",
+                ),
+            )
+        if (!apkAsset.downloadUrl.startsWith("https://", ignoreCase = true)) {
+            throw IOException(
+                AppStrings.get(
+                    R.string.update_err_github_release_insecure_apk,
+                    "GitHub Release 的 APK 下载地址必须使用 HTTPS",
+                ),
+            )
+        }
+        return AppLatestRelease(
+            version = version,
+            url = url,
+            apkUrl = apkAsset.downloadUrl,
+            apkSize = apkAsset.size.takeIf { it > 0 } ?: -1L,
+        )
     }
 
     fun isNewer(latest: String, current: String): Boolean {
@@ -86,6 +130,12 @@ internal object AppUpdateChecker {
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(8, TimeUnit.SECONDS)
         .build()
+
+    private data class ApkAsset(
+        val name: String,
+        val downloadUrl: String,
+        val size: Long,
+    )
 
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/pasyn/Eta/releases/latest"
     private const val USER_AGENT = "Eta-Update-Checker"

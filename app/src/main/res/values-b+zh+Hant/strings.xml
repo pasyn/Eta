@@ -438,8 +438,12 @@
   <string name="ui_update_already_latest">目前已是最新版本</string>
   <string name="ui_update_check_failed">檢查更新失敗，請稍後重試</string>
   <string name="ui_update_available_title">發現新版本</string>
-  <string name="ui_update_available_message">最新版本 %1$s，目前版本 %2$s</string>
-  <string name="ui_update_go_download">前往下載</string>
+  <string name="ui_update_available_message">%1$s → %2$s。是否下載並安裝此更新？</string>
+  <string name="ui_update_go_download">下載並安裝</string>
+  <string name="ui_about_update_downloading">正在下載更新…</string>
+  <string name="ui_update_install_permission_required">請允許 Eta 安裝應用程式後重試</string>
+  <string name="ui_update_install_failed">無法開啟安裝程式，請稍後重試</string>
+  <string name="ui_update_download_failed">更新下載失敗，請稍後重試</string>
   <string name="ui_click_to_reinstall_dc60de">點選重新安裝</string>
   <string name="ui_environmental_status_5b32a1">環境狀態</string>
   <string name="ui_user_skills_748e7f">使用者安裝</string>

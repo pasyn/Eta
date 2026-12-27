@@ -187,4 +187,11 @@
   <string name="update_err_github_release_http">GitHub Release 請求失敗（HTTP %1$d）</string>
   <string name="update_err_github_release_invalid_json">GitHub Release 回應不是有效 JSON</string>
   <string name="update_err_github_release_missing_fields">GitHub Release 回應缺少 tag_name/html_url</string>
+  <string name="update_err_github_release_missing_apk">GitHub Release 不包含 APK 資源</string>
+  <string name="update_err_github_release_insecure_apk">GitHub Release 的 APK 下載網址必須使用 HTTPS</string>
+  <string name="update_err_download_http">更新下載失敗（HTTP %1$d）</string>
+  <string name="update_err_download_incomplete">下載的更新不完整</string>
+  <string name="update_err_download_write">無法儲存下載的更新</string>
+  <string name="update_err_apk_invalid">下載的檔案不是有效的 Eta 更新 APK</string>
+  <string name="update_err_install_open_failed">無法開啟安裝程式</string>
 </resources>

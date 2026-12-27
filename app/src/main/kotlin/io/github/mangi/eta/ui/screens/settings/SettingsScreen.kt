@@ -1,5 +1,6 @@
 package io.github.mangi.eta.ui.screens.settings
 
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -7,6 +8,8 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,6 +47,7 @@ import io.github.mangi.eta.data.repository.ProviderRepository
 import io.github.mangi.eta.data.repository.RuntimeConfigRepository
 import io.github.mangi.eta.data.update.AppLatestRelease
 import io.github.mangi.eta.data.update.AppUpdateChecker
+import io.github.mangi.eta.data.update.AppUpdateInstaller
 import io.github.mangi.eta.ui.state.EnhancementSettingsHistory
 import io.github.mangi.eta.ui.components.DialogActions
 import io.github.mangi.eta.ui.components.LanguagePreference
@@ -51,6 +55,7 @@ import io.github.mangi.eta.ui.components.ScaffoldPage
 import io.github.mangi.eta.ui.components.currentGlassOverlayBackdrop
 import io.github.mangi.eta.ui.model.AgentModelPickerProjector
 import io.github.mangi.eta.ui.navigation.AppRoute
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -132,11 +137,82 @@ private fun SettingsPageContent(
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
     var checkingUpdate by remember { mutableStateOf(false) }
+    var downloadingUpdate by remember { mutableStateOf(false) }
+    var pendingInstallUpdate by remember { mutableStateOf<AppLatestRelease?>(null) }
     var availableUpdate by remember { mutableStateOf<AppLatestRelease?>(null) }
     var retainedUpdate by remember { mutableStateOf<AppLatestRelease?>(null) }
     if (availableUpdate != null) retainedUpdate = availableUpdate
+    val startUpdateDownload: (AppLatestRelease) -> Unit = { release ->
+        if (!downloadingUpdate) {
+            downloadingUpdate = true
+            coroutineScope.launch {
+                val appContext = context.applicationContext
+                try {
+                    val apk = AppUpdateInstaller.downloadApk(appContext, release)
+                    try {
+                        AppUpdateInstaller.installApk(appContext, apk)
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        Toast.makeText(
+                            appContext,
+                            appContext.getString(R.string.ui_update_install_failed),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    Toast.makeText(
+                        appContext,
+                        appContext.getString(R.string.ui_update_download_failed),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                } finally {
+                    downloadingUpdate = false
+                }
+            }
+        }
+    }
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        val pending = pendingInstallUpdate ?: return@rememberLauncherForActivityResult
+        pendingInstallUpdate = null
+        if (AppUpdateInstaller.canInstallPackages(context)) {
+            startUpdateDownload(pending)
+        } else {
+            Toast.makeText(
+                context.applicationContext,
+                context.getString(R.string.ui_update_install_permission_required),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+    val requestUpdateInstall: (AppLatestRelease) -> Unit = { release ->
+        if (AppUpdateInstaller.canInstallPackages(context)) {
+            startUpdateDownload(release)
+        } else {
+            pendingInstallUpdate = release
+            try {
+                installPermissionLauncher.launch(AppUpdateInstaller.installPermissionIntent(context))
+            } catch (_: ActivityNotFoundException) {
+                pendingInstallUpdate = null
+                Toast.makeText(
+                    context.applicationContext,
+                    context.getString(R.string.ui_update_install_failed),
+                    Toast.LENGTH_LONG,
+                ).show()
+            } catch (_: SecurityException) {
+                pendingInstallUpdate = null
+                Toast.makeText(
+                    context.applicationContext,
+                    context.getString(R.string.ui_update_install_failed),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
     val checkForUpdate: () -> Unit = {
-        if (!checkingUpdate) {
+        if (!checkingUpdate && !downloadingUpdate) {
             checkingUpdate = true
             coroutineScope.launch {
                 val release = runCatching {
@@ -435,7 +511,7 @@ private fun SettingsPageContent(
                 backdrop = currentGlassOverlayBackdrop(),
                 title = stringResource(R.string.ui_update_available_title),
                 summary = activeUpdate?.let { update ->
-                    stringResource(R.string.ui_update_available_message, update.version, appVersionName)
+                    stringResource(R.string.ui_update_available_message, appVersionName, update.version)
                 },
                 onDismissRequest = { availableUpdate = null },
                 onDismissFinished = { if (availableUpdate == null) retainedUpdate = null },
@@ -447,7 +523,7 @@ private fun SettingsPageContent(
                     onConfirm = {
                         val target = activeUpdate
                         availableUpdate = null
-                        if (target != null) openUrl(target.url)
+                        if (target != null) requestUpdateInstall(target)
                     },
                 )
             }
@@ -757,12 +833,12 @@ private fun SettingsPageContent(
                 )
                 ArrowPreference(
                     title = stringResource(R.string.ui_about_update_title),
-                    summary = if (checkingUpdate) {
-                        stringResource(R.string.ui_about_update_checking)
-                    } else {
-                        null
+                    summary = when {
+                        checkingUpdate -> stringResource(R.string.ui_about_update_checking)
+                        downloadingUpdate -> stringResource(R.string.ui_about_update_downloading)
+                        else -> null
                     },
-                    enabled = !checkingUpdate,
+                    enabled = !checkingUpdate && !downloadingUpdate,
                     onClick = checkForUpdate,
                 )
                 ArrowPreference(
