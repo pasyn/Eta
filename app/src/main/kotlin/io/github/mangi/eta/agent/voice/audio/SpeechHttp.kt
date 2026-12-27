@@ -18,10 +18,7 @@ import okhttp3.Response
 import org.json.JSONObject
 
 internal object SpeechHttp {
-    val client = AgentHttpClient.client.newBuilder()
-        .retryOnConnectionFailure(false)
-        .followRedirects(false)
-        .build()
+    val client = AgentHttpClient.createSpeechClient()
 
     fun jsonRequest(url: String, apiKey: String, body: JSONObject): Request.Builder = Request.Builder()
         .url(url).header("Authorization", "Bearer ${apiKey.trim()}")

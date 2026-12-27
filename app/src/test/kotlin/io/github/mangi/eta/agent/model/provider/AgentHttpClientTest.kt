@@ -62,6 +62,30 @@ class AgentHttpClientTest {
     }
 
     @Test
+    fun speechClientTransparentlyReconnectsOnceWhenPooledConnectionIsStale() {
+        val connections = AtomicInteger(0)
+        withRawServer(
+            onConnection = { index, socket ->
+                connections.incrementAndGet()
+                if (index == 0) {
+                    readHttpRequest(socket)
+                    writeKeepAliveOk(socket, "first")
+                    readHttpRequest(socket)
+                    socket.close()
+                } else {
+                    readHttpRequest(socket)
+                    writeKeepAliveOk(socket, "recovered")
+                }
+            },
+        ) { baseUrl ->
+            val client = AgentHttpClient.createSpeechClient()
+            assertEquals("first", postJson(client, baseUrl, """{"turn":1}"""))
+            assertEquals("recovered", postJson(client, baseUrl, """{"turn":2}"""))
+            assertEquals(2, connections.get())
+        }
+    }
+
+    @Test
     fun doesNotSilentlyRetryFreshConnectionFailure() {
         val connections = AtomicInteger(0)
         withRawServer(

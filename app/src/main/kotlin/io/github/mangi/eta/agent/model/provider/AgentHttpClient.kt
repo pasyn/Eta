@@ -30,6 +30,7 @@ internal object AgentHttpClient {
     private const val WRITE_TIMEOUT_MS = 30_000L
 
     const val MODEL_READ_TIMEOUT_MS = 300_000L
+    private const val SPEECH_READ_TIMEOUT_MS = 60_000L
 
     private const val MODEL_MAX_IDLE_CONNECTIONS = 5
     private const val MODEL_KEEP_ALIVE_SECONDS = 45L
@@ -65,6 +66,37 @@ internal object AgentHttpClient {
         keepAliveDurationMs: Long = TimeUnit.SECONDS.toMillis(MODEL_KEEP_ALIVE_SECONDS),
         stalePoolResponseWindowMs: Long = STALE_POOL_RESPONSE_WINDOW_MS,
         nanoTime: () -> Long = System::nanoTime,
+    ): OkHttpClient = createPooledClient(
+        baseClient = baseClient,
+        keepAliveDurationMs = keepAliveDurationMs,
+        stalePoolResponseWindowMs = stalePoolResponseWindowMs,
+        nanoTime = nanoTime,
+        readTimeoutMs = MODEL_READ_TIMEOUT_MS,
+    )
+
+    /**
+     * 语音接口同样禁用盲目重试，但服务端 keep-alive 过期后需要复用与模型请求相同的
+     * 旧连接恢复策略；独立连接池也避免被模型目录等其他请求留下的过期连接拖累。
+     */
+    internal fun createSpeechClient(
+        baseClient: OkHttpClient = client.newBuilder().followRedirects(false).build(),
+        keepAliveDurationMs: Long = TimeUnit.SECONDS.toMillis(MODEL_KEEP_ALIVE_SECONDS),
+        stalePoolResponseWindowMs: Long = STALE_POOL_RESPONSE_WINDOW_MS,
+        nanoTime: () -> Long = System::nanoTime,
+    ): OkHttpClient = createPooledClient(
+        baseClient = baseClient,
+        keepAliveDurationMs = keepAliveDurationMs,
+        stalePoolResponseWindowMs = stalePoolResponseWindowMs,
+        nanoTime = nanoTime,
+        readTimeoutMs = SPEECH_READ_TIMEOUT_MS,
+    )
+
+    private fun createPooledClient(
+        baseClient: OkHttpClient,
+        keepAliveDurationMs: Long,
+        stalePoolResponseWindowMs: Long,
+        nanoTime: () -> Long,
+        readTimeoutMs: Long,
     ): OkHttpClient {
         val pool = ConnectionPool(MODEL_MAX_IDLE_CONNECTIONS, keepAliveDurationMs, TimeUnit.MILLISECONDS)
         val recovery = StalePooledConnectionRecovery(
@@ -74,7 +106,7 @@ internal object AgentHttpClient {
         )
         return baseClient.newBuilder()
             .connectionPool(pool)
-            .readTimeout(MODEL_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
             .retryOnConnectionFailure(false)
             .addInterceptor(recovery.interceptor)
             .eventListenerFactory(recovery.eventListenerFactory)
